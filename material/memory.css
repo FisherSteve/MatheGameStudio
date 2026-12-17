@@ -1,0 +1,77 @@
+.material-options label[for="memory-representation"] { grid-column: 1 / -1; }
+
+.memory-instruction {
+  margin: 0 0 3mm;
+  font-size: 10pt;
+}
+
+.memory-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 43mm);
+  gap: 1mm;
+  justify-content: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.memory-cards--landscape {
+  grid-template-columns: repeat(4, 43mm);
+}
+
+.memory-card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  height: 43mm;
+  margin: 0;
+  border: 0.25mm dashed #2e2e2e;
+  break-inside: avoid;
+}
+
+.memory-card-id {
+  position: absolute;
+  inset: auto auto 2mm 2mm;
+  font-size: 9pt;
+}
+
+.memory-card-number {
+  font-size: 23pt;
+  font-weight: 650;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.memory-fraction {
+  display: inline-grid;
+  min-width: 8mm;
+  text-align: center;
+  font-size: 20pt;
+}
+
+.memory-fraction span:first-child {
+  padding: 0 1.5mm 1mm;
+  border-bottom: 0.3mm solid currentColor;
+}
+
+.memory-fraction span:last-child {
+  padding-top: 1mm;
+}
+
+.memory-solution {
+  width: min(100%, 150mm);
+  border-collapse: collapse;
+  font-size: 11pt;
+  font-variant-numeric: tabular-nums;
+}
+
+.memory-solution :is(th, td) {
+  padding: 1.8mm 3mm;
+  border: 0.2mm solid #444;
+  text-align: left;
+}
+
+.memory-solution th {
+  border-bottom-width: 0.5mm;
+}

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Materialcenter · Mathe Game Studio</title>
+  </head>
+  <body data-print-view="students">
+    <header class="ui-header material-header">
+      <div class="ui-page">
+        <a href="../index.html">Zur Studio-Übersicht</a>
+        <h1>Materialcenter</h1>
+      </div>
+    </header>
+    <main>
+      <div class="ui-page material-layout">
+        <form class="ui-panel material-settings" id="material-form" novalidate>
+          <h2>Material vorbereiten</h2>
+          <label for="material-type">Material
+            <select class="ui-field" id="material-type">
+              <option value="bingo">Mathematik-Bingo</option>
+              <option value="memory">Bruch-Memory</option>
+            </select>
+          </label>
+          <a class="ui-button ui-button--secondary material-scorecard-link" href="../spiele/stadt-land-mathe/index.html#spielbogen-pdf">Stadt-Land-Mathe-Spielbogen öffnen</a>
+          <div class="material-options" id="material-options"></div>
+          <fieldset class="material-sheet-options">
+            <legend>Seite einrichten</legend>
+            <div class="material-fields">
+              <label for="print-orientation">A4-Ausrichtung
+                <select class="ui-field" id="print-orientation">
+                  <option value="portrait">Hochformat</option>
+                  <option value="landscape">Querformat</option>
+                </select>
+              </label>
+              <label for="print-copies">Anzahl identischer Sätze
+                <input class="ui-field" id="print-copies" type="number" min="1" max="10" step="1" value="1" required>
+              </label>
+            </div>
+            <label for="print-title">Eigener Titel (optional)
+              <input class="ui-field" id="print-title" type="text" maxlength="80">
+            </label>
+            <label for="print-name" class="material-check">
+              <input id="print-name" type="checkbox">
+              Leeres Namensfeld auf den Materialseiten
+            </label>
+          </fieldset>
+          <button type="submit" class="ui-button" id="material-create">Vorschau erstellen</button>
+          <p id="material-error" class="material-error" role="alert" hidden></p>
+        </form>
+
+        <section class="ui-panel material-preview-panel" aria-labelledby="material-preview-heading">
+          <div class="material-preview-header">
+            <h2 id="material-preview-heading">Druckvorschau</h2>
+            <div class="ui-controls" role="group" aria-label="Vorschauansicht" id="material-views" hidden>
+              <button type="button" class="ui-button ui-button--secondary" id="material-students" aria-pressed="true">Materialseiten</button>
+              <button type="button" class="ui-button ui-button--secondary" id="material-solutions" aria-pressed="false">Lösungsseiten</button>
+            </div>
+            <p id="material-status" role="status">Die Seiten erscheinen hier, sobald du eine Vorschau erstellst.</p>
+            <div class="ui-controls" id="material-actions" hidden>
+              <button type="button" class="ui-button" id="material-print">Material drucken / PDF</button>
+              <button type="button" class="ui-button ui-button--secondary" id="material-print-solutions">Lösungen drucken / PDF</button>
+            </div>
+            <div id="material-extra" class="ui-controls" hidden></div>
+          </div>
+          <div id="material-preview" class="material-preview" role="region" aria-label="Druckseiten" tabindex="0" hidden></div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

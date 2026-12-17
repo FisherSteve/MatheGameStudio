@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Winkel · Mathe Game Studio</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <a id="back" class="icon" aria-label="Zur Studio-Übersicht" title="Zur Studio-Übersicht" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        </a>
+        <svg class="logo" aria-hidden="true" viewBox="0 0 40 40">
+          <path fill="#ffd39a" stroke="none" d="M6 32 19 9A27 27 0 0 1 33 32Z"/>
+          <path stroke-width="3.5" d="M21 6 6 32H35"/>
+          <path stroke="#c45117" stroke-width="3" d="M12 21A13 13 0 0 1 19 32"/>
+          <circle cx="6" cy="32" r="3" fill="currentColor"/>
+        </svg>
+        <h1>Winkel</h1>
+      </div>
+      <div class="modes" role="group" aria-label="Modus">
+        <button data-mode="show" aria-pressed="true">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>
+          Zeigen
+        </button>
+        <button data-mode="estimate" aria-pressed="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9Q7 5 12 9T21 9M3 16Q7 12 12 16T21 16"/></svg>
+          Schätzen
+        </button>
+        <button data-mode="set" aria-pressed="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
+          Einstellen
+        </button>
+      </div>
+      <div class="actions">
+        <button type="button" data-turn-picker aria-haspopup="dialog" aria-label="Wer ist dran?" title="Wer ist dran?">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="3.5"/><path d="M1.5 20v-1a6.5 6.5 0 0 1 13 0v1M15 7a3.3 3.3 0 1 1 5 2.8c-1.6.9-1.8 1.4-1.8 3m0 3.3v.15"/></svg>
+            <span>Wer ist dran?</span>
+          </button>
+        <button id="help" class="icon" aria-label="Hilfe" title="Hilfe">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.2Q12 12.5 12 14m0 3v.1"/></svg>
+        </button>
+        <button id="fullscreen" class="icon" aria-label="Vollbild" title="Vollbild">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+        </button>
+        <button id="toggle" aria-expanded="true" aria-controls="tools" aria-label="Leiste ausblenden">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M15 4v16"/></svg>
+          <span>Leiste</span>
+        </button>
+      </div>
+    </header>
+    <p id="screen-error" role="status"></p>
+
+    <main>
+      <section id="board" aria-label="Winkelzeichnung">
+        <div class="instruction" aria-live="polite" aria-atomic="true">
+          <h2 id="heading"></h2>
+          <p id="feedback"></p>
+        </div>
+
+        <div class="workspace">
+          <div id="dial">
+            <svg id="figure" viewBox="-300 -300 600 600" aria-hidden="true">
+              <circle r="286" class="paper"/>
+              <g id="scale"></g>
+              <circle r="214" class="rim"/>
+              <path id="sector"/>
+              <path id="references"/>
+              <path id="arc"/>
+              <path id="arrow" d="M9 0 -7 -8 -5 0 -7 8Z"/>
+              <path id="right-angle"/>
+              <path id="ray" d="M0 0H214"/>
+              <path id="baseline" d="M0 0H214"/>
+              <circle class="hub" r="10"/>
+              <text id="measure"></text>
+            </svg>
+            <div class="grip" id="base" role="slider" aria-label="Basis drehen" tabindex="0" aria-valuemin="0" aria-valuemax="359" aria-describedby="base-keys"></div>
+            <div class="grip" id="end" tabindex="0" aria-label="Winkel ändern" aria-describedby="end-keys"></div>
+          </div>
+        </div>
+        <span hidden id="base-keys">Pfeiltasten für ein Grad, Bild auf oder ab für fünfzehn Grad. Pos1 stellt die Basis waagerecht.</span>
+        <span hidden id="end-keys">Pfeiltasten für ein Grad, Bild auf oder ab für zehn Grad. Pos1 für den Anfang, Ende für eine ganze Drehung.</span>
+
+        <div class="board-foot">
+          <div class="legend">
+            <span class="base-key">Basis drehen</span>
+            <span class="end-key" id="end-key">Winkel ändern</span>
+          </div>
+          <button id="direction" title="Drehsinn wechseln">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1.8 8M4 4v6h6"/></svg>
+            <span></span>
+          </button>
+        </div>
+
+        <div id="exercise" hidden>
+          <form id="answer-form" novalidate>
+            <label id="answer-label" for="answer"></label>
+            <div class="number">
+              <input id="answer" class="ui-field" type="text" inputmode="none" autocomplete="off" aria-describedby="answer-error">
+              <span aria-hidden="true">°</span>
+            </div>
+            <p class="error" id="answer-error" role="alert"></p>
+            <div id="answer-pad"></div>
+            <button type="submit" class="ui-button">Prüfen</button>
+          </form>
+          <button id="retry" hidden>Noch einmal</button>
+          <button id="next">
+            Neue Aufgabe
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <aside id="tools" aria-label="Werkzeugleiste">
+        <section id="adjust">
+          <div class="section-head">
+            <h2>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 3 3 20h18M8 13a8 8 0 0 1 4 7"/></svg>
+              Winkelmaß
+            </h2>
+            <button id="reset" title="Anfangsansicht wiederherstellen">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1.8 8M4 4v6h6"/></svg>
+              Zurücksetzen
+            </button>
+          </div>
+          <form id="angle-form" novalidate>
+            <div class="number">
+              <input id="degrees" class="ui-field" type="text" inputmode="numeric" autocomplete="off" aria-label="Winkelmaß in Grad" aria-describedby="degrees-error">
+              <span aria-hidden="true">°</span>
+            </div>
+            <button type="submit" class="ui-button">Übernehmen</button>
+          </form>
+          <p class="error" id="degrees-error" role="alert"></p>
+          <div class="grid steps" role="group" aria-label="Winkel schrittweise ändern">
+            <button data-step="-10">−10°</button>
+            <button data-step="-1">−1°</button>
+            <button data-step="1">+1°</button>
+            <button data-step="10">+10°</button>
+          </div>
+          <div class="grid presets" id="presets" role="group" aria-label="Feste Winkel"></div>
+        </section>
+
+        <section id="hints" hidden>
+          <h2>So geht’s</h2>
+          <p id="hint"></p>
+        </section>
+
+        <section>
+          <div class="section-head">
+            <h2>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1.8 8M4 4v6h6M9 12h6"/></svg>
+              Basis drehen
+            </h2>
+            <span id="position"></span>
+          </div>
+          <div class="grid rotation" role="group" aria-label="Basis drehen">
+            <button data-rotate="-15">−15°</button>
+            <button data-rotate="0">Waagerecht</button>
+            <button data-rotate="15">+15°</button>
+          </div>
+        </section>
+
+        <section>
+          <h2>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>
+            Anzeige
+          </h2>
+          <div class="grid options">
+            <label><input id="ticks" type="checkbox">Skala</label>
+            <label><input id="guides" type="checkbox">Bezugswinkel</label>
+            <label><input id="value" type="checkbox">Gradzahl</label>
+            <label><input id="word" type="checkbox">Winkelart</label>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <dialog class="ui-dialog" aria-labelledby="help-title">
+      <h2 id="help-title">Winkel erkunden</h2>
+      <p><b>Zeigen</b> · Ziehe den runden Griff, um den Winkel zu ändern. Mit dem eckigen Griff drehst du beide Schenkel gemeinsam. Der Pfeil zeigt den Weg von der gestrichelten Basis zum Endschenkel.</p>
+      <p><b>Schätzen</b> · Schätze die Größe des markierten Bogens in ganzen Grad. Der Endpunkt bleibt fest. Als Hilfe kannst du die Skala oder die Strahlen für Vierteldrehungen einschalten.</p>
+      <p><b>Einstellen</b> · Stelle die genannte Drehung mit dem runden Griff ein oder gib sie in Grad ein. Die letzte Eingabe zählt. „Prüfen“ zeigt die Lösung und den Unterschied zu deinem Versuch.</p>
+      <p><b>Ziffernblock</b> · Tippe die Gradzahl an oder gib sie auf der Tastatur ein. „⌫“ löscht eine Ziffer, „C“ leert das Feld. Mit „Prüfen“ oder Enter gibst du deine Antwort ab.</p>
+      <p><b>Tastatur</b> · Mit Tab zum Griff. Rechts oder oben vergrößert, links oder unten verkleinert um ein Grad. Bild auf und ab ändern den Winkel um zehn Grad oder die Basis um fünfzehn Grad. Pos1 setzt den Griff zurück, Ende führt am Rundgriff zur ganzen Drehung.</p>
+      <form method="dialog"><button class="ui-button" autofocus>Schließen</button></form>
+    </dialog>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

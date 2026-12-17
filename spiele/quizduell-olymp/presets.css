@@ -1,0 +1,35 @@
+.preset-bar {
+  display: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 8px clamp(14px, 2vw, 32px);
+}
+
+.shell:has(#screen[data-phase="setup"]) .preset-bar {
+  display: flex;
+}
+
+.preset-bar select {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  color: #f8fafc;
+  background: #222238;
+  border: 1px solid #67677d;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.preset-bar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #fff3a6;
+  text-underline-offset: 0.2em;
+}
+
+.preset-bar :is(select, a):focus-visible {
+  outline: 3px solid var(--ui-focus, white);
+  outline-offset: 3px;
+}

@@ -1,0 +1,31 @@
+.preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 14px;
+}
+
+.preset-bar select {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.preset-bar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--gold);
+  text-underline-offset: 0.2em;
+}
+
+.preset-bar :is(select, a):focus-visible {
+  outline: 3px solid var(--ui-focus, white);
+  outline-offset: 3px;
+}

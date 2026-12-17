@@ -1,0 +1,183 @@
+.material-header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ui-touch);
+  color: var(--ui-on-brand);
+}
+
+.material-header a:focus-visible { outline-color: var(--ui-on-brand); }
+
+.material-layout {
+  display: grid;
+  grid-template-columns: minmax(17rem, 0.8fr) minmax(0, 1.65fr);
+  gap: var(--ui-space-3);
+  align-items: start;
+  padding-block: var(--ui-space-4);
+}
+
+.material-layout > .ui-panel { min-width: 0; }
+.material-layout h2 { margin: 0; }
+
+.material-settings,
+.material-options,
+.material-preview-header {
+  display: grid;
+  gap: var(--ui-space-3);
+}
+
+.material-settings { padding: clamp(14px, 2.4vw, 24px); }
+.material-settings > button, .material-scorecard-link { justify-self: start; }
+
+.material-settings label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-weight: 650;
+}
+
+.material-settings .material-check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: var(--ui-touch);
+}
+
+.material-check input {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  accent-color: var(--ui-action);
+}
+
+.material-settings :is(input, select, textarea) { max-width: 100%; }
+.material-settings :is(select, input:not([type="checkbox"]), textarea) { width: 100%; min-width: 0; }
+
+.material-settings fieldset {
+  display: grid;
+  gap: var(--ui-space-2);
+  min-width: 0;
+  margin: 0;
+  padding: var(--ui-space-2);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-control-radius);
+}
+
+.material-settings legend {
+  padding-inline: var(--ui-space-1);
+  font-weight: 700;
+}
+
+.material-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--ui-space-2);
+}
+
+.material-sheet-options label[for="print-orientation"] { grid-column: 1 / -1; }
+
+.material-preview-header {
+  padding: clamp(14px, 2.4vw, 24px);
+}
+
+.material-preview-header [aria-pressed="true"] {
+  color: var(--ui-on-brand);
+  background: var(--ui-action);
+}
+
+.material-preview-panel { padding: 0; }
+.material-preview-header p { margin: 0; color: var(--ui-muted); }
+
+.material-error {
+  margin: 0;
+  padding: var(--ui-space-2);
+  color: var(--ui-warning-ink);
+  background: var(--ui-warning-bg);
+  border-radius: var(--ui-control-radius);
+}
+
+.material-preview:not(:empty) {
+  display: grid;
+  gap: 16px;
+  max-height: 78vh;
+  overflow: auto;
+  padding: 16px;
+  background: #e0e6e1;
+  border-radius: 0 0 var(--ui-radius) var(--ui-radius);
+}
+
+.print-page {
+  inline-size: 210mm;
+  min-block-size: 297mm;
+  margin-inline: auto;
+  padding: 12mm;
+  font-size: 11pt;
+  color: #000;
+  background: #fff;
+  box-shadow: 0 1px 5px #0003;
+}
+
+.print-page[data-orientation="landscape"] {
+  inline-size: 297mm;
+  min-block-size: 210mm;
+}
+
+@supports (zoom: calc(1px / 1px)) {
+  @media screen {
+    .material-preview { container-type: inline-size; }
+    .material-preview .print-page { zoom: min(1, calc(100cqw / 210mm)); }
+    .material-preview .print-page[data-orientation="landscape"] { zoom: min(1, calc(100cqw / 297mm)); }
+  }
+}
+
+.print-page-header {
+  margin-block-end: 4mm;
+  padding-block-end: 2mm;
+  border-block-end: 0.25mm solid #000;
+  overflow-wrap: anywhere;
+}
+
+.print-page-header h2 { margin: 0; font-size: 16pt; line-height: 1.15; }
+.print-page-header p { margin: 1mm 0 0; }
+.print-name { display: flex; align-items: end; gap: 3mm; }
+.print-name span {
+  inline-size: min(85mm, 75%);
+  block-size: 10mm;
+  border-block-end: 0.25mm solid currentColor;
+}
+
+@media (max-width: 760px) {
+  .material-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media print {
+  body { margin: 0; background: #fff; color: #000; }
+  .material-header,
+  .material-settings,
+  .material-preview-header { display: none !important; }
+
+  .material-layout,
+  .material-preview-panel,
+  .material-preview:not(:empty) {
+    display: block;
+    width: auto;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .print-page,
+  .print-page[data-orientation="landscape"] {
+    inline-size: auto;
+    min-block-size: 0;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .print-page + .print-page { break-before: page; }
+}

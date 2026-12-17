@@ -1,0 +1,228 @@
+.ss-header {
+  padding-block: clamp(0.9rem, 3vw, 2.2rem);
+  background: #19382d;
+  color: #fff;
+}
+.ss-header h1 {
+  margin: 0;
+  font-size: clamp(2.1rem, 5vw, 3.8rem);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.ss-header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ui-touch);
+  color: #f7fbf9;
+}
+.ss-header a:focus-visible { outline-color: #fff; }
+.ss-app { padding-block: clamp(1rem, 3vw, 2.5rem); }
+
+.ss-setup {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  gap: var(--ui-space-3);
+}
+.ss-setup-intro { grid-column: 1 / -1; }
+.ss-setup-intro h2, .ss-panel h3 { margin: 0; }
+.ss-setup-intro p { margin: 0.38rem 0 0; }
+.ss-setup-side, .ss-panel, .ss-form, .ss-field {
+  display: grid;
+  gap: var(--ui-space-2);
+}
+.ss-setup-side { gap: var(--ui-space-3); }
+.ss-panel { min-width: 0; }
+.ss-panel label { font-weight: 650; }
+.ss-panel :is(input:not([type="checkbox"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+}
+.ss-panel :is(select, textarea, input:not([type="checkbox"])):disabled { opacity: 0.65; }
+.ss-panel textarea { resize: vertical; }
+.ss-panel .ui-button { max-width: 100%; }
+.ss-panel button:disabled { opacity: 0.6; cursor: default; }
+.ss-panel .ui-note, .ss-help, .ss-error { margin: 0; }
+.ss-panel .ui-note, .ss-help { overflow-wrap: anywhere; }
+#ss-folder { min-width: 0; }
+#ss-folder .ui-button, #ss-leave .ui-button { overflow-wrap: anywhere; }
+.ss-help { color: var(--ui-muted); font-size: 0.95rem; line-height: 1.45; }
+.ss-help:empty { display: none; }
+.ss-field { gap: 0.25rem; }
+.ss-file { overflow: hidden; }
+.ss-file::file-selector-button {
+  margin-inline-end: 0.5rem;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--ui-line);
+  border-radius: 0.35rem;
+  background: var(--ui-soft);
+  color: var(--ui-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.ss-details {
+  min-width: 0;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-control-radius);
+}
+.ss-details summary {
+  min-height: var(--ui-touch);
+  padding: 0.7rem 0.75rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.ss-details :is(.ss-form, .ss-details-body) { padding: 0.25rem 0.75rem 0.75rem; }
+.ss-form > .ui-button { justify-self: start; }
+.ss-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: var(--ui-touch);
+  cursor: pointer;
+}
+.ss-checkbox input {
+  flex: none;
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+  accent-color: var(--ui-action);
+}
+.ss-timer-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  align-items: start;
+  gap: var(--ui-space-2);
+}
+.ss-private { border-color: #90ad9f; }
+.ss-selected, .ss-class-stars, .ss-error {
+  margin: 0;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: var(--ui-control-radius);
+  overflow-wrap: anywhere;
+}
+.ss-selected, .ss-class-stars { background: var(--ui-soft); font-weight: 700; }
+.ss-goal-progress { margin: 0; font-weight: 650; }
+.ss-goal-meter { inline-size: 100%; block-size: 0.85rem; accent-color: var(--ui-action); }
+.ss-error { background: var(--ui-warning-bg); color: var(--ui-warning-ink); }
+
+.ss-app:has(.ss-stage) { width: min(calc(100% - 2 * var(--ui-gutter)), 154rem); }
+.ss-stage {
+  --ss-stage-action: #f5cd73;
+  --ss-stage-ink: #fffdf6;
+  --ss-stage-muted: #e4ede8;
+  color: var(--ss-stage-ink);
+  background: #18352d;
+  border-radius: var(--ui-radius);
+  min-height: 66vh;
+  padding: clamp(0.9rem, 2.4vw, 3.8rem);
+  display: grid;
+  align-content: start;
+  gap: clamp(0.65rem, 2vh, 2.5rem);
+}
+.ss-stage-toolbar { display: flex; justify-content: flex-end; }
+.ss-stage-center {
+  width: min(100%, 110rem);
+  margin-inline: auto;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: clamp(0.55rem, 1.9vh, 2.65rem);
+}
+.ss-stage-star {
+  color: var(--ss-stage-action);
+  font-size: clamp(2.8rem, 7vmin, 10rem);
+  line-height: 1;
+}
+.ss-stage h2 {
+  margin: 0;
+  font-size: clamp(1.7rem, 4.2vmin, 5.7rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.ss-stage-task, #ss-result-text {
+  margin: 0;
+  font-size: clamp(1.2rem, 3.35vmin, 4.45rem);
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.ss-stage-task { color: var(--ss-stage-muted); }
+.ss-stage .ss-clock {
+  padding: 0.08em 0.26em;
+  font-size: clamp(3rem, 12vmin, 16rem);
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+}
+.ss-reminder-note {
+  margin: 0;
+  padding: 0.55em 0.85em;
+  background: #e1ece6;
+  color: #16352c;
+  border-radius: var(--ui-control-radius);
+  font-size: clamp(1rem, 2.7vmin, 3rem);
+}
+.ss-stage-actions { justify-content: center; }
+.ss-stage .ui-button {
+  min-height: clamp(3rem, 6.6vmin, 9.5rem);
+  background: var(--ss-stage-action);
+  border-color: var(--ss-stage-action);
+  color: #2a2519;
+  font-size: clamp(1rem, 2.5vmin, 3.5rem);
+  overflow-wrap: anywhere;
+}
+.ss-stage .ui-button:hover { background: #ffdf97; }
+.ss-stage .ui-button--secondary {
+  border-color: #a4bcaf;
+  background: transparent;
+  color: var(--ss-stage-ink);
+}
+.ss-stage .ui-button--secondary:hover { background: #294b40; }
+.ss-stage :focus-visible { outline-color: var(--ss-stage-action); }
+.ss-stage-evaluate, .ss-stage-result {
+  display: grid;
+  justify-items: center;
+  gap: var(--ui-space-3);
+}
+.ss-stage-evaluate h3 { margin: 0; font-size: clamp(1.2rem, 3vmin, 4rem); }
+.ss-stage-return-note, .ss-result-stars {
+  margin: 0;
+  color: var(--ss-stage-muted);
+  font-size: clamp(1rem, 2.2vmin, 2.6rem);
+}
+.ss-result-goal {
+  margin: 0;
+  color: var(--ss-stage-action);
+  font-size: clamp(1.125rem, 3vmin, 3.5rem);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+.ss-stage-reward {
+  width: min(100%, 68rem);
+  padding: clamp(0.65rem, 2vmin, 1.65rem);
+  border: 1px solid var(--ss-stage-action);
+  border-radius: var(--ui-radius);
+}
+.ss-stage--with-reward {
+  padding: clamp(0.75rem, 1.6vmin, 2rem);
+  gap: clamp(0.4rem, 1vh, 1rem);
+}
+.ss-stage--with-reward .ss-stage-center,
+.ss-stage--with-reward .ss-stage-result {
+  gap: clamp(0.4rem, 1.05vh, 1rem);
+}
+.ss-stage--with-reward .ss-stage-star { display: none; }
+.ss-stage-reward p { margin: 0; }
+.ss-reward-label {
+  color: var(--ss-stage-action);
+  font-size: clamp(1rem, 2.4vmin, 3rem);
+  font-weight: 700;
+}
+#ss-reward-text {
+  font-size: clamp(1.25rem, 3.8vmin, 4.5rem);
+  font-weight: 750;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 48rem) {
+  .ss-setup { grid-template-columns: minmax(0, 1fr); }
+}

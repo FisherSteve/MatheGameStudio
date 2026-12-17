@@ -1,0 +1,1118 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Jeopardy</title>
+<style>:root{color-scheme:dark;--bg:#10141f;--panel:#1b2435;--text:#f5f7ff;--muted:#bec8da;--gold:#ffd166;--line:#4f607a}
+*{box-sizing:border-box} [hidden]{display:none!important}
+html{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+body{margin:0} body.modal-open{overflow:hidden}
+button,input{font:inherit}button{min-height:52px;min-width:52px;padding:12px 18px;border:1px solid var(--line);border-radius:12px;background:#28364e;color:var(--text);font-weight:700;cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:default;background:#303845;color:#aeb8c8;border-color:#59616d}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:not(:disabled):active{transform:translateY(1px)}
+@media(hover:hover){button:not(:disabled):hover{filter:brightness(1.15)}}
+main{max-width:1900px;margin:auto;padding:clamp(12px,2vw,30px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}h1{font-size:clamp(24px,2.6vw,48px);line-height:1.12;margin:5px 0;overflow-wrap:anywhere}
+.eyebrow{font-size:clamp(12px,1vw,17px);font-weight:800;letter-spacing:.08em;color:var(--muted);margin:0}nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}
+.turn-banner{color:var(--gold);font-size:clamp(22px,2.2vw,36px);font-weight:800;margin:0 0 12px;padding-left:4px}
+.teams{display:grid;grid-template-columns:repeat(var(--team-count,2),minmax(0,1fr));gap:10px;margin-bottom:18px}
+.team{display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0;padding:12px 20px;background:var(--panel);border:1px solid var(--line);border-radius:14px;font-size:clamp(18px,1.7vw,30px)}.team-name{overflow-wrap:anywhere}.score{color:var(--gold);font-size:clamp(26px,2.8vw,46px);font-weight:800;white-space:nowrap}
+.board-scroll{overflow-x:auto;padding:4px 4px 10px}.board{display:grid;grid-template-columns:repeat(var(--category-count,5),minmax(118px,1fr));gap:clamp(6px,1vw,14px)}
+.category{display:flex;align-items:center;justify-content:center;min-height:clamp(75px,9vh,125px);padding:10px;border-radius:12px;color:#10141f;background:var(--category);font-weight:800;text-align:center;font-size:clamp(16px,1.5vw,28px);overflow-wrap:anywhere}
+.tile{min-height:clamp(60px,8.7vh,130px);padding:10px;background:var(--panel);border-top:3px solid var(--category);color:var(--gold);font-size:clamp(26px,3vw,52px);font-weight:850}.tile.used{border-top-color:#68717e}.tile small{display:block;font-size:13px;color:var(--text)}
+.tile:disabled:not(.used){background:var(--panel);color:var(--gold);border-color:var(--line);border-top-color:var(--category)}
+footer{display:flex;justify-content:space-between;gap:16px;color:var(--muted);font-size:14px;margin-top:10px}#status{max-width:65%;text-align:right}.winner{padding:24px;margin-top:16px;background:#234136;border:2px solid #7ae582;border-radius:16px;font-size:clamp(22px,3vw,40px);text-align:center}
+#status[data-result]{font-size:clamp(16px,1.5vw,24px);font-weight:800}#status[data-result=correct]{color:#7ae582}#status[data-result=wrong]{color:#ffb79f}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.83);z-index:10;display:flex;align-items:center;justify-content:center;padding:12px}
+.dialog{width:min(1200px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;border:1px solid #667892;border-radius:20px;padding:clamp(16px,2.4vw,36px);background:var(--bg);box-shadow:0 20px 70px #0008}
+.dialog-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.dialog-top .eyebrow{letter-spacing:.03em}
+h2{font-size:clamp(26px,3.5vw,54px);line-height:1.2;white-space:pre-line;overflow-wrap:anywhere;margin:22px 0}h3{margin:18px 0 8px}p{line-height:1.5}
+.answer{font-size:clamp(24px,2.8vw,40px);line-height:1.35;white-space:pre-line;background:#20382f;border-left:5px solid #7ae582;border-radius:10px;padding:18px;margin-bottom:16px;overflow-wrap:anywhere}
+.player-response{margin:16px 0 22px}.player-response label{display:block;font-size:20px;font-weight:700;margin-bottom:8px}#number-response{max-width:480px;margin:auto}#number-input{width:100%;min-height:62px;font-size:32px;background:var(--panel);border:2px solid var(--gold);color:var(--text);border-radius:10px;padding:8px 14px}.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.numpad button{font-size:24px;min-height:56px}.numpad button:last-child{grid-column:span 2;font-size:18px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}.choices button{font-size:clamp(20px,2vw,30px);min-height:70px;overflow-wrap:anywhere}.choices [aria-pressed=true]{background:var(--gold);color:#10141f;border-color:var(--gold)}.submit-response{display:block;min-width:220px;margin:16px auto 0;font-size:22px}
+.question-tools{display:flex;gap:10px;flex-wrap:wrap}.primary{background:var(--gold);color:#10141f;border-color:var(--gold)}.notes{background:var(--panel);padding:12px 18px;border-radius:12px;margin-top:12px;white-space:pre-line}.muted{color:var(--muted)}
+.pick-team{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.team-indicator{flex:1;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:10px;padding:12px}.active{outline:3px solid var(--gold);outline-offset:-3px;background:#303747}
+.grading{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.grading button{font-size:clamp(20px,2vw,32px);min-height:68px}.correct{background:#7ae582;color:#102518;border-color:#7ae582}.wrong,.danger{background:#ffb79f;color:#381b10;border-color:#ffb79f}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:12px}.names label{display:grid;gap:6px}.names input{width:100%;min-height:52px;border:1px solid var(--line);padding:10px;border-radius:8px;background:var(--panel);color:var(--text)}
+.team-tools{margin-top:14px}
+.toggle-label{display:flex;gap:14px;align-items:center;min-height:56px;font-size:20px}.toggle-label input{width:28px;height:28px;accent-color:var(--gold)}
+#menu-view{font-size:18px}table{border-collapse:collapse;font-size:clamp(18px,2vw,30px);width:100%;margin:12px 0 20px}th,td{border:1px solid var(--line);padding:10px;text-align:left;overflow-wrap:anywhere}th{background:var(--panel)}
+@media(max-width:700px){header{align-items:flex-start;flex-direction:column}nav{justify-content:flex-start}.eyebrow{font-size:11px}.teams{grid-template-columns:repeat(2,minmax(0,1fr))}.team{padding:10px;gap:6px;flex-wrap:wrap}.names{grid-template-columns:1fr}.grading{gap:8px}footer{flex-direction:column}#status{max-width:100%;text-align:left}}
+@media(min-width:700px){#number-response{max-width:900px;display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto 1fr;column-gap:28px;align-items:start}#numpad{grid-column:2;grid-row:1 / span 3}#number-help{grid-column:1}}
+@keyframes turn-in{from{opacity:.35;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){button{transition:background-color .12s}.turn-change{animation:turn-in .45s ease-out}}
+.dialog[data-view=feedback]{position:relative;border:3px solid #ffb79f;width:min(1100px,100%)}
+.dialog[data-view=feedback][data-outcome=correct]{border-color:#7ae582}
+.dialog[data-view=feedback] #dialog-title{text-align:center;font-size:clamp(40px,6vw,80px);margin:14px 0 8px;color:#ffb79f}
+.dialog[data-view=feedback][data-outcome=correct] #dialog-title{color:#7ae582}
+.feedback-celebration{position:relative;display:flex;align-items:center;justify-content:center;width:96px;height:96px;margin:16px auto;color:#ffb79f;border:3px solid currentColor;border-radius:50%;font-size:66px;font-weight:800;line-height:1}
+[data-outcome=correct] .feedback-celebration{color:#7ae582;background:#20382f}
+.feedback-score{text-align:center;font-size:clamp(24px,3vw,40px);font-weight:800;margin:12px 0 22px;overflow-wrap:anywhere}
+.feedback-review{padding:clamp(16px,2vw,26px);border-radius:14px;background:var(--panel);border-left:5px solid var(--gold)}
+.feedback-review h3{color:var(--muted);font-size:clamp(16px,1.7vw,24px);margin:0 0 8px}
+.feedback-answer{font-size:clamp(26px,3vw,42px);font-weight:800;white-space:pre-line;margin:0 0 20px;overflow-wrap:anywhere}
+.feedback-explanation{font-size:clamp(20px,2vw,30px);white-space:pre-line;overflow-wrap:anywhere;margin:0;line-height:1.45}
+.feedback-next{border:2px solid var(--gold);border-radius:14px;text-align:center;padding:16px;margin-top:24px;background:#302d22}
+.feedback-next p{font-size:clamp(28px,3.8vw,52px);line-height:1.2;font-weight:850;color:var(--gold);margin:8px 0;overflow-wrap:anywhere}
+#feedback-continue{display:block;width:100%;font-size:clamp(22px,2.5vw,34px);min-height:64px;margin-top:18px;overflow-wrap:anywhere}
+.celebration-rays{position:absolute;inset:0;pointer-events:none;display:none}
+[data-outcome=correct] .celebration-rays{display:block}
+.celebration-rays i{position:absolute;left:calc(50% - 4px);top:calc(50% - 8px);width:8px;height:16px;background:var(--gold);border-radius:3px;opacity:0;--angle:0deg}
+.celebration-rays i:nth-child(2){--angle:45deg}.celebration-rays i:nth-child(3){--angle:90deg}.celebration-rays i:nth-child(4){--angle:135deg}.celebration-rays i:nth-child(5){--angle:180deg}.celebration-rays i:nth-child(6){--angle:225deg}.celebration-rays i:nth-child(7){--angle:270deg}.celebration-rays i:nth-child(8){--angle:315deg}
+@keyframes celebrate{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes rays{0%{opacity:0;transform:rotate(var(--angle)) translateY(-45px)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateY(-100px)}}
+@media(prefers-reduced-motion:no-preference){.dialog[data-view=feedback]{animation:turn-in .3s ease-out}[data-outcome=correct] .feedback-celebration{animation:celebrate .65s ease-out}[data-outcome=correct] .celebration-rays i{animation:rays .85s ease-out}.feedback-next{animation:turn-in .45s .15s ease-out backwards}}
+@media(max-width:600px){.feedback-celebration{width:64px;height:64px;font-size:44px;margin:12px auto}.feedback-next{margin-top:16px}}
+
+.timer-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.timer-settings label{display:flex;flex-direction:column;gap:8px}.timer-settings input{width:100%;min-width:0;min-height:52px;font:inherit;padding:10px;border:1px solid #65728a;border-radius:10px;background:#1b2435;color:#f5f7ff}.question-timer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;margin:12px 0;border:2px solid var(--gold);border-radius:12px}.question-timer strong{font-size:clamp(24px,3vw,38px);font-variant-numeric:tabular-nums}.question-timer.expired{background:#482b26;border-color:#ffb79f}#timer-announcement:empty{display:none}
+</style>
+</head>
+<body>
+<main id="app">
+  <header><div><p class="eyebrow">GEMEINSAM DENKEN · GEMEINSAM SPIELEN</p><h1 id="title">Jeopardy</h1></div>
+    <nav aria-label="Spielwerkzeuge"><button id="undo" disabled>Rückgängig</button><button id="fullscreen" hidden>Vollbild</button><button id="settings">Menü</button></nav>
+  </header>
+  <div id="turn-banner" class="turn-banner" role="status" aria-live="polite"></div>
+  <section id="teams" class="teams" aria-label="Teams und Punktestände"></section>
+  <div class="board-scroll" role="region" aria-label="Spielfeld, auf kleinen Displays seitlich scrollbar" tabindex="0"><div id="board" class="board"></div></div>
+  <footer><span id="progress"></span><span id="status" role="status" aria-live="polite"></span></footer>
+  <section id="winner" class="winner" hidden aria-live="polite"></section>
+  <p id="fatal" role="alert" hidden></p>
+</main>
+<div id="overlay" class="overlay" hidden>
+  <section id="dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabindex="-1">
+    <div class="dialog-top"><span id="meta" class="eyebrow"></span><button id="close" aria-label="Dialog schließen">Schließen <span aria-hidden="true">×</span></button></div>
+    <h2 id="dialog-title"></h2>
+    <div id="question-view" hidden>
+      <div id="question-timer" class="question-timer" hidden><span>Bedenkzeit</span><strong id="timer-value" role="timer" aria-live="off"></strong></div>
+      <p id="timer-announcement" role="status"></p>
+      <div id="question-table"></div>
+      <div id="player-response" class="player-response" hidden>
+        <div id="number-response" hidden>
+          <label for="number-input">Eure Antwort <span id="number-unit"></span></label>
+          <input id="number-input" type="text" readonly inputmode="none" autocomplete="off" aria-describedby="number-help">
+          <p id="number-help" class="muted">Ziffernfeld oder Tastatur · Komma und Punkt sind möglich.</p>
+          <div id="numpad" class="numpad" role="group" aria-label="Ziffernfeld"></div>
+        </div>
+        <div id="choice-response" hidden><p id="choice-help"></p><div id="choices" class="choices" role="group" aria-labelledby="choice-help"></div></div>
+        <button id="submit-response" class="primary submit-response" disabled>Antwort abgeben</button>
+      </div>
+      <div id="answer" class="answer" hidden></div>
+      <div id="teacher-tools" class="question-tools"><button id="reveal" class="primary">Antwort anzeigen</button><button id="notes-toggle" aria-expanded="false" aria-controls="notes">Lehrkräftehinweise</button></div>
+      <aside id="notes" class="notes" hidden><h3>Erklärung und Lehrkräftehinweis</h3><p id="explanation"></p><p id="teacher-note"></p></aside>
+      <div id="pick-team" class="pick-team" role="group" aria-label="Teamreihenfolge"></div>
+      <div id="grading" class="grading"><button id="correct" class="correct" disabled>Richtig</button><button id="wrong" class="wrong" disabled>Falsch</button></div>
+      <p id="grade-label" class="muted"></p>
+    </div>
+    <div id="feedback-view" hidden>
+      <div class="feedback-celebration" aria-hidden="true"><span id="feedback-symbol"></span><div class="celebration-rays"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <p id="feedback-score" class="feedback-score"></p>
+      <section id="feedback-review" class="feedback-review" hidden aria-label="Lösung und Erklärung">
+        <h3>Richtige Antwort</h3><p id="feedback-answer" class="feedback-answer"></p>
+        <h3>Kurz erklärt</h3><p id="feedback-explanation" class="feedback-explanation"></p>
+      </section>
+      <div class="feedback-next"><span id="feedback-next-label" class="eyebrow">Teamwechsel</span><p id="feedback-next-team"></p></div>
+      <button id="feedback-continue" class="primary">Weiter</button>
+    </div>
+    <div id="menu-view" hidden>
+      <h3>Musik</h3><label class="toggle-label"><input id="music-enabled" type="checkbox" aria-describedby="music-status"> Musik während der Fragen</label><p id="music-status" class="muted" role="status">Optional und zunächst aus. Startet beim Öffnen einer Frage; stoppt beim Aufdecken, Abgeben oder Schließen.</p>
+      <h3>Fragentimer</h3><label class="toggle-label"><input id="timer-enabled" type="checkbox"> Timer einschalten</label><p>Je Punktewert 5–600 Sekunden. Startet mit der Frage, pausiert bei Hinweisen und stoppt beim Aufdecken. Bei Ablauf wird die Karte standardmäßig als falsch gewertet. Ohne automatische Wertung bleibt sie offen.</p><label class="toggle-label"><input id="timer-auto-wrong" type="checkbox" checked disabled> Nach Zeitablauf automatisch falsch werten</label><div class="timer-settings"><label for="timer-100">100 Punkte · Sekunden<input id="timer-100" type="number" inputmode="numeric" min="5" max="600" step="1" value="30" disabled></label><label for="timer-200">200 Punkte · Sekunden<input id="timer-200" type="number" inputmode="numeric" min="5" max="600" step="1" value="45" disabled></label><label for="timer-300">300 Punkte · Sekunden<input id="timer-300" type="number" inputmode="numeric" min="5" max="600" step="1" value="60" disabled></label><label for="timer-400">400 Punkte · Sekunden<input id="timer-400" type="number" inputmode="numeric" min="5" max="600" step="1" value="90" disabled></label><label for="timer-500">500 Punkte · Sekunden<input id="timer-500" type="number" inputmode="numeric" min="5" max="600" step="1" value="120" disabled></label></div><p id="timer-settings-status" role="status"></p>
+      <h3>Teams</h3><div id="names" class="names"></div>
+      <div class="question-tools team-tools"><button id="add-team">Team hinzufügen</button><button id="remove-team">Letztes Team entfernen</button></div><p id="team-count-help" class="muted"></p>
+      <h3>Punktewertung</h3>
+      <label class="toggle-label"><input id="subtract-on-wrong" type="checkbox"> Punktabzug bei falscher Antwort</label>
+      <label class="toggle-label"><input id="allow-negative-scores" type="checkbox" disabled> Negative Punktestände erlauben</label>
+      <p id="scoring-help" class="muted"></p>
+      <h3>Lehrkräftehilfen</h3><label class="toggle-label"><input id="teacher-tools-enabled" type="checkbox"> Lehrkräftehinweise freigeben</label><p>Blendet den Hinweisebutton in Fragen ein. Bei Zahlen- und Auswahlaufgaben wird zusätzlich das manuelle Aufdecken und Bewerten freigegeben. Standardmäßig aus; nach dem Neuladen wieder aus.</p>
+      <h3>So wird gespielt</h3><p>Team 1 beginnt und wählt eine Karte. Die Frage beantworten lassen, dann die Antwort aufdecken und bewerten. Sowohl „Richtig“ als auch „Falsch“ schließen die Karte sofort ab. Es gibt keine Übernahme. Danach wählt das nächste Team eine neue Karte: Team 1, Team 2, …, Team 1.</p>
+      <p>Bei Aufgaben mit Ziffernfeld oder Antwortauswahl kann das Team seine Antwort selbst eingeben und „Antwort abgeben“ drücken. Das Spiel wertet automatisch. Die Auswahl darf bis zur Abgabe verändert werden. „Antwort anzeigen“ ermöglicht alternativ eine manuelle Bewertung durch die Lehrkraft.</p>
+      <p id="rules"></p><p>Schließen ohne Bewertung lässt Karte und Team unverändert. „Rückgängig“ nimmt die zuletzt abgeschlossene Karte samt Punktewertung und Zugwechsel zurück.</p>
+      <p>Nach jeder Bewertung erscheint eine große Rückmeldung mit Punkten und dem nächsten Team. Bei falschen Antworten werden die richtige Lösung und eine kurze Erklärung gezeigt. Zum Weiterlesen gibt es kein Zeitlimit; mit „Weiter“ geht es zum Spielfeld.</p>
+      <h3>Tastatur</h3><p>Tab: Bedienelement wählen · Enter/Leertaste: gewählten Button betätigen · A: Antwort ein/aus · R: richtig · F: falsch · H: Lehrkräftehinweise · Esc: schließen. Kürzel gelten nur in der offenen Frage, nicht beim Schreiben.</p>
+      <p>Lehrkräftehinweise sind beim Öffnen einer Frage immer ausgeblendet. Eingeblendete Hinweise sehen alle Personen am Bildschirm.</p>
+      <p id="storage-info"></p><button id="reset-open" class="danger">Spiel zurücksetzen</button>
+    </div>
+    <div id="reset-view" hidden><p>Alle Bewertungen und Punkte werden gelöscht. Teamnamen und Wertungseinstellungen bleiben erhalten.</p><div class="question-tools"><button id="reset-cancel">Abbrechen</button><button id="reset-confirm" class="danger">Spiel zurücksetzen</button></div></div>
+  </section>
+</div>
+<noscript>Bitte JavaScript im Browser aktivieren, um das Spiel zu starten.</noscript>
+<audio id="music" preload="none" loop data-src="../../Jeopardy-theme-song.mp3"></audio>
+<!-- Nur diesen JSON-Inhalt durch einen validierten Aufgabensatz ersetzen. -->
+<script id="game-data" type="application/json">{
+  "schemaVersion": 1,
+  "id": "klasse-10-start-meme-wissen",
+  "title": "Start Klasse 10 · Memes, Mediencheck, Mathe, Natur & Weltwissen",
+  "teams": [
+    "Team 1",
+    "Team 2"
+  ],
+  "rules": {
+    "subtractOnWrong": false,
+    "allowNegativeScores": false,
+    "takeover": false
+  },
+  "categories": [
+    {
+      "title": "Netzsprache",
+      "questions": [
+        {
+          "question": "Wenn etwas „cringe“ ist: Welche Bedeutung passt?",
+          "answer": "Peinlich oder zum Fremdschämen",
+          "explanation": "„Cringe“ beschreibt ein unangenehmes Gefühl beim Beobachten einer peinlichen Situation. Es war Jugendwort 2021.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Besonders teuer",
+              "Peinlich oder zum Fremdschämen",
+              "Technisch perfekt"
+            ],
+            "correct": [
+              1
+            ]
+          },
+          "id": "k1-100",
+          "points": 100
+        },
+        {
+          "question": "Was bedeutet „lost“ in der deutschen Jugendsprache häufig?",
+          "answer": "Ratlos oder ohne Durchblick",
+          "explanation": "Der Ausdruck kann Verwirrung oder Orientierungslosigkeit beschreiben. Es muss dabei niemand tatsächlich den Weg verloren haben.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Ratlos oder ohne Durchblick",
+              "Besonders entspannt",
+              "Schon am Ziel"
+            ],
+            "correct": [
+              0
+            ]
+          },
+          "id": "k1-200",
+          "points": 200
+        },
+        {
+          "question": "„Goofy“ kann eine Verhaltensweise beschreiben. Welche passt?",
+          "answer": "Albern oder tollpatschig",
+          "explanation": "Das Wort wurde 2023 zum Jugendwort gewählt. Es beschreibt häufig eine komische oder unbeholfene Art.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Streng und sachlich",
+              "Vorsichtig und unauffällig",
+              "Albern oder tollpatschig"
+            ],
+            "correct": [
+              2
+            ]
+          },
+          "id": "k1-300",
+          "points": 300
+        },
+        {
+          "question": "Ein Finale wird im Netz als „Peak“ bezeichnet. Was ist damit als Lob gemeint?",
+          "answer": "Es ist ein Höhepunkt, kaum zu toppen.",
+          "explanation": "Das englische Wort steht ursprünglich für einen Gipfel. Als Lob meint es ein besonders starkes Erlebnis oder Ergebnis.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Es hat gerade erst begonnen.",
+              "Es ist ein Höhepunkt, kaum zu toppen.",
+              "Es hat zu lange gedauert."
+            ],
+            "correct": [
+              1
+            ]
+          },
+          "id": "k1-400",
+          "points": 400
+        },
+        {
+          "question": "Jemand bezeichnet eine heftige Überreaktion als „Crashout“. Welche Deutung passt am besten?",
+          "answer": "Die Person verliert die Fassung.",
+          "explanation": "Der Ausdruck kann starkes Ausrasten oder emotionales Überreagieren meinen. Je nach Zusammenhang wird er auch ironisch benutzt; es geht nicht zwingend um einen Computerabsturz.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Die Person verliert die Fassung.",
+              "Das Gerät installiert ein Update.",
+              "Die Person beendet ruhig ein Gespräch."
+            ],
+            "correct": [
+              0
+            ]
+          },
+          "id": "k1-500",
+          "points": 500
+        }
+      ]
+    },
+    {
+      "title": "Feed oder Fake?",
+      "questions": [
+        {
+          "question": "Welche Aussage ist vor allem eine persönliche Bewertung?",
+          "answer": "Das ist der beste Clip aller Zeiten.",
+          "explanation": "„Der beste“ hängt hier vom persönlichen Geschmack ab. Dauer und Veröffentlichungsdatum lassen sich dagegen grundsätzlich überprüfen.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Der Clip dauert 30 Sekunden.",
+              "Der Clip wurde am Montag veröffentlicht.",
+              "Das ist der beste Clip aller Zeiten."
+            ],
+            "correct": [
+              2
+            ]
+          },
+          "id": "k2-100",
+          "points": 100
+        },
+        {
+          "question": "Was kann ein Deepfake vortäuschen?",
+          "answer": "Dass eine Person etwas sagt oder tut, was so nie aufgenommen wurde",
+          "explanation": "KI kann unter anderem Gesichter oder Stimmen nachbilden und Aufnahmen verändern. Ein überzeugender Eindruck allein beweist deshalb nicht die Echtheit.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Nur eine andere Schriftfarbe",
+              "Dass eine Person etwas sagt oder tut, was so nie aufgenommen wurde",
+              "Nur eine langsamere Wiedergabe"
+            ],
+            "correct": [
+              1
+            ]
+          },
+          "id": "k2-200",
+          "points": 200
+        },
+        {
+          "question": "Ein dramatischer Screenshot behauptet: „Gerade passiert!“ Was prüfst du zuerst?",
+          "answer": "Originalquelle, Datum und Zusammenhang",
+          "explanation": "Ein echter alter Beitrag kann in einem neuen Zusammenhang irreführen. Die ursprüngliche Veröffentlichung hilft, Zeitpunkt und Inhalt einzuordnen.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Originalquelle, Datum und Zusammenhang",
+              "Ob die Schrift besonders groß ist",
+              "Wie viele Emojis darunterstehen"
+            ],
+            "correct": [
+              0
+            ]
+          },
+          "id": "k2-300",
+          "points": 300
+        },
+        {
+          "question": "Fünf Accounts verbreiten denselben Screenshot. Alle nennen denselben unbekannten Account als Quelle. Sind das fünf unabhängige Bestätigungen?",
+          "answer": "Nein, alle können dieselbe ungeprüfte Behauptung kopieren.",
+          "explanation": "Mehrere Kopien machen aus einer einzigen Behauptung keine unabhängigen Belege. Entscheidend ist, ob getrennte verlässliche Quellen eigene Nachweise liefern.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Ja, fünf Posts sind fünf Beweise.",
+              "Ja, wenn die Accounts verschiedene Namen haben.",
+              "Nein, alle können dieselbe ungeprüfte Behauptung kopieren."
+            ],
+            "correct": [
+              2
+            ]
+          },
+          "id": "k2-400",
+          "points": 400
+        },
+        {
+          "question": "In einer freiwilligen Umfrage auf einem Gaming-Kanal stimmen 90 % für mehr Gaming-Unterricht. Was folgt daraus sicher?",
+          "answer": "90 % der Teilnehmenden dieser Umfrage haben dafür gestimmt.",
+          "explanation": "Befragt wurden die Personen, die auf diesem Kanal freiwillig mitgemacht haben. Ihre Interessen können sich von denen anderer Jugendlicher unterscheiden; das Ergebnis gilt nicht automatisch für alle.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "90 % aller Jugendlichen wollen das.",
+              "90 % der Teilnehmenden dieser Umfrage haben dafür gestimmt.",
+              "Die ganze Schule muss dafür sein."
+            ],
+            "correct": [
+              1
+            ]
+          },
+          "id": "k2-500",
+          "points": 500
+        }
+      ]
+    },
+    {
+      "title": "Mathe ohne Ladezeit",
+      "questions": [
+        {
+          "question": "15 % von 80: Welche Zahl kommt heraus?",
+          "answer": "12",
+          "explanation": "10 % von 80 sind 8. Weitere 5 % sind 4. Zusammen ergibt das 12.",
+          "response": {
+            "type": "number",
+            "accepted": [
+              "12"
+            ]
+          },
+          "id": "k3-100",
+          "points": 100
+        },
+        {
+          "question": "Löse: 3x − 7 = 14. Wie groß ist x?",
+          "answer": "x = 7",
+          "explanation": "Addiere auf beiden Seiten 7: 3x = 21. Teile durch 3 und du erhältst x = 7.",
+          "response": {
+            "type": "number",
+            "accepted": [
+              "7"
+            ]
+          },
+          "id": "k3-200",
+          "points": 200
+        },
+        {
+          "question": "Die fünf Werte lauten 3, 7, 8, 12 und 100. Wie groß ist der Median?",
+          "answer": "8",
+          "explanation": "Die Werte sind bereits sortiert. Der Median ist der mittlere, also der dritte Wert. Die große 100 verändert diese mittlere Position nicht.",
+          "response": {
+            "type": "number",
+            "accepted": [
+              "8"
+            ]
+          },
+          "id": "k3-300",
+          "points": 300
+        },
+        {
+          "question": "Bei gleichbleibend 60 km/h: Wie viele Kilometer werden in 15 Minuten zurückgelegt?",
+          "answer": "15 km",
+          "explanation": "15 Minuten sind eine Viertelstunde. Ein Viertel von 60 km sind 15 km.",
+          "response": {
+            "type": "number",
+            "accepted": [
+              "15"
+            ],
+            "unit": "km"
+          },
+          "id": "k3-400",
+          "points": 400
+        },
+        {
+          "question": "Ein Preis von 50 € wird erst um 20 % reduziert. Danach gibt es nochmals 10 % auf den bereits reduzierten Preis. Was kostet der Artikel am Ende?",
+          "answer": "36 €",
+          "explanation": "Nach 20 % Rabatt bleiben 40 €. Der zweite Rabatt beträgt 10 % von 40 €, also 4 €. Der Endpreis ist 36 €; die Rabatte beziehen sich auf verschiedene Ausgangspreise.",
+          "response": {
+            "type": "number",
+            "accepted": [
+              "36"
+            ],
+            "unit": "€"
+          },
+          "id": "k3-500",
+          "points": 500
+        }
+      ]
+    },
+    {
+      "title": "Realität ohne Filter",
+      "questions": [
+        {
+          "question": "Ein Kilogramm Federn und ein Kilogramm Eisen: Wie unterscheiden sich ihre Massen?",
+          "answer": "Sie haben dieselbe Masse.",
+          "explanation": "Ein Kilogramm bleibt ein Kilogramm. Die Stoffe unterscheiden sich hier im benötigten Volumen, nicht in der angegebenen Masse.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Die Federn haben mehr Masse.",
+              "Sie haben dieselbe Masse.",
+              "Das Eisen hat mehr Masse."
+            ],
+            "correct": [
+              1
+            ]
+          },
+          "id": "k4-100",
+          "points": 100
+        },
+        {
+          "question": "Welches Gas nehmen grüne Pflanzen für die Fotosynthese auf?",
+          "answer": "Kohlenstoffdioxid",
+          "explanation": "Bei der Fotosynthese entstehen mit Lichtenergie aus Kohlenstoffdioxid und Wasser energiereiche Stoffe. Dabei wird Sauerstoff freigesetzt; Pflanzen betreiben zusätzlich auch Zellatmung.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Kohlenstoffdioxid",
+              "Helium",
+              "Stickstoff als Hauptrohstoff"
+            ],
+            "correct": [
+              0
+            ]
+          },
+          "id": "k4-200",
+          "points": 200
+        },
+        {
+          "question": "Warum sieht man einen entfernten Blitz meistens vor dem zugehörigen Donner?",
+          "answer": "Licht gelangt viel schneller zu uns als Schall.",
+          "explanation": "Licht breitet sich in Luft viel schneller aus als Schall. Deshalb erreicht uns der Lichtblitz früher als das Geräusch desselben Ereignisses.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Der Donner wird erst Minuten später erzeugt.",
+              "Die Augen reagieren immer schneller als die Ohren.",
+              "Licht gelangt viel schneller zu uns als Schall."
+            ],
+            "correct": [
+              2
+            ]
+          },
+          "id": "k4-300",
+          "points": 300
+        },
+        {
+          "question": "Warum schwimmt ein gewöhnlicher Eiswürfel in flüssigem Wasser?",
+          "answer": "Eis hat eine geringere Dichte als flüssiges Wasser.",
+          "explanation": "Beim Gefrieren entsteht eine offenere Struktur. Dieselbe Wassermasse nimmt dadurch mehr Platz ein und hat als Eis eine geringere Dichte.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Eis hat eine geringere Dichte als flüssiges Wasser.",
+              "Alles Kalte schwimmt.",
+              "Eis hat keine Masse."
+            ],
+            "correct": [
+              0
+            ]
+          },
+          "id": "k4-400",
+          "points": 400
+        },
+        {
+          "question": "Ein Teilchen hat 8 Protonen und 10 Elektronen. Protonen sind positiv, Elektronen gleich stark negativ geladen. Wie ist das Teilchen insgesamt geladen?",
+          "answer": "Negativ",
+          "explanation": "Acht positive Ladungen gleichen acht negative aus. Zwei negative bleiben übrig. Deshalb ist das Teilchen ein negativ geladenes Ion.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Positiv",
+              "Negativ",
+              "Neutral"
+            ],
+            "correct": [
+              1
+            ]
+          },
+          "id": "k4-500",
+          "points": 500
+        }
+      ]
+    },
+    {
+      "title": "Welt & Wörter",
+      "questions": [
+        {
+          "question": "Englisch ohne Autokorrektur: Wie lautet die Simple-Past-Form von „go“?",
+          "answer": "went",
+          "explanation": "„Go“ ist unregelmäßig: Die einfache Vergangenheitsform lautet „went“. „Gone“ ist das Partizip, etwa in „has gone“.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "goed",
+              "gone",
+              "went"
+            ],
+            "correct": [
+              2
+            ]
+          },
+          "id": "k5-100",
+          "points": 100
+        },
+        {
+          "question": "Welche Stadt ist die Hauptstadt Australiens?",
+          "answer": "Canberra",
+          "explanation": "Canberra ist die Hauptstadt Australiens. Bekanntheit oder Größe einer Stadt machen sie nicht automatisch zur Hauptstadt.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Sydney",
+              "Canberra",
+              "Melbourne"
+            ],
+            "correct": [
+              1
+            ]
+          },
+          "id": "k5-200",
+          "points": 200
+        },
+        {
+          "question": "In welchem Jahr wurden am 9. November die Grenzübergänge an der Berliner Mauer geöffnet?",
+          "answer": "1989",
+          "explanation": "Die Öffnung der Grenzübergänge am 9. November 1989 wird als Mauerfall bezeichnet. Die deutsche Wiedervereinigung folgte 1990.",
+          "response": {
+            "type": "number",
+            "accepted": [
+              "1989"
+            ]
+          },
+          "id": "k5-300",
+          "points": 300
+        },
+        {
+          "question": "Was soll eine geheime Wahl vor allem schützen?",
+          "answer": "Dass man unbeobachtet und ohne Offenlegung der eigenen Wahlentscheidung abstimmen kann",
+          "explanation": "Geheim ist die persönliche Stimmabgabe. Das Wahlergebnis wird veröffentlicht; eine Wahlkabine hilft, die individuelle Entscheidung zu schützen.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Dass man unbeobachtet und ohne Offenlegung der eigenen Wahlentscheidung abstimmen kann",
+              "Dass niemand die Wahlregeln kennt",
+              "Dass das Ergebnis niemals veröffentlicht wird"
+            ],
+            "correct": [
+              0
+            ]
+          },
+          "id": "k5-400",
+          "points": 400
+        },
+        {
+          "question": "Mit wie vielen Staaten hat Deutschland eine gemeinsame Landgrenze?",
+          "answer": "9 Staaten",
+          "explanation": "Es sind Dänemark, Polen, Tschechien, Österreich, Schweiz, Frankreich, Luxemburg, Belgien und die Niederlande. Zähle im Uhrzeigersinn, damit kein Nachbar doppelt vorkommt.",
+          "response": {
+            "type": "number",
+            "accepted": [
+              "9"
+            ]
+          },
+          "id": "k5-500",
+          "points": 500
+        }
+      ]
+    }
+  ]
+}</script>
+<script>/* Random display order; original indices remain the scoring contract. */
+(function(root){
+  'use strict';
+  function shuffle(items,random=Math.random){
+    const out=items.slice();
+    for(let i=out.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
+    return out;
+  }
+  function prepare(questions,random=Math.random){
+    const orders=new Map(),groups=new Map();
+    for(const q of questions){
+      const r=q.response;if(!r||r.type!=='choice')continue;
+      if(r.correct.length!==1){orders.set(q.id,shuffle(r.options.map((_,i)=>i),random));continue;}
+      const n=r.options.length;if(!groups.has(n))groups.set(n,[]);groups.get(n).push(q);
+    }
+    for(const [n,group] of groups){
+      // Randomized balanced positions: no fixed ABCD cycle or dominant letter.
+      const offset=shuffle(Array.from({length:n},(_,i)=>i),random);
+      const targets=shuffle(group.map((_,i)=>offset[i%n]),random);
+      group.forEach((q,i)=>{
+        const correct=q.response.correct[0];
+        const order=shuffle(q.response.options.map((_,j)=>j).filter(j=>j!==correct),random);
+        order.splice(targets[i],0,correct);orders.set(q.id,order);
+      });
+    }
+    return orders;
+  }
+  const api={shuffle,prepare};
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ChoiceOrder=api;
+})(typeof globalThis!=='undefined'?globalThis:window);
+
+/* Jeopardy Engine 1.0 — pure rules, shared by browser and Node tests. */
+(function (root) {
+  'use strict';
+  const copy = x => JSON.parse(JSON.stringify(x));
+  function validate(d) {
+    const errors = [];
+    const str = (v, path, max) => { if (typeof v !== 'string' || !v.trim() || v.length > max) errors.push(path + ': Text erforderlich (max. ' + max + ' Zeichen).'); };
+    if (!d || typeof d !== 'object') throw new Error('Spieldaten fehlen.');
+    if (d.gameType !== undefined && d.gameType !== 'jeopardy') errors.push('gameType muss jeopardy sein. Quizduell benötigt die Quizduell-Validierung.');
+    if (d.schemaVersion !== 1) errors.push('schemaVersion muss 1 sein.');
+    str(d.id, 'id', 80); str(d.title, 'title', 100);
+    if (typeof d.id === 'string' && !/^[a-z0-9-]+$/.test(d.id)) errors.push('id: nur a–z, 0–9 und Bindestriche.');
+    if (!Array.isArray(d.teams) || d.teams.length < 2 || d.teams.length > 6) errors.push('2 bis 6 Teams erforderlich.');
+    else d.teams.forEach((t, i) => str(t, 'teams[' + i + ']', 40));
+    if (!d.rules || typeof d.rules.subtractOnWrong !== 'boolean' || d.rules.takeover !== false || (d.rules.allowNegativeScores !== undefined && typeof d.rules.allowNegativeScores !== 'boolean')) errors.push('Wertungsregeln müssen boolesch sein; rules.takeover muss false sein.');
+    if (!Array.isArray(d.categories) || d.categories.length < 1 || d.categories.length > 5) errors.push('1 bis 5 Kategorien erforderlich.');
+    const ids = new Set();
+    (Array.isArray(d.categories) ? d.categories : []).forEach((c, ci) => {
+      if (!c || typeof c !== 'object') { errors.push('Ungültige Kategorie ' + ci); return; }
+      str(c.title, 'Kategorie ' + ci, 90);
+      if (!Array.isArray(c.questions) || c.questions.length !== 5) errors.push('Kategorie ' + ci + ': genau 5 Aufgaben erforderlich.');
+      (Array.isArray(c.questions) ? c.questions : []).forEach((q, qi) => {
+        if (!q || typeof q !== 'object') { errors.push('Ungültige Aufgabe'); return; }
+        const path = ci + '/' + qi;
+        str(q.id, path + '.id', 80);
+        if (typeof q.id !== 'string' || !/^[a-z0-9-]+$/.test(q.id) || Object.prototype.hasOwnProperty.call(Object.prototype, q.id) || ids.has(q.id)) errors.push(path + ': ID ungültig, reserviert oder doppelt.');
+        ids.add(q.id);
+        if (q.points !== (qi + 1) * 100) errors.push(path + ': Punkte müssen 100, 200, 300, 400, 500 sein.');
+        str(q.question, path + '.question', 1600); str(q.answer, path + '.answer', 1000);
+        str(q.explanation, path + '.explanation', 2000);
+        if (q.teacherNote !== undefined && (typeof q.teacherNote !== 'string' || q.teacherNote.length > 2000)) errors.push(path + ': teacherNote ungültig.');
+        if (q.response !== undefined) {
+          const r=q.response;
+          if (!r || !['manual','number','choice'].includes(r.type)) errors.push(path + ': response.type muss manual, number oder choice sein.');
+          else if (r.type==='number') {
+            if (!Array.isArray(r.accepted) || !r.accepted.length || r.accepted.length>20 || !r.accepted.every(v=>canonicalNumber(v)!==null)) errors.push(path+': accepted braucht gültige Dezimalzahlen als Strings.');
+            if(r.unit!==undefined && (typeof r.unit!=='string'||r.unit.length>30)) errors.push(path+': unit ungültig.');
+          } else if (r.type==='choice') {
+            if(!Array.isArray(r.options)||r.options.length<2||r.options.length>6||!r.options.every(v=>typeof v==='string'&&v.trim()&&v.length<=300)||new Set(r.options).size!==r.options.length) errors.push(path+': 2 bis 6 unterschiedliche Antwortoptionen erforderlich.');
+            if(!Array.isArray(r.correct)||!r.correct.length||!r.correct.every(i=>Number.isInteger(i)&&i>=0&&Array.isArray(r.options)&&i<r.options.length)||new Set(r.correct).size!==r.correct.length) errors.push(path+': correct braucht eindeutige gültige Optionsindizes.');
+          }
+        }
+        if (q.table !== undefined) {
+          const t = q.table;
+          if (!t || !Array.isArray(t.headers) || t.headers.length < 1 || t.headers.length > 6 || !t.headers.every(v => typeof v === 'string') || !Array.isArray(t.rows) || t.rows.length < 1 || t.rows.length > 12 || !t.rows.every(r => Array.isArray(r) && r.length === t.headers.length && r.every(v => typeof v === 'string'))) errors.push(path + ': Tabelle ungültig.');
+        }
+      });
+    });
+    if (errors.length) throw new Error(errors.join('\n'));
+    return d;
+  }
+  function questions(d) { return d.categories.reduce((a, c) => a.concat(c.questions), []); }
+  function canonicalNumber(value) {
+    if(typeof value!=='string'||value.length>40) return null;
+    const v=value.trim().replace(',','.');
+    if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v)) return null;
+    const negative=v[0]==='-', parts=v.replace(/^[+-]/,'').split('.');
+    const integer=(parts[0]||'0').replace(/^0+(?=\d)/,'');
+    const fraction=(parts[1]||'').replace(/0+$/,'');
+    return (negative&&(integer!=='0'||fraction)?'-':'')+integer+(fraction?'.'+fraction:'');
+  }
+  function evaluateAnswer(q, value) {
+    const r=q.response;
+    if(!r||r.type==='manual') return null;
+    if(r.type==='number') { const n=canonicalNumber(value);return n===null?null:r.accepted.some(v=>canonicalNumber(v)===n); }
+    if(!Array.isArray(value)||!value.length||!value.every(i=>Number.isInteger(i)&&i>=0&&i<r.options.length)||new Set(value).size!==value.length) return null;
+    return value.length===r.correct.length&&r.correct.every(i=>value.includes(i));
+  }
+  function fresh(d, names, scoring) { return { version: 2, names: (names || d.teams).slice(), scoring: scoring ? copy(scoring) : {subtractOnWrong:d.rules.subtractOnWrong,allowNegativeScores:d.rules.allowNegativeScores === true}, history: [] }; }
+  function turn(s) { return s.history.length % s.names.length; }
+  function scores(d, s) {
+    const result = s.names.map(() => 0);
+    s.history.forEach(e => {
+      const q = questions(d).find(q => q.id === e.id);
+      if (e.correct) result[e.team] += q.points;
+      else if (s.scoring && s.scoring.subtractOnWrong) result[e.team] = s.scoring.allowNegativeScores ? result[e.team] - q.points : Math.max(0, result[e.team] - q.points);
+    });
+    return result;
+  }
+  function rate(d, s, id, team, correct) {
+    if (!questions(d).some(q => q.id === id) || s.history.some(e => e.id === id) || !Number.isInteger(team) || team < 0 || team >= s.names.length || typeof correct !== 'boolean') return false;
+    if (team !== turn(s)) return false;
+    s.history.push({ id, team, correct });
+    return true;
+  }
+  // Rebuild untrusted saved data through the rules; never trust saved totals.
+  function restore(d, raw) {
+    if (!raw || raw.version !== 2 || !Array.isArray(raw.names) || raw.names.length<2 || raw.names.length>6 || !raw.names.every(n => typeof n === 'string' && n.trim() && n.length <= 40) || !Array.isArray(raw.history) || raw.history.length > questions(d).length) throw new Error('Ungültiger Spielstand.');
+    if (raw.scoring !== undefined && (!raw.scoring || typeof raw.scoring.subtractOnWrong !== 'boolean' || typeof raw.scoring.allowNegativeScores !== 'boolean')) throw new Error('Ungültige Wertungseinstellungen.');
+    // Older saves always used scoring without deductions.
+    const s = fresh(d, raw.names, raw.scoring || {subtractOnWrong:false,allowNegativeScores:false});
+    raw.history.forEach(e => {
+      if (!e || !rate(d, s, e.id, e.team, e.correct)) throw new Error('Doppelte oder ungültige Bewertung.');
+    });
+    return copy(s);
+  }
+  const api = { validate, questions, canonicalNumber, evaluateAnswer, fresh, turn, scores, rate, restore };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.JeopardyEngine = api;
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+</script>
+<script>(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const E = window.JeopardyEngine;
+  let data;
+  try { data = E.validate(JSON.parse($('game-data').textContent)); }
+  catch (e) { $('fatal').hidden = false; $('fatal').textContent = 'Die Spieldaten sind ungültig. ' + e.message; return; }
+  document.title = data.title; $('title').textContent = data.title;
+  const music = $('music'), musicToggle = $('music-enabled');
+  let musicAttempt = 0, musicTimer;
+  function stopMusic(message, rewind = true) {
+    musicAttempt++;
+    clearTimeout(musicTimer);
+    music.pause();
+    try { if (rewind) music.currentTime = 0; } catch (_) { /* Media may not be loaded yet. */ }
+    if (message || musicToggle.checked) $('music-status').textContent = message || 'Musik bereit für die nächste Frage.';
+  }
+  function musicUnavailable() {
+    musicToggle.checked = false;
+    stopMusic('Musik nicht verfügbar. Das Spiel funktioniert auch ohne Musik. Optional Jeopardy-theme-song.mp3 neben die HTML-Datei legen und erneut einschalten.');
+    music.removeAttribute('src');
+    music.load();
+  }
+  music.addEventListener('error', musicUnavailable);
+  musicToggle.addEventListener('change', () => {
+    stopMusic(musicToggle.checked ? 'Musik startet beim Öffnen einer Frage und stoppt beim Aufdecken, Abgeben oder Schließen.' : 'Musik ausgeschaltet.');
+  });
+  async function startQuestionMusic() {
+    if (!musicToggle.checked || document.hidden || view !== 'question' || questionResolved || revealed || !$('notes').hidden || countdown.expired) return;
+    const attempt = ++musicAttempt;
+    clearTimeout(musicTimer);
+    musicTimer = setTimeout(() => { if (attempt === musicAttempt) musicUnavailable(); }, 12000);
+    $('music-status').textContent = 'Musik wird geladen …';
+    if (!music.hasAttribute('src')) {
+      // Repository games share one track online; downloaded games use an optional sibling file.
+      music.src = location.protocol === 'file:' ? 'Jeopardy-theme-song.mp3' : music.dataset.src;
+    }
+    try {
+      await music.play();
+      if (attempt === musicAttempt) {
+        clearTimeout(musicTimer);
+        $('music-status').textContent = 'Musik läuft während der Frage.';
+      }
+    } catch (error) {
+      if (attempt !== musicAttempt) return;
+      if (error.name === 'NotAllowedError') { musicToggle.checked = false; stopMusic('Der Browser hat die Wiedergabe blockiert. Im Menü erneut einschalten und eine Frage öffnen.'); }
+      else musicUnavailable();
+    }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopMusic(); });
+  window.addEventListener('pagehide', () => stopMusic());
+  const all = E.questions(data);
+  let choiceOrders = window.ChoiceOrder.prepare(all);
+  // Exact content identity prevents stale state when a question or rule changes.
+  const signature = JSON.stringify(data);
+  const storageKey = 'jeopardy-v2-' + data.id;
+  const timerDefaults = {100:30, 200:45, 300:60, 400:90, 500:120};
+  let timerSettings = {enabled:false, autoWrong:true, seconds:{...timerDefaults}};
+  let countdown = {remaining:0, deadline:0, interval:null, expired:false, stopped:true}, questionResolved = false;
+  let state = E.fresh(data), savedOK = true, notice = '', pendingFeedback = null;
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      if (saved.timer && typeof saved.timer.enabled === 'boolean') {
+        timerSettings.enabled = saved.timer.enabled;
+        if (typeof saved.timer.autoWrong === 'boolean') timerSettings.autoWrong = saved.timer.autoWrong;
+        Object.keys(timerDefaults).forEach(p => { const v = saved.timer.seconds && saved.timer.seconds[p]; if (Number.isInteger(v) && v >= 5 && v <= 600) timerSettings.seconds[p] = v; });
+      }
+      if (saved.signature === signature) {
+        state = E.restore(data, saved.state); notice = 'Gespeicherter Spielstand geladen.';
+        const last = state.history[state.history.length - 1];
+        if (last && saved.feedbackId === last.id) pendingFeedback = last.id;
+      }
+      else notice = 'Geänderte Aufgaben: neues Spiel gestartet.';
+    }
+  } catch (_) { notice = 'Kein nutzbarer Spielstand verfügbar. Neues Spiel gestartet.'; }
+  let view = null, current = null, revealed = false, selected = 0, returnFocus = null, lastTurn = '', inputValue='', choices=[], inputLocked=false, teacherTools=false;
+  function say(text, result) { $('status').textContent = text; if(result)$('status').dataset.result=result;else delete $('status').dataset.result; }
+  function save() {
+    try { localStorage.setItem(storageKey, JSON.stringify({ signature, state, feedbackId: pendingFeedback, timer: timerSettings })); savedOK = true; }
+    catch (_) { savedOK = false; say('Speichern nicht verfügbar. Dieses Spiel läuft bis zum Schließen weiter.'); }
+  }
+  function renderTimer() {
+    $('question-timer').hidden = !timerSettings.enabled;
+    const seconds = Math.ceil(countdown.remaining / 1000);
+    $('timer-value').textContent = countdown.expired ? 'Zeit abgelaufen' : seconds + ' s' + (countdown.stopped ? ' · gestoppt' : countdown.interval === null ? ' · pausiert' : '');
+    $('question-timer').classList.toggle('expired', countdown.expired);
+  }
+  function tickTimer() {
+    countdown.remaining = Math.max(0, countdown.deadline - performance.now());
+    if (countdown.remaining === 0) {
+      clearInterval(countdown.interval); countdown.interval = null; countdown.expired = true;
+      stopMusic();
+      if (timerSettings.autoWrong && view === 'question' && !questionResolved) { finish(false); return; }
+      $('timer-announcement').textContent = 'Zeit abgelaufen. Die Antwort kann weiterhin abgegeben oder bewertet werden.';
+    }
+    renderTimer();
+  }
+  function pauseTimer(stop = false) {
+    if (countdown.interval !== null) countdown.remaining = Math.max(0, countdown.deadline - performance.now());
+    clearInterval(countdown.interval); countdown.interval = null;
+    if (stop) countdown.stopped = true;
+    renderTimer();
+  }
+  function resumeTimer() {
+    if (!timerSettings.enabled || countdown.stopped || countdown.expired || countdown.interval !== null || document.hidden || revealed || !$('notes').hidden || view !== 'question') return;
+    countdown.deadline = performance.now() + countdown.remaining;
+    countdown.interval = setInterval(tickTimer, 100); renderTimer();
+  }
+  function beginTimer(points) {
+    clearInterval(countdown.interval);
+    countdown = {remaining:timerSettings.seconds[points]*1000, deadline:0, interval:null, expired:false, stopped:false};
+    $('timer-announcement').textContent = ''; resumeTimer(); renderTimer();
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pauseTimer(); else resumeTimer(); });
+  window.addEventListener('pagehide', () => pauseTimer());
+  $('timer-auto-wrong').checked = timerSettings.autoWrong;
+  $('timer-auto-wrong').addEventListener('change', () => { timerSettings.autoWrong = $('timer-auto-wrong').checked; save(); });
+  $('timer-enabled').checked = timerSettings.enabled;
+  $('timer-enabled').addEventListener('change', () => { timerSettings.enabled = $('timer-enabled').checked; renderTimerSettings(); save(); });
+  function renderTimerSettings() {
+    $('timer-auto-wrong').disabled = !timerSettings.enabled;
+    Object.keys(timerDefaults).forEach(p => { $('timer-'+p).disabled = !timerSettings.enabled; });
+  }
+  Object.keys(timerDefaults).forEach(p => {
+    const input = $('timer-'+p); input.value = timerSettings.seconds[p];
+    input.addEventListener('change', () => {
+      const value = Number(input.value);
+      if (input.value.trim() && Number.isInteger(value) && value >= 5 && value <= 600) {
+        timerSettings.seconds[p] = value; $('timer-settings-status').textContent = ''; save();
+      } else $('timer-settings-status').textContent = 'Bitte ganze Sekunden von 5 bis 600 eingeben. Der bisherige Wert bleibt erhalten.';
+      input.value = timerSettings.seconds[p];
+    });
+  });
+  renderTimerSettings();
+  function node(tag, text, cls) { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; }
+  function button(text, action, cls) { const b = node('button', text, cls); b.type = 'button'; b.addEventListener('click', action); return b; }
+  const colors = ['#2ec4b6', '#ff9b78', '#bda0ee', '#7ae582', '#ffd166'];
+  $('board').style.setProperty('--category-count', data.categories.length);
+  const tiles = {};
+  data.categories.forEach((c, i) => { const h = node('div', c.title, 'category'); h.style.setProperty('--category', colors[i]); $('board').appendChild(h); });
+  for (let row = 0; row < 5; row++) data.categories.forEach((c, ci) => {
+    const q = c.questions[row];
+    const b = button(String(q.points), () => openQuestion(q), 'tile');
+    b.style.setProperty('--category', colors[ci]); b.dataset.question = q.id;
+    b.setAttribute('aria-label', c.title + ', ' + q.points + ' Punkte');
+    $('board').appendChild(b); tiles[q.id] = b;
+  });
+  function render() {
+    const totals = E.scores(data, state);
+    $('teams').textContent = ''; $('teams').style.setProperty('--team-count', state.names.length);
+    state.names.forEach((name, i) => { const t = node('div', undefined, 'team'); t.appendChild(node('span', name, 'team-name')); t.appendChild(node('span', totals[i] + ' P', 'score')); $('teams').appendChild(t); });
+    all.forEach(q => {
+      const used = state.history.some(e => e.id === q.id);
+      const b = tiles[q.id]; b.disabled = used || inputLocked; b.classList.toggle('used', used); b.textContent = used ? '✓' : String(q.points);
+      if (used) b.appendChild(node('small', 'Gespielt'));
+    });
+    $('progress').textContent = state.history.length + ' / ' + all.length + ' gespielt' + (state.history.length < all.length ? ' · Am Zug: ' + state.names[E.turn(state)] : '');
+    $('undo').disabled = !state.history.length;
+    Array.from($('teams').children).forEach((t, i) => { t.classList.toggle('active', state.history.length < all.length && i === E.turn(state)); });
+    const turnText = state.history.length === all.length ? 'Alle Karten gespielt!' : state.names[E.turn(state)] + ' ist dran';
+    $('turn-banner').textContent = turnText;
+    if (lastTurn !== turnText) {
+      $('turn-banner').classList.remove('turn-change');
+      void $('turn-banner').offsetWidth;
+      $('turn-banner').classList.add('turn-change'); lastTurn = turnText;
+    }
+    $('winner').hidden = state.history.length !== all.length;
+    if (!$('winner').hidden) {
+      const best = Math.max.apply(null, totals), winners = state.names.filter((_, i) => totals[i] === best);
+      $('winner').textContent = (winners.length > 1 ? 'Unentschieden: ' + winners.join(' & ') : winners[0] + ' gewinnt!') + ' · ' + state.names.map((n, i) => n + ': ' + totals[i] + ' Punkte').join(' · ');
+    }
+  }
+  function show(kind, title, focusId) {
+    if (kind !== 'question') { stopMusic(); pauseTimer(true); }
+    if (!view) returnFocus = document.activeElement;
+    view = kind;
+    ['question', 'menu', 'reset', 'feedback'].forEach(v => $(v + '-view').hidden = v !== kind);
+    $('dialog').dataset.view = kind;
+    $('close').hidden = kind === 'feedback';
+    if (kind === 'feedback') $('dialog').setAttribute('aria-describedby', 'feedback-score feedback-next-team');
+    else $('dialog').removeAttribute('aria-describedby');
+    $('dialog-title').textContent = title;
+    $('overlay').hidden = false; $('app').setAttribute('aria-hidden', 'true');
+    if ('inert' in $('app')) $('app').inert = true;
+    document.body.classList.add('modal-open');
+    (focusId ? $(focusId) : $('dialog')).focus();
+    $('dialog').scrollTop = 0;
+  }
+  function close() {
+    const wasFeedback = view === 'feedback';
+    if (wasFeedback) {
+      if (inputLocked) return;
+      pendingFeedback = null; save();
+    }
+    stopMusic();
+    pauseTimer(true);
+    view = null; current = null; revealed = false;
+    $('overlay').hidden = true; $('app').removeAttribute('aria-hidden');
+    if ('inert' in $('app')) $('app').inert = false;
+    document.body.classList.remove('modal-open');
+    const focus = returnFocus && returnFocus.isConnected && !returnFocus.disabled ? returnFocus : Object.values(tiles).find(b => !b.disabled) || $('settings');
+    if (wasFeedback && state.history.length === all.length) { $('winner').tabIndex=-1; $('winner').focus(); }
+    else focus.focus();
+  }
+  function openQuestion(q) {
+    if (view || inputLocked || state.history.some(e => e.id === q.id)) return;
+    current = q; revealed = false; questionResolved = false; inputValue=''; choices=[];
+    selected = E.turn(state);
+    $('meta').textContent = state.names[selected]+' ist dran · '+data.categories.find(c => c.questions.includes(q)).title + ' · ' + q.points + ' Punkte';
+    $('answer').textContent = q.answer; $('explanation').textContent = q.explanation; $('teacher-note').textContent = q.teacherNote || '';
+    $('notes').hidden = true; $('notes-toggle').setAttribute('aria-expanded', 'false');
+    $('question-table').textContent = '';
+    if (q.table) {
+      const table = node('table'), head = node('thead'), row = node('tr'), body = node('tbody');
+      table.appendChild(node('caption', 'Angaben zur Aufgabe'));
+      q.table.headers.forEach(h => { const th = node('th', h); th.scope = 'col'; row.appendChild(th); });
+      head.appendChild(row); table.appendChild(head);
+      q.table.rows.forEach(r => { const tr = node('tr'); r.forEach(v => tr.appendChild(node('td', v))); body.appendChild(tr); });
+      table.appendChild(body); $('question-table').appendChild(table);
+    }
+    renderQuestion(); show('question', q.question, q.response&&q.response.type==='number'?'number-input':undefined);
+    beginTimer(q.points);
+    startQuestionMusic();
+  }
+  function renderQuestion() {
+    $('answer').hidden = !revealed; $('reveal').textContent = revealed ? 'Antwort ausblenden' : 'Antwort anzeigen';
+    $('correct').disabled = $('wrong').disabled = !revealed;
+    const type=current.response?current.response.type:'manual';
+    $('notes-toggle').hidden=!teacherTools;
+    $('reveal').hidden=type!=='manual'&&!teacherTools;
+    $('teacher-tools').hidden=type!=='manual'&&!teacherTools;
+    $('player-response').hidden=type==='manual'||revealed;
+    $('number-response').hidden=type!=='number'; $('choice-response').hidden=type!=='choice';
+    $('grading').hidden=type!=='manual'&&!revealed;
+    if(type==='number') { $('number-input').value=inputValue; $('number-unit').textContent=current.response.unit?'('+current.response.unit+')':''; }
+    if(type==='choice') {
+      $('choice-help').textContent=current.response.correct.length===1?'Wählt eine Antwort.':'Wählt alle passenden Antworten.';
+      $('choices').textContent='';
+      choiceOrders.get(current.id).forEach((i,position)=>{const b=button(current.response.options[i],()=>{choices=current.response.correct.length===1?[i]:choices.includes(i)?choices.filter(x=>x!==i):choices.concat(i);renderQuestion();$('choices').children[position].focus();});b.dataset.optionIndex=i;b.setAttribute('aria-pressed',String(choices.includes(i)));$('choices').appendChild(b);});
+    }
+    $('submit-response').disabled=type==='number'?E.canonicalNumber(inputValue)===null:!choices.length;
+    $('correct').textContent = state.names[selected] + ' · Richtig';
+    $('wrong').textContent = state.names[selected] + ' · Falsch';
+    $('grade-label').textContent = type!=='manual'&&!revealed?state.names[selected]+' · Eure Antwort wird beim Abgeben automatisch gewertet.':'Bewertung für ' + state.names[selected] + (revealed ? '' : ' · Zuerst Antwort anzeigen');
+    $('pick-team').textContent = '';
+    state.names.forEach((name, i) => {
+      const b = node('span', name + (i === selected ? ' · am Zug' : ''), 'team-indicator');
+      b.classList.toggle('active', i === selected); $('pick-team').appendChild(b);
+    });
+  }
+  function reveal() { if (view !== 'question'||(current.response&&current.response.type!=='manual'&&!teacherTools)) return; stopMusic(); pauseTimer(true); questionResolved = true; revealed = !revealed; renderQuestion(); }
+  function notes() {
+    if (view !== 'question'||!teacherTools) return;
+    $('notes').hidden = !$('notes').hidden; $('notes-toggle').setAttribute('aria-expanded', String(!$('notes').hidden));
+    if (!$('notes').hidden) { stopMusic(undefined, false); pauseTimer(); }
+    else { resumeTimer(); startQuestionMusic(); }
+  }
+  function grade(correct) {
+    if (view !== 'question' || !revealed || !current) return;
+    finish(correct);
+  }
+  function finish(correct) {
+    if(view!=='question'||!current) return;
+    if (timerSettings.enabled && timerSettings.autoWrong && countdown.interval !== null && performance.now() >= countdown.deadline) correct = false;
+    const id = current.id;
+    if (!E.rate(data, state, id, selected, correct)) return;
+    stopMusic();
+    pendingFeedback=id; inputLocked=true; save(); render();
+    showFeedback();
+    if (savedOK) say(correct ? 'Richtig! Punkte gutgeschrieben.' : 'Nicht richtig.',correct?'correct':'wrong');
+    // A second tap must not dismiss the new feedback or reach the board.
+    setTimeout(()=>{inputLocked=false;$('feedback-continue').disabled=false;render();},450);
+  }
+  function showFeedback() {
+    const result = state.history[state.history.length - 1];
+    const q = all.find(item => item.id === result.id);
+    const finished = state.history.length === all.length;
+    const team = state.names[result.team];
+    current = null; revealed = false;
+    $('meta').textContent = 'Antwort von ' + team;
+    $('dialog').dataset.outcome = result.correct ? 'correct' : 'wrong';
+    $('feedback-symbol').textContent = result.correct ? '✓' : '×';
+    const before = E.scores(data, Object.assign({}, state, {history:state.history.slice(0,-1)}))[result.team];
+    const delta = E.scores(data,state)[result.team] - before;
+    $('feedback-score').textContent = (delta > 0 ? '+' : delta < 0 ? '−' : '') + Math.abs(delta) + ' Punkte für ' + team;
+    $('feedback-review').hidden = result.correct;
+    $('feedback-answer').textContent = result.correct ? '' : q.answer;
+    $('feedback-explanation').textContent = result.correct ? '' : q.explanation;
+    $('feedback-next-label').textContent = finished ? 'Spiel abgeschlossen' : 'Teamwechsel';
+    $('feedback-next-team').textContent = finished ? 'Alle Karten sind gespielt!' : state.names[E.turn(state)] + ' ist jetzt dran';
+    $('feedback-continue').textContent = finished ? 'Ergebnis ansehen' : 'Weiter mit ' + state.names[E.turn(state)];
+    $('feedback-continue').disabled = inputLocked;
+    show('feedback', result.correct ? 'Richtig!' : 'Nicht richtig');
+  }
+  $('feedback-continue').addEventListener('click', () => { if (view === 'feedback') close(); });
+  function numberKey(key) {
+    if(view!=='question'||revealed||!current.response||current.response.type!=='number')return;
+    if(key==='⌫')inputValue=inputValue.slice(0,-1);
+    else if(key==='Löschen')inputValue='';
+    else if(key==='±')inputValue=inputValue.startsWith('-')?inputValue.slice(1):'-'+inputValue;
+    else if(inputValue.length<24 && (/^\d$/.test(key)||((key===','||key==='.')&&!/[,.]/.test(inputValue))))inputValue+=key;
+    renderQuestion();
+  }
+  function submitResponse(){if(view!=='question'||revealed||!current)return;const result=E.evaluateAnswer(current,current.response.type==='number'?inputValue:choices);if(result!==null)finish(result);}
+  ['7','8','9','4','5','6','1','2','3',',','0','⌫','±','Löschen'].forEach(k=>{const b=button(k,()=>numberKey(k));if(k==='⌫')b.setAttribute('aria-label','Letzte Ziffer löschen');if(k==='±')b.setAttribute('aria-label','Vorzeichen wechseln');$('numpad').appendChild(b);});
+  $('submit-response').addEventListener('click',submitResponse);
+  function menu() {
+    $('meta').textContent = 'SPIELEINSTELLUNGEN'; $('names').textContent = '';
+    state.names.forEach((name, i) => {
+      const label = node('label', 'Team ' + (i + 1)), input = node('input'); input.value = name; input.maxLength = 40;
+      input.addEventListener('change', () => { state.names[i] = input.value.trim() || data.teams[i] || 'Team '+(i+1); input.value = state.names[i]; save(); render(); });
+      label.appendChild(input); $('names').appendChild(label);
+    });
+    $('add-team').disabled=state.history.length>0||state.names.length>=6;
+    $('remove-team').disabled=state.history.length>0||state.names.length<=2;
+    $('team-count-help').textContent=state.history.length?'Die Teamzahl bleibt im laufenden Spiel fest. Für eine andere Teamzahl zuerst zurücksetzen.':'2 bis 6 Teams · Teamzahl vor der ersten Bewertung frei ändern.';
+    $('teacher-tools-enabled').checked=teacherTools;
+    renderScoring();
+    $('rules').textContent = 'Richtige Antworten geben den Kartenwert. Die gewählte Wertung gilt für alle Teams.';
+    $('storage-info').textContent = savedOK ? 'Der Spielstand wird nach Möglichkeit in diesem Browser gespeichert. Auf gemeinsam genutzten Geräten vor der nächsten Klasse zurücksetzen.' : 'Dieser Browser erlaubt das Speichern nicht. Beim Schließen oder Neuladen kann der Spielstand verloren gehen.';
+    show('menu', 'Menü');
+  }
+  function renderScoring() {
+    $('subtract-on-wrong').checked=state.scoring.subtractOnWrong;
+    $('allow-negative-scores').checked=state.scoring.allowNegativeScores;
+    $('subtract-on-wrong').disabled=state.history.length>0;
+    $('allow-negative-scores').disabled=state.history.length>0||!state.scoring.subtractOnWrong;
+    $('scoring-help').textContent=state.history.length?'Die Wertung bleibt im laufenden Spiel fest. Für Änderungen zuerst zurücksetzen.':'Optional: Bei falschen Antworten den Kartenwert abziehen. Ohne Freigabe negativer Werte stoppt der Punktestand bei 0.';
+  }
+  ['subtract-on-wrong','allow-negative-scores'].forEach(id=>$(id).addEventListener('change',()=>{
+    if(state.history.length) {renderScoring();return;}
+    state.scoring.subtractOnWrong=$('subtract-on-wrong').checked;
+    state.scoring.allowNegativeScores=$('allow-negative-scores').checked;
+    renderScoring();save();render();
+  }));
+  $('close').addEventListener('click', close);
+  $('settings').addEventListener('click', menu);
+  $('teacher-tools-enabled').addEventListener('change',()=>{teacherTools=$('teacher-tools-enabled').checked;});
+  $('add-team').addEventListener('click',()=>{if(state.history.length||state.names.length>=6)return;state.names.push('Team '+(state.names.length+1));save();render();menu();$('add-team').focus();});
+  $('remove-team').addEventListener('click',()=>{if(state.history.length||state.names.length<=2)return;state.names.pop();save();render();menu();$('remove-team').focus();});
+  $('reveal').addEventListener('click', reveal); $('notes-toggle').addEventListener('click', notes);
+  $('correct').addEventListener('click', () => grade(true)); $('wrong').addEventListener('click', () => grade(false));
+  $('undo').addEventListener('click', () => { if (view || !state.history.length) return; state.history.pop(); save(); render(); if (savedOK) say('Letzte abgeschlossene Karte zurückgenommen.'); });
+  $('reset-open').addEventListener('click', () => { $('meta').textContent = 'NEUES SPIEL'; show('reset', 'Spiel zurücksetzen?', 'reset-cancel'); });
+  $('reset-cancel').addEventListener('click', menu);
+  $('reset-confirm').addEventListener('click', () => { state = E.fresh(data, state.names, state.scoring); choiceOrders = window.ChoiceOrder.prepare(all); selected = 0; save(); render(); close(); if (savedOK) say('Neues Spiel gestartet.'); });
+  // No backdrop close: accidental touches on large classroom screens are common.
+  document.addEventListener('keydown', e => {
+    if (e.repeat && ['Enter', ' ', 'Escape'].includes(e.key)) { e.preventDefault(); return; }
+    if (!view) return;
+    if (e.key === 'Tab') {
+      const list = Array.from($('dialog').querySelectorAll('button:not(:disabled), input:not(:disabled), [tabindex="0"]')).filter(el => el.getClientRects().length);
+      const first = list[0], last = list[list.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === $('dialog'))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (document.activeElement === last || document.activeElement === $('dialog'))) { e.preventDefault(); first.focus(); }
+      return;
+    }
+    if (view === 'feedback' && ['Enter', ' ', 'Escape'].includes(e.key)) { e.preventDefault(); close(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if(view==='question'&&!revealed&&current.response&&current.response.type==='number'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat){
+      if(/^[0-9,.]$/.test(e.key)){e.preventDefault();numberKey(e.key);return;}
+      if(e.key==='Backspace'||e.key==='Delete'||e.key==='-'){e.preventDefault();numberKey(e.key==='Backspace'?'⌫':e.key==='Delete'?'Löschen':'±');return;}
+      if(e.key==='Enter'&&e.target===$('number-input')){e.preventDefault();submitResponse();return;}
+    }
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && e.target!==$('number-input')) || e.target.isContentEditable || view !== 'question') return;
+    const key = e.key.toLowerCase();
+    if (['a', 'r', 'f', 'h'].includes(key)) e.preventDefault();
+    if (key === 'a') reveal(); else if (key === 'r') grade(true); else if (key === 'f') grade(false); else if (key === 'h') notes();
+  });
+  document.addEventListener('focusin', e => { if (view && !$('dialog').contains(e.target)) $('dialog').focus(); });
+  if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+    $('fullscreen').hidden = false;
+    $('fullscreen').addEventListener('click', () => {
+      try { const action = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (action && action.catch) action.catch(() => say('Vollbild nicht verfügbar. Das Spiel bleibt im Browser bedienbar.')); }
+      catch (_) { say('Vollbild nicht verfügbar.'); }
+    });
+    document.addEventListener('fullscreenchange', () => { $('fullscreen').textContent = document.fullscreenElement ? 'Vollbild beenden' : 'Vollbild'; });
+  }
+  render(); say(notice); save();
+  if (pendingFeedback) showFeedback();
+})();
+</script>
+</body>
+</html>

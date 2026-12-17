@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bruchatelier · Mathe Game Studio</title>
+  </head>
+  <body>
+    <svg width="0" height="0" class="patterns" aria-hidden="true">
+      <defs>
+        <pattern id="stripes" patternUnits="userSpaceOnUse" width="12" height="12" patternTransform="rotate(35)">
+          <rect width="12" height="12" fill="#435b7e"/>
+          <path d="M1 0v12" stroke="#6882a5" stroke-width="2"/>
+        </pattern>
+        <pattern id="dots" patternUnits="userSpaceOnUse" width="11" height="11">
+          <rect width="11" height="11" fill="#006658"/>
+          <circle cx="5" cy="5" r="1.7" fill="#83d8c0"/>
+        </pattern>
+      </defs>
+    </svg>
+    <header class="masthead">
+      <div class="frame">
+        <h1>
+          <svg viewBox="0 0 42 42" aria-hidden="true">
+            <path fill="#10766d" d="M19 1a19 19 0 0 0 0 38Z"/>
+            <path fill="#f3af42" d="M22 18V0a18 18 0 0 1 18 18Z"/>
+            <path fill="#64c8b3" d="M22 21h18a18 18 0 0 1-18 18Z"/>
+          </svg>
+          Bruchatelier
+        </h1>
+        <div class="modes" role="group" aria-label="Spielmodus">
+          <button id="free" aria-pressed="true">Freies Bauen</button>
+          <button id="practice" aria-pressed="false">Legen und ergänzen</button>
+        </div>
+        <nav aria-label="Spielmenü">
+          <button type="button" data-turn-picker aria-haspopup="dialog" aria-label="Wer ist dran?" title="Wer ist dran?">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="3.5"/><path d="M1.5 20v-1a6.5 6.5 0 0 1 13 0v1M15 7a3.3 3.3 0 1 1 5 2.8c-1.6.9-1.8 1.4-1.8 3m0 3.3v.15"/></svg>
+            <span>Wer ist dran?</span>
+          </button>
+          <button id="guide" title="Anleitung" aria-label="Anleitung">
+            <svg aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3h.01"/></svg>
+            <span>Anleitung</span>
+          </button>
+          <button id="full" title="Vollbild" aria-label="Vollbild" aria-pressed="false">
+            <svg aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg>
+          </button>
+          <a id="studio" title="Zur Studio-Übersicht" aria-label="Zur Studio-Übersicht" hidden>
+            <svg aria-hidden="true"><path d="M3 11l9-8 9 8m-16-1v10h5v-6h4v6h5V10"/></svg>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="frame">
+      <section id="workspace" aria-label="Brüche legen">
+        <header id="challenge" hidden>
+          <div>
+            <p id="progress"></p>
+            <h2 tabindex="-1" id="prompt"></h2>
+          </div>
+          <button id="restart" title="Runde neu starten" aria-label="Runde neu starten">
+            <svg aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>
+          </button>
+          <button id="leave" title="Runde verlassen" aria-label="Runde verlassen">
+            <svg aria-hidden="true"><path d="M5 5l14 14m0-14L5 19"/></svg>
+          </button>
+        </header>
+        <div class="toolbar">
+          <div class="shapes" role="group" aria-label="Darstellung">
+            <button id="circle" aria-pressed="true">
+              <svg aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></svg>
+              Kreis
+            </button>
+            <button id="strip" aria-pressed="false">
+              <svg aria-hidden="true"><path d="M2 6h20v12H2zM9 6v12m6-12v12"/></svg>
+              Streifen
+            </button>
+          </div>
+          <div class="history" role="group" aria-label="Züge">
+            <button id="undo" aria-label="Rückgängig" title="Rückgängig (Strg + Z)">
+              <svg aria-hidden="true"><path d="M4 10h10a5.5 5.5 0 0 1 0 11H9M9 5l-5 5 5 5"/></svg>
+              <span>Rückgängig</span>
+            </button>
+            <button id="redo" aria-label="Wiederholen" title="Wiederholen (Strg + Y)">
+              <svg aria-hidden="true"><path d="M20 10H10a5.5 5.5 0 0 0 0 11h5m0-16 5 5-5 5"/></svg>
+              <span>Wiederholen</span>
+            </button>
+            <button id="clear" aria-label="Leeren" title="Legefläche leeren">
+              <svg aria-hidden="true"><path d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15m-9 4v7m4-7v7"/></svg>
+              <span>Leeren</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="bench" class="bench">
+          <div class="source-heading">
+            <h2>Material</h2>
+            <p id="pieceSize"></p>
+          </div>
+          <div class="target-heading">
+            <h2>Legefläche</h2>
+            <p id="count"></p>
+          </div>
+          <button id="source" aria-label="Stück vom Material nehmen"></button>
+          <div id="target"></div>
+          <div id="stepper">
+            <button id="minus" aria-label="Ein Teil weniger im Material" title="Weniger Teile">−</button>
+            <select id="division" aria-label="Teilung des Materials"></select>
+            <button id="plus" aria-label="Ein Teil mehr im Material" title="Mehr Teile">+</button>
+          </div>
+          <div id="actions">
+            <button id="add" class="primary"><span aria-hidden="true">+</span>Ein Teil dazu</button>
+            <button id="remove"><span aria-hidden="true">−</span>Ein Teil zurück</button>
+          </div>
+
+          <aside id="result" aria-label="Dein Bruch">
+            <div class="value">
+              <h2>Dein Bruch</h2>
+              <div id="fraction">
+                <div><b id="numerator"></b><span>Zähler</span></div>
+                <div><b id="denominator"></b><span>Nenner</span></div>
+              </div>
+              <p id="equivalent"></p>
+            </div>
+            <div id="transform">
+              <h3>Umteilen</h3>
+              <button id="align" hidden></button>
+              <button id="reduce">
+                <svg aria-hidden="true"><path d="M4 4l6 6m0-6v6H4m16 10-6-6m0 6v-6h6"/></svg>
+                Kürzen
+              </button>
+              <div class="expand">
+                <span>Erweitern</span>
+                <button id="double" aria-label="Erweitern mit 2">× 2</button>
+                <button id="triple" aria-label="Erweitern mit 3">× 3</button>
+              </div>
+            </div>
+          </aside>
+
+          <aside id="review" hidden>
+            <div id="response" role="status"></div>
+            <div class="check-actions">
+              <button id="hint">
+                <svg aria-hidden="true"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9Zm1 4h4"/></svg>
+                Hilfe
+              </button>
+              <button id="check" class="primary">Prüfen</button>
+              <button id="next" class="primary" hidden>Weiter</button>
+            </div>
+          </aside>
+        </div>
+        <p id="notice" role="alert" hidden></p>
+        <p id="caption"></p>
+        <p id="speech" class="ui-visually-hidden" role="status"></p>
+      </section>
+      <section id="summary" class="ui-panel" hidden>
+        <div id="stars"></div>
+        <h2 id="finished" tabindex="-1">Runde geschafft!</h2>
+        <p id="score"></p>
+        <ol id="details"></ol>
+        <div class="ui-controls">
+          <button class="primary" id="retry">Schwierige Aufgaben wiederholen</button>
+          <button id="again">Ganze Runde wiederholen</button>
+          <button id="back">Zum freien Bauen</button>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="dialog" class="ui-dialog" aria-labelledby="dialogTitle">
+      <h2 id="dialogTitle"></h2>
+      <div id="dialogBody"></div>
+      <div class="ui-controls">
+        <button id="cancel" autofocus>Zurück</button>
+        <button id="confirm" class="primary">Starten</button>
+      </div>
+    </dialog>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

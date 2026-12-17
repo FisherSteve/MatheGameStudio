@@ -1,0 +1,541 @@
+{
+  "schemaVersion": 1,
+  "id": "kernlehrplan-mathematik-rs-nrw",
+  "title": "Kernlehrplan Mathematik",
+  "teams": [
+    "Team 1",
+    "Team 2"
+  ],
+  "rules": {
+    "subtractOnWrong": false,
+    "allowNegativeScores": false,
+    "takeover": false
+  },
+  "categories": [
+    {
+      "title": "Ziele & Standards",
+      "questions": [
+        {
+          "id": "k1-100",
+          "points": 100,
+          "question": "Welches Ziel fasst den Bildungsauftrag des Mathematikunterrichts an der Realschule am umfassendsten zusammen?",
+          "answer": "Mathematik in der Welt erkennen, nutzen und begründet urteilen können.",
+          "explanation": "Mathematische Grundbildung verbindet Anwendung, Einsicht in Strukturen und eigenes Problemlösen. Sie befähigt zu Entscheidungen im Alltag, im Beruf und in der Gesellschaft.\nKLP · Kap. 1 · S. 8–10",
+          "teacherNote": "Das übergeordnete Ziel der mathematischen Grundbildung von einzelnen Teilzielen abgrenzen.\nBerufliche Handlungsfähigkeit ist ein Teilziel. Auch persönliche und gesellschaftliche Fragen zählen.\nDas Herleiten fördert das Verständnis von Strukturen. Die Nutzung im Alltag bleibt dabei offen.\nDigitale Werkzeuge unterstützen mathematisches Arbeiten. Ihr Einsatz ist ein Mittel zum Bildungsziel.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Berufliche Anforderungen mit erprobten Rechenverfahren bewältigen können.",
+              "Mathematische Aussagen aus bekannten Regeln logisch herleiten können.",
+              "Mathematik in der Welt erkennen, nutzen und begründet urteilen können.",
+              "Digitale Werkzeuge zur Lösung komplexer Sachaufgaben einsetzen können."
+            ],
+            "correct": [
+              2
+            ]
+          }
+        },
+        {
+          "id": "k1-200",
+          "points": 200,
+          "question": "Auf welche Anforderungsebene bezieht sich der Kernlehrplan bei den verbindlichen Kompetenzen am Ende der Sekundarstufe I?",
+          "answer": "Auf den Mittleren Schulabschluss (MSA)",
+          "explanation": "Der MSA dient als Bezugspunkt, damit die fachlichen Anforderungen für diesen Abschluss über Schulformen hinweg vergleichbar sind.\nKLP · Kap. 2 · S. 14–15",
+          "teacherNote": "Das Abschlussniveau bestimmen, auf das die verbindlichen Erwartungen ausgerichtet sind.\nDer ESA ist ein möglicher Abschluss. Die gemeinsamen Anforderungen werden auf der Ebene des MSA beschrieben.\nDer EESA ist vom MSA zu unterscheiden. Für den Vergleich zwischen Schulformen dient der MSA als Maßstab.\nFür die Oberstufenberechtigung nennt der Plan keine gesonderten fachlichen Kompetenzen.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Auf den Ersten Schulabschluss (ESA)",
+              "Auf den Mittleren Schulabschluss (MSA)",
+              "Auf den Erweiterten Ersten Schulabschluss (EESA)",
+              "Auf die Berechtigung zum Besuch der gymnasialen Oberstufe"
+            ],
+            "correct": [
+              1
+            ]
+          }
+        },
+        {
+          "id": "k1-300",
+          "points": 300,
+          "question": "Ein vorgegebenes Punktmuster zeigt, warum die ersten n positiven ungeraden Zahlen zusammen n² ergeben. Welche Grunderfahrung steht beim Erklären dieses Zusammenhangs im Zentrum?",
+          "answer": "Mathematik als Struktur aus miteinander verknüpften Beziehungen",
+          "explanation": "Zahlen und Figuren hängen zusammen. Wächst das Muster von (n − 1) × (n − 1) auf n × n Punkte, kommen n + (n − 1) Punkte hinzu. Jede neue Schicht liefert so die nächste ungerade Zahl.\nKLP · Kap. 1 · S. 8–9",
+          "teacherNote": "Am selben mathematischen Gegenstand den Schwerpunkt einer Grunderfahrung erkennen.\nDie Punkte stellen Zahlen dar. Die Klasse modelliert hier keinen Vorgang aus der Natur.\nEigene Wege zu erfinden wäre ein anderer Schwerpunkt. Hier erklärt die Klasse eine vorgegebene Darstellung.\nEin Punktmuster kann Daten abbilden. In diesem Fall zeigt es eine allgemeine Zahlbeziehung.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Mathematik als Anwendung zur Erklärung eines natürlichen Vorgangs",
+              "Mathematik als kreative Tätigkeit beim Erfinden eigener Lösungswege",
+              "Mathematik als Werkzeug zur Beurteilung empirischer Daten",
+              "Mathematik als Struktur aus miteinander verknüpften Beziehungen"
+            ],
+            "correct": [
+              3
+            ]
+          }
+        },
+        {
+          "id": "k1-400",
+          "points": 400,
+          "question": "„Pro Stunde doppelt so viele Räder!“ Die Klasse vergleicht 80 Räder in einer Stunde mit 160 in zwei Stunden und widerspricht der Schlagzeile. Welches Bildungsziel zeigt sich besonders im Widerspruch?",
+          "answer": "Öffentliche Aussagen anhand mathematischer Befunde beurteilen.",
+          "explanation": "Beide Zählungen ergeben im Mittel 80 Räder pro Stunde. Die Zahlen belegen keine Verdopplung der stündlichen Rate. Die Klasse nutzt Mathematik, um eine öffentliche Behauptung kritisch zu prüfen.\nKLP · Kap. 1 und 2.5 · S. 9, 41",
+          "teacherNote": "Begründetes Urteilen als Bildungsziel in einer Alltagssituation identifizieren.\nEine Grafik könnte den Vergleich vermitteln. Der entscheidende Schritt ist das Urteil über die Aussage.\nDie Klasse beurteilt zwei Erhebungen. Eine Vorhersage über künftigen Verkehr fehlt.\nZwei Beobachtungen liefern hier keine allgemeine Regel. Das Urteil betrifft die konkrete Schlagzeile.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Öffentliche Aussagen anhand mathematischer Befunde beurteilen.",
+              "Messdaten für andere in einer passenden Grafik aufbereiten.",
+              "Ein Modell für die künftige Verkehrsentwicklung entwerfen.",
+              "Eine allgemeine Gesetzmäßigkeit aus Beispielen ableiten."
+            ],
+            "correct": [
+              0
+            ]
+          }
+        },
+        {
+          "id": "k1-500",
+          "points": 500,
+          "question": "Ein Fachteam plant fast nur Sachaufgaben. Welche Begründung spricht laut Kernlehrplan dafür, auch rein mathematische Fragen fest einzuplanen?",
+          "answer": "Anwendungen und innermathematische Fragen sind gleichwertige Bestandteile der Grundbildung.",
+          "explanation": "Wer einen Tarif beurteilt, erfährt den Nutzen von Mathematik. Wer eine Zahlbeziehung beweist, erkennt ihre innere Ordnung. Der Lehrplan misst beiden Perspektiven denselben Wert bei.\nKLP · Kap. 1 und 2.1 · S. 9, 19",
+          "teacherNote": "Die Gleichwertigkeit zweier Zugänge von Zeitvorgaben und Rangfolgen unterscheiden.\nEin gleicher Stellenwert legt keine Zeitquote für jede Reihe fest.\nEine innermathematische Frage hat einen eigenen Bildungswert, auch ohne anschließende Anwendung.\nBerufsbezüge sind sinnvoll. Aus ihnen folgt keine allgemeine Vorrangregel für einen Aufgabentyp.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Das Gleichgewicht beider Zugänge ist durch gleiche Unterrichtszeiten pro Reihe zu sichern.",
+              "Anwendungen und innermathematische Fragen sind gleichwertige Bestandteile der Grundbildung.",
+              "Innermathematische Fragen sollen jeweils als Vorstufe einer späteren Anwendung dienen.",
+              "Sachaufgaben haben Vorrang, sobald eine Reihe der Vorbereitung auf den Beruf dient."
+            ],
+            "correct": [
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Kompetenzen",
+      "questions": [
+        {
+          "id": "k2-100",
+          "points": 100,
+          "question": "Welchen Kompetenzbereich gliedert der Kernlehrplan ausdrücklich in hilfsmittelfreies Arbeiten und Arbeiten mit Medien und Werkzeugen?",
+          "answer": "Operieren",
+          "explanation": "Zum Operieren gehören etwa Kopfrechnen und der begründete Einsatz einer Tabellenkalkulation. Die Lernenden sollen entscheiden können, wann welches Werkzeug hilft.\nKLP · Kap. 2.1 und 2.2 · S. 16, 20–21",
+          "teacherNote": "Beide Arbeitsweisen des Operierens im Lehrplan verorten.\nBeim Modellieren steht die Verbindung einer realen Situation mit Mathematik im Zentrum.\nBeim Problemlösen ist der Lösungsweg zunächst offen. Ein Werkzeug kann dabei helfen.\nBeim Kommunizieren geht es etwa darum, Überlegungen verständlich auszutauschen.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Operieren",
+              "Modellieren",
+              "Problemlösen",
+              "Kommunizieren"
+            ],
+            "correct": [
+              0
+            ]
+          }
+        },
+        {
+          "id": "k2-200",
+          "points": 200,
+          "question": "„Jede Raute ist ein Quadrat.“ Eine Schülerin zeigt eine Raute mit einem Innenwinkel von 60°. Welche Strategie des Argumentierens nutzt sie?",
+          "answer": "Sie widerlegt die Aussage durch ein Gegenbeispiel.",
+          "explanation": "Die Figur hat vier gleich lange Seiten, aber keine vier rechten Winkel. Eine einzige solche Raute genügt, um die Behauptung über alle Rauten zu widerlegen.\nKLP · Kap. 2.2 · S. 24 · Argumentieren (7)",
+          "teacherNote": "Die logische Funktion eines Gegenbeispiels bei einer Allaussage erkennen.\nDie Behauptung ist bereits eindeutig. Die Raute mit 60° zeigt, dass sie falsch ist.\nDie Umkehrung lautet „Jedes Quadrat ist eine Raute“. Die gezeigte Figur beweist das nicht.\nDie Schülerin zeigt eine einzelne Ausnahme. Daraus folgen keine festen Winkelmaße für alle Rauten.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Sie präzisiert die Behauptung durch einen passenden Spezialfall.",
+              "Sie beweist die Umkehrung der ursprünglichen Aussage.",
+              "Sie leitet aus den Eigenschaften eines Quadrats ab, welche Winkel jede Raute hat.",
+              "Sie widerlegt die Aussage durch ein Gegenbeispiel."
+            ],
+            "correct": [
+              3
+            ]
+          }
+        },
+        {
+          "id": "k2-300",
+          "points": 300,
+          "question": "Zwei Gruppen stellen unterschiedliche Lösungswege vor. Welche Beobachtung belegt besonders das Diskutieren im Bereich Kommunizieren?",
+          "answer": "Beide Gruppen greifen Einwände auf und einigen sich begründet auf eine Darstellung.",
+          "explanation": "Die Gruppen verarbeiten Beiträge der anderen und treffen gemeinsam eine fachliche Entscheidung. Genau daran lässt sich hier das Diskutieren erkennen.\nKLP · Kap. 2.2 · S. 24–25 · Kommunizieren (1), (4)–(11)",
+          "teacherNote": "Das Diskutieren vom Rezipieren und Produzieren mathematischer Beiträge abgrenzen.\nInformationen aus der Skizze aufzunehmen gehört zum Rezipieren.\nDas Festhalten der eigenen Schritte gehört zum Produzieren.\nAuch ein präziser Vortrag ist zunächst eine eigene Darstellung. Die Reaktion auf andere fehlt.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Eine Gruppe entnimmt einer Skizze die für ihre Rechnung nötigen Angaben.",
+              "Beide Gruppen greifen Einwände auf und einigen sich begründet auf eine Darstellung.",
+              "Beide Gruppen dokumentieren ihre Rechenschritte jeweils auf einem Plakat.",
+              "Eine Gruppe erläutert der Klasse ihren eigenen Lösungsweg mit Fachbegriffen."
+            ],
+            "correct": [
+              1
+            ]
+          }
+        },
+        {
+          "id": "k2-400",
+          "points": 400,
+          "question": "Ein Team hat ein Zahlenrätsel durch Rückwärtsarbeiten gelöst. Welcher Folgeauftrag prüft, ob es die Strategie im Sinne von „Reflektieren“ begründet übertragen kann?",
+          "answer": "Löst ein Wegerätsel vom Ziel aus und erklärt, warum die Strategie auch dort trägt.",
+          "explanation": "Alle Aufträge regen Reflexion an. Erst beim Wegerätsel wird das Prinzip auf ein anderes Problem übertragen und begründet. In beiden Fällen lässt sich von einem bekannten Ziel aus zurückgehen.\nKLP · Kap. 2.2 · S. 23 · Problemlösen (7)–(10)",
+          "teacherNote": "Den begründeten Transfer einer Strategie von anderen Formen der Reflexion unterscheiden.\nEin Vergleich prüft die Wege am bisherigen Problem. Die Anwendung auf ein anderes Problem fehlt.\nDie Probe kontrolliert die gefundene Lösung. Sie zeigt noch keinen Strategietransfer.\nDie Fehleranalyse erklärt eine Schwierigkeit im ersten Fall. Ein zweites Problem fehlt.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Beschreibt die Schritte beim Zahlenrätsel und vergleicht sie mit einem zweiten Weg.",
+              "Prüft am ursprünglichen Rätsel, ob eure Startzahl alle Bedingungen erfüllt.",
+              "Löst ein Wegerätsel vom Ziel aus und erklärt, warum die Strategie auch dort trägt.",
+              "Erklärt, wo beim Rückwärtsrechnen im ersten Versuch ein Fehler auftrat."
+            ],
+            "correct": [
+              2
+            ]
+          }
+        },
+        {
+          "id": "k2-500",
+          "points": 500,
+          "question": "Bei einem Ausflug fahren 93 Personen gleichzeitig. Jeder Bus hat 40 nutzbare Sitzplätze, alle müssen sitzen. Der Quotient ist 2,325. Was gehört beim Modellieren zum Interpretieren und Validieren?",
+          "answer": "Drei Busse vorschlagen und prüfen, ob alle 93 Personen Platz finden.",
+          "explanation": "Zwei Busse bieten nur 80 Plätze, drei bieten 120. Der Rückbezug auf den Ausflug erklärt, weshalb hier auf drei aufgerundet werden muss.\nKLP · Kap. 2.2 · S. 21–22 · Modellieren (1), (4), (6)–(8)",
+          "teacherNote": "Die Prüfung einer realen Entscheidung von der rechnerischen Kontrolle unterscheiden.\nDie Skizze hilft, die Situation zu strukturieren. Die Lösung wird dabei noch nicht gedeutet.\nMit der Wahl der Division wird die Situation mathematisiert.\nDie Probe bestätigt den Quotienten innerhalb des Modells. Die benötigte Buszahl bleibt offen.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Drei Busse vorschlagen und prüfen, ob alle 93 Personen Platz finden.",
+              "Die Situation mit den Fahrgästen und den Sitzplätzen in einer Skizze beschreiben.",
+              "Die Platzfrage durch den Quotienten aus Personenzahl und Platzzahl darstellen.",
+              "Die Division schriftlich ausführen und durch Multiplikation kontrollieren."
+            ],
+            "correct": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Inhaltsfelder",
+      "questions": [
+        {
+          "id": "k3-100",
+          "points": 100,
+          "question": "Welche Liste enthält genau die vier verbindlichen Inhaltsfelder des Faches Mathematik?",
+          "answer": "Arithmetik/Algebra, Funktionen, Geometrie, Stochastik",
+          "explanation": "Die vier Felder bündeln die mathematischen Gegenstände. Die Kompetenzbereiche beschreiben, was Lernende an solchen Gegenständen tun.\nKLP · Kap. 2.1 · S. 16–19",
+          "teacherNote": "Die vier Inhaltsfelder von Prozessen und einzelnen Themen unterscheiden.\nModellieren ist ein Prozess. In dieser Liste fehlen die Funktionen.\nGrößen und Messungen kommen in mehreren Feldern vor. Hier fehlt das Feld Geometrie.\nProblemlösen ist ein Prozess. Hier fehlt das Feld Stochastik.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Arithmetik/Algebra, Modellieren, Geometrie, Stochastik",
+              "Arithmetik/Algebra, Funktionen, Größen und Messen, Stochastik",
+              "Arithmetik/Algebra, Funktionen, Geometrie, Problemlösen",
+              "Arithmetik/Algebra, Funktionen, Geometrie, Stochastik"
+            ],
+            "correct": [
+              3
+            ]
+          }
+        },
+        {
+          "id": "k3-200",
+          "points": 200,
+          "question": "Welche Zuordnung entspricht den ausdrücklich genannten Schwerpunkten der Bruchrechnung in den Doppeljahrgangsstufen?",
+          "answer": "In 5/6 Addition und Subtraktion einfacher Brüche, in 7/8 Multiplikation und Division von Brüchen",
+          "explanation": "Bis Ende 6 gehören Plus und Minus mit einfachen Brüchen zum erwarteten Können. Für 7/8 kommen Multiplikation und Division hinzu. Rechenschritte sollen nachvollziehbar sein.\nKLP · Kap. 2.3 und 2.4 · S. 27–28, 32",
+          "teacherNote": "Die Abfolge der verbindlichen Erwartungen zur Bruchrechnung bestimmen. Früheres Erkunden bleibt möglich.\nDie umgekehrte Zuordnung vertauscht die beiden Stufen.\nKürzen und Erweitern sind schon für 5/6 ausgewiesen.\nDie rein darstellende Arbeit lässt die ersten beiden Rechenarten in 5/6 aus.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "In 5/6 Multiplikation und Division von Brüchen, in 7/8 Addition und Subtraktion einfacher Brüche",
+              "In 5/6 alle vier Rechenarten mit Brüchen, in 7/8 erstmals Kürzen und Erweitern",
+              "In 5/6 Addition und Subtraktion einfacher Brüche, in 7/8 Multiplikation und Division von Brüchen",
+              "In 5/6 ausschließlich Bruchdarstellungen, in 7/8 Einführung aller vier Rechenarten mit Brüchen"
+            ],
+            "correct": [
+              2
+            ]
+          }
+        },
+        {
+          "id": "k3-300",
+          "points": 300,
+          "question": "Welche Tätigkeit mit einer Tabellenkalkulation ordnet der Kernlehrplan in 7/8 bei der Prozent- und Zinsrechnung ausdrücklich dem Inhaltsfeld Funktionen zu?",
+          "answer": "Für Konsumsituationen Tabellen mit relativen und absoluten Zellbezügen erstellen.",
+          "explanation": "Bei Funktionen sind beide Bezugsarten verlangt. Für einen Rabatt kann etwa =A2*(1-$D$1) den Endpreis liefern. Beim Kopieren wandert der Preisbezug mit, der Bezug auf den Rabattsatz in D1 bleibt fest.\nKLP · Kap. 2.4 · S. 33–34 · Arithmetik/Algebra (9), (10) und Funktionen (9)",
+          "teacherNote": "Zwei Erwartungen zur Tabellenkalkulation trotz gemeinsamen Zinskontexts fachlich zuordnen.\nDas Probieren mit Exponenten ist ausdrücklich unter Arithmetik/Algebra (9) aufgeführt.\nEine feste Zahl in der Formel ersetzt keinen absoluten Bezug auf eine Zelle.\nDas Lösen linearer Gleichungen ist unter Arithmetik/Algebra (10) verortet. Ein solcher Einsatz der Tabelle ist nicht vorgeschrieben.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Den Exponenten einer Zinsrechnung durch systematisches Probieren ermitteln.",
+              "Für Konsumsituationen Tabellen mit relativen und absoluten Zellbezügen erstellen.",
+              "Eine Tabelle ausfüllen und den Rabattsatz als feste Zahl direkt in jede Formel schreiben.",
+              "Den Zinssatz durch algebraisches Lösen einer linearen Gleichung bestimmen."
+            ],
+            "correct": [
+              1
+            ]
+          }
+        },
+        {
+          "id": "k3-400",
+          "points": 400,
+          "question": "Ein Blatt für 9/10 übt schon das Berechnen fehlender Seiten im rechtwinkligen Dreieck. Welche Ergänzung erfüllt die weitere, ausdrücklich zum Satz des Pythagoras genannte Anforderung?",
+          "answer": "Zeigt durch eine allgemeine Flächenzerlegung, warum a² + b² = c² gilt.",
+          "explanation": "Der Plan verlangt auch einen Beweis. Eine allgemeine Zerlegung kann zeigen, warum die Flächengleichheit für jedes rechtwinklige Dreieck mit Hypotenuse c gilt.\nKLP · Kap. 2.5 · S. 40–41 · Geometrie (4), (6)",
+          "teacherNote": "Die geforderte Beweisleistung von der Anwendung des Satzes unterscheiden.\nWeitere Messungen oder Zahlenbeispiele belegen nur die geprüften Fälle.\nDie Leiteraufgabe setzt den Satz für eine Berechnung bereits voraus.\nDas Umformen erhält die Gleichung und liefert keine Begründung ihrer Gültigkeit.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Überprüft a² + b² = c² an zwölf weiteren rechtwinkligen Dreiecken.",
+              "Berechnet die Länge einer Leiter mithilfe der gegebenen Abstände.",
+              "Stellt a² + b² = c² nach jeder der drei Seitenlängen um.",
+              "Zeigt durch eine allgemeine Flächenzerlegung, warum a² + b² = c² gilt."
+            ],
+            "correct": [
+              3
+            ]
+          }
+        },
+        {
+          "id": "k3-500",
+          "points": 500,
+          "question": "Eine Klasse kennt den Median aus 5/6 und Boxplots aus 7/8. Welcher Auftrag nutzt beides und erschließt zugleich eine weiterführende Erwartung der Stochastik in 9/10?",
+          "answer": "Prüft mit zwei Boxplots die Aussage einer Zeitung, der Medianlohn sei gestiegen.",
+          "explanation": "Die Klasse liest die Medianlinien beider Boxplots ab und vergleicht sie mit der Aussage im Artikel. So nutzt sie früher erworbenes Wissen, um eine statistische Behauptung in einem authentischen Text zu beurteilen.\nKLP · Kap. 2.3–2.5 und 3 · S. 30–31, 36, 41–42 · Stochastik in 9/10 (6)",
+          "teacherNote": "Den kumulativen Aufbau der Stochastik an einem neuen Anwendungsfall nachvollziehen.\nMedian und Boxplot werden verknüpft. Beide Anforderungen sind schon bis Ende 8 ausgewiesen.\nDie Vierfeldertafel gehört zu 9/10. Hier baut die Aufgabe aber weder auf Median noch auf Boxplots auf.\nBeide Kenngrößen gehören bereits zu 5/6. Die Boxplots und das weiterführende Urteil fehlen.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Prüft mit zwei Boxplots die Aussage einer Zeitung, der Medianlohn sei gestiegen.",
+              "Erstellt aus zwei Lohnlisten Boxplots und markiert darin jeweils den Median.",
+              "Berechnet aus einer Vierfeldertafel die Wahrscheinlichkeit für eine hohe Lohngruppe.",
+              "Bestimmt Median und Spannweite einer Lohnliste und erklärt beide Kennzahlen."
+            ],
+            "correct": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Unterricht",
+      "questions": [
+        {
+          "id": "k4-100",
+          "points": 100,
+          "question": "Ein Team plant eine Stunde zu Diagrammen in 9/10. Welcher Eintrag formuliert ein fachliches Lernziel, das einen Gegenstand mit einer überprüfbaren Handlung der Lernenden verbindet?",
+          "answer": "Die Lernenden erklären, wie eine über null beginnende y-Achse den Unterschied zweier Säulen größer wirken lässt.",
+          "explanation": "Eine Kompetenzerwartung verknüpft einen Gegenstand mit einem fachlichen Prozess. Hier lässt sich an der Erklärung erkennen, wie die Lernenden die Wirkung einer Achseneinteilung beurteilen.\nKLP · Kap. 2 und 2.5 · S. 13–14, 41",
+          "teacherNote": "Aus einer allgemeinen Kompetenz ein beobachtbares Ziel für den Unterricht ableiten.\nVerständnis ist ein wichtiges Ziel. Woran es sich hier erkennen lässt, bleibt unklar.\nDie Methode organisiert das Lernen. Welche fachliche Leistung dabei sichtbar werden soll, bleibt offen.\nDie Wirkung der Achsen ist ein Thema. „Sich beschäftigen“ legt noch keine überprüfbare fachliche Leistung fest.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Die Lernenden entwickeln ein vertieftes Verständnis für den Einsatz von Diagrammen.",
+              "Die Lernenden bearbeiten das Material zu Diagrammen nach der Methode des Gruppenpuzzles.",
+              "Die Lernenden erklären, wie eine über null beginnende y-Achse den Unterschied zweier Säulen größer wirken lässt.",
+              "Die Lernenden beschäftigen sich mit der Wirkung verschiedener Achseneinteilungen."
+            ],
+            "correct": [
+              2
+            ]
+          }
+        },
+        {
+          "id": "k4-200",
+          "points": 200,
+          "question": "Die Fachkonferenz plant in 7/8 ein Rabattprojekt mit örtlichen Prospekten. Welche Entscheidung nutzt den schulischen Spielraum und wahrt die verbindlichen Vorgaben?",
+          "answer": "Die Prospekte nutzen und die übrigen Erwartungen für 7/8 in weiteren Vorhaben sichern.",
+          "explanation": "Die Schule wählt passende Kontexte und Lernwege. Die für 7/8 benannten Erwartungen bleiben verbindlich. Die Fachkonferenz kann etwa Rabatte und Zinsen in getrennten Vorhaben behandeln.\nKLP · Vorbemerkungen, Kap. 1 und 2.4 · S. 7, 11–12, 34",
+          "teacherNote": "Den Spielraum bei der Wahl der Kontexte von verbindlichen Erwartungen unterscheiden.\nSpätere Vertiefung ist möglich. Die für 7/8 erwartete Zinsrechnung kann dadurch nicht vollständig entfallen.\nEin korrekter Endpreis weist die geforderte Arbeit mit relativen und absoluten Zellbezügen nicht nach.\nVerschiedene Lernhilfen sind möglich. Die Zinsrechnung ist im Bildungsgang Realschule für die gesamte Lerngruppe vorgesehen.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Die Zinsrechnung aus 7/8 nach 9/10 verschieben, weil im Projekt der Prozentbegriff geklärt wird.",
+              "In ganz 7/8 auf Tabellenkalkulation verzichten, wenn die Endpreise im Kopf richtig berechnet werden.",
+              "Die Zinsrechnung in 7/8 als Zusatzangebot für Lernende mit sicherer Prozentrechnung führen.",
+              "Die Prospekte nutzen und die übrigen Erwartungen für 7/8 in weiteren Vorhaben sichern."
+            ],
+            "correct": [
+              3
+            ]
+          }
+        },
+        {
+          "id": "k4-300",
+          "points": 300,
+          "question": "In 7/8 vertauschen einige beim Zeichnen aus Wertetabellen die Achsen. Andere wechseln sicher zwischen Tabelle und Graph. Welche Planung berücksichtigt beide Lernstände und prüft den Fortschritt?",
+          "answer": "Je nach Bedarf Achsenhilfen oder den Wechsel zum Term anbieten. Alle zeichnen dann selbstständig einen Graphen aus einer neuen Tabelle.",
+          "explanation": "Die einen erhalten Hilfe beim Beschriften der Achsen. Die anderen wechseln zusätzlich zum Term. An einer neuen Tabelle zeigt sich, wer den Wechsel zum Graphen nun selbstständig bewältigt.\nKLP · Kap. 2.4 und 3 · S. 34, 42 · Funktionen (4)",
+          "teacherNote": "Aus einer Diagnose passende Lernhilfen und eine erneute Überprüfung ableiten.\nDie Zahl der Punkte verrät wenig über die Achsenzuordnung. Die unterschiedlichen Lernstände bleiben unberücksichtigt.\nDas Kopieren umgeht gerade den schwierigen Wechsel. Eine neue selbstständige Überprüfung fehlt.\nDer fertige Graph nimmt die Achsenzuordnung vorweg. Die Genauigkeit der Tabellenwerte prüft ein anderes Ziel.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Je nach Bedarf Achsenhilfen oder den Wechsel zum Term anbieten. Alle zeichnen dann selbstständig einen Graphen aus einer neuen Tabelle.",
+              "Alle an derselben Tabelle weiterarbeiten lassen und den Fortschritt an der Zahl gezeichneter Punkte ablesen.",
+              "Den unsicheren Lernenden fertige Graphen zum Abzeichnen geben und die übrigen den Wechsel zum Term üben lassen.",
+              "Allen den Graphen digital vorgeben und anschließend die Genauigkeit der Tabellenwerte bewerten."
+            ],
+            "correct": [
+              0
+            ]
+          }
+        },
+        {
+          "id": "k4-400",
+          "points": 400,
+          "question": "Ein Schüler sagt über einen Graphen „Der geht immer gleich hoch.“ Welcher Auftrag lässt ihn seine Beobachtung prüfen und zugleich fachsprachlich präzisieren?",
+          "answer": "Vergleiche bei gleichen x-Schritten die y-Änderungen und beschreibe damit die Steigung.",
+          "explanation": "Gleiche x-Schritte machen vergleichbar, wie sich y ändert. Die Klasse prüft so, ob konstante Steigung gemeint ist und ob der Graph diese Deutung stützt.\nKLP · Kap. 1, 2.2 und 2.5 · S. 11, 25, 39",
+          "teacherNote": "Sprachbildung mit der mathematischen Prüfung einer Schüleraussage verbinden.\n„Steigend“ sagt noch nichts darüber, ob der Zuwachs bei gleichen Schritten konstant ist.\nAnfang und Ende zeigen die Gesamtänderung. Dazwischen kann die Steigung wechseln.\nEin einzelnes Dreieck zeigt die Änderung in einem Abschnitt. Der Vergleich mit weiteren Abschnitten fehlt.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Ersetze „hoch“ durch „steigend“ und formuliere die Beobachtung als vollständigen Satz.",
+              "Lies den Anfangs- und den Endwert ab und beschreibe den Gesamtanstieg in Fachsprache.",
+              "Vergleiche bei gleichen x-Schritten die y-Änderungen und beschreibe damit die Steigung.",
+              "Bestimme ein Steigungsdreieck und beschrifte seine Seiten mit den passenden Fachbegriffen."
+            ],
+            "correct": [
+              2
+            ]
+          }
+        },
+        {
+          "id": "k4-500",
+          "points": 500,
+          "question": "Ein Planungsteam trägt fünf Kompetenzbereiche und vier Inhaltsfelder in eine Tabelle ein. Welche Anforderung stellt der Kernlehrplan an die 20 möglichen Verknüpfungen?",
+          "answer": "Prozesse und Inhalte gezielt vernetzen, ohne jede Paarung einzeln behandeln zu müssen.",
+          "explanation": "Die Tabelle kann Lücken sichtbar machen. Der Plan lässt vielfältige Verknüpfungen zu, verlangt aber keine ausdrückliche Behandlung jeder einzelnen Paarung.\nKLP · Kap. 2.1 · S. 19",
+          "teacherNote": "Eine Planungshilfe von einer verbindlichen Vorgabe unterscheiden.\nEine eigene Prüfungsaufgabe für jede Paarung ginge über die Vorgaben des Lehrplans hinaus.\nDie feste Beschränkung auf einen Prozess verhindert die angestrebte Vernetzung.\nAuch für einzelne Doppeljahrgangsstufen gibt es keine solche Vollständigkeitspflicht.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Jede Paarung im schulinternen Lehrplan mindestens einem eigenen Prüfungsauftrag zuweisen.",
+              "Prozesse und Inhalte gezielt vernetzen, ohne jede Paarung einzeln behandeln zu müssen.",
+              "Jedem Inhaltsfeld für die Sekundarstufe I einen festen Kompetenzbereich als einzigen zuordnen.",
+              "In jeder Doppeljahrgangsstufe alle 20 Verknüpfungen mindestens einmal nachweisen."
+            ],
+            "correct": [
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Bewertung",
+      "questions": [
+        {
+          "id": "k5-100",
+          "points": 100,
+          "question": "Welche beiden Beurteilungsbereiche nennt der Kernlehrplan für Mathematik?",
+          "answer": "Schriftliche Arbeiten und sonstige Leistungen im Unterricht",
+          "explanation": "Zu den sonstigen Leistungen können mündliche, praktische und auch schriftliche Beiträge zählen. Eine kurze schriftliche Übung ist dafür ein Beispiel.\nKLP · Kap. 3 · S. 42, 44",
+          "teacherNote": "Beide Beurteilungsbereiche benennen und die Breite der sonstigen Leistungen erfassen.\nDie Mitarbeit im Gespräch ist nur eine Form der sonstigen Leistungen.\nEine kurze schriftliche Übung kann zu den sonstigen Leistungen zählen. Die Form allein entscheidet daher nicht.\nBeides sind Wege, um sonstige Leistungen festzustellen. Die schriftlichen Arbeiten fehlen als eigener Bereich.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Klassenarbeiten und mündliche Mitarbeit im Unterrichtsgespräch",
+              "Schriftliche Arbeiten und sonstige Leistungen im Unterricht",
+              "Schriftliche Leistungen und mündlich-praktische Leistungen",
+              "Kontinuierliche Beobachtung und punktuelle Überprüfung"
+            ],
+            "correct": [
+              1
+            ]
+          }
+        },
+        {
+          "id": "k5-200",
+          "points": 200,
+          "question": "Welche drei Merkmale der Beiträge sind bei der Bewertung der sonstigen Leistungen zu berücksichtigen?",
+          "answer": "Qualität, Quantität und Kontinuität",
+          "explanation": "Aussagekraft, Umfang und Regelmäßigkeit der Beiträge zählen gemeinsam. Der Lernprozess wird fortlaufend beobachtet und der erreichte Stand auch punktuell überprüft.\nKLP · Kap. 3 · S. 44",
+          "teacherNote": "Die drei ausdrücklich genannten Kriterien für sonstige Leistungen benennen.\nSelbstständigkeit kann für eine Aufgabe bedeutsam sein. In dieser Liste fehlt die Kontinuität.\nDer Schwierigkeitsgrad einer Aufgabe ersetzt die Berücksichtigung der Quantität der Beiträge nicht.\nDas Tempo sagt wenig über die Güte der Beiträge aus. In dieser Liste fehlt die Qualität.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Qualität, Quantität und Kontinuität",
+              "Qualität, Quantität und Selbstständigkeit",
+              "Qualität, Komplexität und Kontinuität",
+              "Quantität, Kontinuität und Arbeitstempo"
+            ],
+            "correct": [
+              0
+            ]
+          }
+        },
+        {
+          "id": "k5-300",
+          "points": 300,
+          "question": "In einer Übungsphase erklärt ein Kind an der Tafel, 1/2 + 1/3 sei 2/5. Welche Reaktion verbindet die Vorgabe zur Bewertung dieses Beitrags mit einer produktiven Fehleranalyse?",
+          "answer": "Den Beitrag ohne punktuellen Abzug aufgreifen und den Denkweg an gleich langen Bruchstreifen prüfen lassen.",
+          "explanation": "Fehler in Erarbeitungs- und Übungsphasen sollen dem Lernen dienen. Wer Zähler und Nenner getrennt addiert, verkennt die Größe der Teile. Gleich lange Streifen in Sechstel einzuteilen zeigt, dass 3/6 + 2/6 = 5/6 gilt.\nKLP · Kap. 2.3 und 3 · S. 28, 44",
+          "teacherNote": "Den Schutz vor punktueller Abwertung mit einer fachlichen Klärung verbinden.\nDie Prüfung mit Streifen ist sinnvoll. Der einzelne Fehler in der Übung ist jedoch kein Anlass für einen Abzug.\nDie richtige Summe allein klärt die Denkregel hinter dem Fehler nicht. Der Lernanlass bleibt ungenutzt.\nDie Fehlerzahl gibt einen ersten Hinweis auf Schwierigkeiten. Die Denkregel selbst wird dabei nicht untersucht.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Den Denkweg am Streifen prüfen lassen und den Fehler als kleinen Abzug bei der Mitarbeit vermerken.",
+              "Auf einen Abzug verzichten, die richtige Summe nennen und ohne Besprechung zur nächsten Aufgabe wechseln.",
+              "Den Beitrag ohne punktuellen Abzug aufgreifen und den Denkweg an gleich langen Bruchstreifen prüfen lassen.",
+              "Den Beitrag unbenotet lassen und danach nur die Fehlerzahl bei fünf weiteren Aufgaben ermitteln."
+            ],
+            "correct": [
+              2
+            ]
+          }
+        },
+        {
+          "id": "k5-400",
+          "points": 400,
+          "question": "Die Klasse kennt das Thema, hat aber noch nie eine lückenhafte Beweiskette ergänzt. Das Format ist für die nächste Klassenarbeit vorgesehen. Was folgt daraus?",
+          "answer": "Das Format rechtzeitig bei mehreren Gelegenheiten erproben und die Kriterien klären.",
+          "explanation": "Die Lernenden müssen das Format rechtzeitig bei verschiedenen Gelegenheiten ausreichend erprobt haben. Dann können sie in einer neuen Aufgabe zeigen, wie sie eine Begründung vervollständigen.\nKLP · Kap. 2.2 und 3 · S. 24, 42–43, 45",
+          "teacherNote": "Eine neue Aufgabe von einem unvertrauten Prüfungsformat unterscheiden.\nWeniger Punkte ersetzen die vorherige Erfahrung mit dem neuen Format nicht.\nDie einmalige Lektüre bietet keine wiederholte eigene Anwendung.\nHilfen in der Arbeit ersetzen das rechtzeitige Erproben im Unterricht nicht.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Das Format erstmals in der Arbeit einsetzen und die Aufgabe mit weniger Punkten gewichten.",
+              "Das Format rechtzeitig bei mehreren Gelegenheiten erproben und die Kriterien klären.",
+              "In der letzten Stunde einmal eine Musterlösung austeilen und die Bewertung erklären.",
+              "Das Format erstmals in der Arbeit mit ausführlichen Hinweisen zum Vorgehen einsetzen."
+            ],
+            "correct": [
+              1
+            ]
+          }
+        },
+        {
+          "id": "k5-500",
+          "points": 500,
+          "question": "Zwei Tarifgraphen schneiden sich bei (1 h | 5 €). Für zwei Stunden wählt eine Schülerin den günstigeren Tarif, verweist aber nur auf den Schnittpunkt. Welche Rückmeldung würdigt ihre Beobachtung und hilft ihr beim Begründen?",
+          "answer": "Du erkennst den gemeinsamen Preis. Vergleiche nun beide Preise bei zwei Stunden und erkläre damit deine Wahl.",
+          "explanation": "Der gemeinsame Punkt belegt nur den gleichen Preis nach einer Stunde. Die Rückmeldung greift diese richtige Beobachtung auf und lenkt den Vergleich auf die gefragte Dauer. Erst die unterschiedlichen Preise tragen die Wahl.\nKLP · Kap. 2.2, 2.5 und 3 · S. 24, 39, 42–43, 46",
+          "teacherNote": "Eine belegte Stärke benennen und einen konkreten nächsten Schritt zum Argumentieren geben.\nGenaueres Ablesen bei einer Stunde liefert noch kein Argument für den Preisvergleich bei zwei Stunden.\nDas Lob bestätigt eine unzureichende Begründung. Der gemeinsame Punkt unterscheidet die Tarife gerade nicht.\nDie Zeichnung kann übersichtlicher werden. Der Hinweis führt nicht zum Vergleich bei der gefragten Dauer.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Du hast richtig gewählt. Beschreibe noch genauer, wie du den Schnittpunkt nach einer Stunde abliest.",
+              "Du hast den gemeinsamen Preis entdeckt. Damit ist die Entscheidung für zwei Stunden ausreichend begründet.",
+              "Deine Wahl stimmt. Zeichne beide Graphen sauber nach und markiere ihren Schnittpunkt farbig.",
+              "Du erkennst den gemeinsamen Preis. Vergleiche nun beide Preise bei zwei Stunden und erkläre damit deine Wahl."
+            ],
+            "correct": [
+              3
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

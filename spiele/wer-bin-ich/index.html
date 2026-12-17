@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Wer bin ich? · Mathe Game Studio</title>
+  </head>
+  <body>
+    <header class="wbi-header">
+      <div class="ui-page">
+        <a id="wbi-back" hidden>Zur Studio-Übersicht</a>
+        <h1>Wer bin ich?</h1>
+      </div>
+    </header>
+    <main class="ui-page wbi-main">
+      <div id="wbi-setup" class="wbi-setup">
+        <form id="wbi-form" class="ui-panel wbi-options" novalidate>
+          <h2 tabindex="-1" id="wbi-setup-heading">Partie vorbereiten</h2>
+          <label for="wbi-preset">Thema
+            <select id="wbi-preset" class="ui-field"></select>
+          </label>
+          <div class="wbi-config-row">
+            <label for="wbi-rounds">Runden
+              <input id="wbi-rounds" type="number" class="ui-field" value="3" min="1" max="10" step="1" required>
+            </label>
+            <label for="wbi-timer">Zeit je Runde
+              <select id="wbi-timer" class="ui-field">
+                <option value="0">Ohne Zeitlimit</option>
+                <option value="30">30 Sekunden</option>
+                <option value="60">60 Sekunden</option>
+                <option value="90">90 Sekunden</option>
+                <option value="120">120 Sekunden</option>
+              </select>
+            </label>
+          </div>
+          <fieldset>
+            <legend>Zusätzliche Fragemerkmale</legend>
+            <div class="wbi-config-row">
+              <label class="wbi-toggle"><input id="wbi-color" type="checkbox"> Farbe</label>
+              <label class="wbi-toggle"><input id="wbi-rotation" type="checkbox"> Drehung</label>
+            </div>
+            <p id="wbi-deck-size" class="wbi-muted"></p>
+          </fieldset>
+          <label class="wbi-toggle"><input id="wbi-hints" type="checkbox" checked> Tipps erlauben</label>
+          <p id="wbi-setup-error" class="wbi-error" role="alert" hidden></p>
+          <div class="ui-controls">
+            <button id="wbi-start" type="submit" class="ui-button">Partie starten</button>
+            <button type="button" class="ui-button ui-button--secondary" data-turn-picker aria-haspopup="dialog">Wer ist dran?</button>
+          </div>
+        </form>
+
+        <section class="ui-panel wbi-instructions" aria-labelledby="wbi-instructions">
+          <div id="wbi-preview" class="wbi-preview" aria-hidden="true"></div>
+          <h2 id="wbi-instructions">So spielst du</h2>
+          <ol>
+            <li>Wähle eine Ja-Nein-Frage zur geheimen Karte.</li>
+            <li>Prüfe, welche Karten nach der Antwort noch passen.</li>
+            <li>Wähle eine Karte und bestätige deine Vermutung.</li>
+          </ol>
+          <p>Farbe und Drehung erzeugen zusätzliche Kartenvarianten. Die mathematischen Eigenschaften der Figur bleiben gleich.</p>
+          <details id="wbi-geometry-note">
+            <summary>Vierecke und ihre Eigenschaften</summary>
+            <p>Ein Quadrat ist auch ein Rechteck, eine Raute und ein Parallelogramm. Im Spiel bezeichnet jeder Kartenname eine konkrete gezeichnete Figur.</p>
+            <p>Ein Trapez hat mindestens ein Paar paralleler Gegenseiten. Ein Drachenviereck hat zwei Paare benachbarter gleich langer Seiten. Die beiden Paare bestehen aus verschiedenen Seiten. Rauten einschließlich Quadrate erfüllen diese Drachen-Definition.</p>
+          </details>
+        </section>
+      </div>
+
+      <section id="wbi-play" aria-labelledby="wbi-round" hidden>
+        <header class="wbi-round-head">
+          <h2 id="wbi-round" tabindex="-1"></h2>
+          <div class="ui-controls">
+            <span id="wbi-clock" class="ui-timer" role="timer" aria-label="Verbleibende Rundenzeit" hidden></span>
+            <button type="button" class="ui-button ui-button--secondary" data-turn-picker aria-haspopup="dialog">Wer ist dran?</button>
+            <button type="button" class="ui-button ui-button--secondary" id="wbi-reset">Zurück zu den Einstellungen</button>
+          </div>
+        </header>
+
+        <section id="wbi-solution" class="ui-panel wbi-solution" aria-labelledby="wbi-solution-heading" hidden>
+          <div>
+            <h2 id="wbi-solution-heading" tabindex="-1">Auflösung</h2>
+            <p id="wbi-result"></p>
+            <p id="wbi-solution-name" class="wbi-solution-name"></p>
+            <ul id="wbi-solution-properties" class="wbi-properties"></ul>
+            <button type="button" class="ui-button" id="wbi-next">Nächste Runde</button>
+          </div>
+          <div id="wbi-solution-figure" class="wbi-solution-figure"></div>
+        </section>
+
+        <div class="wbi-game-layout">
+          <section class="ui-panel wbi-workspace" aria-labelledby="wbi-candidates">
+            <header class="wbi-section-head">
+              <h3 id="wbi-candidates">Kandidaten</h3>
+              <p id="wbi-count"></p>
+            </header>
+            <div id="wbi-board" class="wbi-board"></div>
+            <div id="wbi-controls" class="ui-controls wbi-guess-controls">
+              <button type="button" class="ui-button" id="wbi-guess" disabled>Vermutung bestätigen</button>
+              <button type="button" class="ui-button ui-button--secondary" id="wbi-reveal">Runde auflösen</button>
+            </div>
+          </section>
+
+          <section class="ui-panel wbi-workspace" aria-labelledby="wbi-question-heading">
+            <header class="wbi-section-head">
+              <h3 id="wbi-question-heading">Fragen</h3>
+              <button type="button" class="ui-button ui-button--secondary" id="wbi-hint">Tipp anzeigen</button>
+            </header>
+            <p role="status" id="wbi-hint-text" class="wbi-hint" hidden></p>
+            <p role="status" id="wbi-answer" tabindex="-1" class="wbi-feedback">Wähle eine Frage.</p>
+            <div id="wbi-questions" class="wbi-question-list"></div>
+            <div id="wbi-history-section" hidden>
+              <h4>Gestellte Fragen</h4>
+              <ol id="wbi-history" class="wbi-history"></ol>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="wbi-finish" class="ui-panel wbi-finish" aria-labelledby="wbi-finish-heading" hidden>
+        <h2 id="wbi-finish-heading" tabindex="-1">Partie beendet</h2>
+        <p id="wbi-summary" role="status"></p>
+        <div class="ui-controls">
+          <button type="button" class="ui-button" id="wbi-replay">Noch einmal spielen</button>
+          <button type="button" class="ui-button ui-button--secondary" id="wbi-finish-back">Zurück zu den Einstellungen</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

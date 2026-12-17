@@ -1,0 +1,72 @@
+/* Gleiche Bedienung auch in Spielen mit eigenen Farben und Schriftgrößen. */
+:host { color-scheme: light; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+dialog {
+  --ink: #14332d;
+  --action: #09594c;
+  --muted: #45605b;
+  --border: #bbd0c9;
+  --mint: #e8f5ee;
+  font: 500 clamp(16px, 1.18vw, 23px)/1.4 system-ui, sans-serif;
+  text-align: left;
+  letter-spacing: normal;
+  width: min(30em, 96vw);
+  max-width: none;
+  max-height: 95dvh;
+  margin: auto;
+  padding: clamp(14px, 3vw, 1.5em);
+  background: #fff;
+  color: var(--ink);
+  border: 0;
+  border-radius: 1.25em;
+  box-shadow: 0 1.2em 3.5em #061b2033;
+  overscroll-behavior: contain;
+}
+dialog::backdrop { background: rgb(7 29 30 / .58); }
+header, footer, .actions, .line { display: flex; align-items: center; gap: .55em; flex-wrap: wrap; }
+header, .line { justify-content: space-between; }
+header { flex-wrap: nowrap; }
+h2, p { margin: 0; }
+h2 { font-size: 1.5em; letter-spacing: -.025em; }
+p { color: var(--muted); }
+button, label { cursor: pointer; min-height: max(48px, 2.85em); touch-action: manipulation; }
+button {
+  background: #fff;
+  color: var(--action);
+  border: 1px solid var(--border);
+  border-radius: .72em;
+  padding: .55em .82em;
+  font: inherit;
+  font-weight: 680;
+}
+button:hover { background: var(--mint); }
+button.primary { background: var(--action); color: #fff; border-color: var(--action); }
+button.primary:hover { background: #07433a; }
+button:disabled { opacity: .65; cursor: default; }
+button:focus-visible, label:has(input:focus-visible) { outline: 3px solid #1855c6; outline-offset: 2px; }
+#close { border: 0; padding: 0; width: max(48px, 2.85em); background: #eff4f1; flex: none; }
+svg { width: 1.45em; vertical-align: middle; }
+#meta { margin-top: .55em; }
+#team { margin-top: .45em; font-weight: 750; color: var(--action); font-size: 1.16em; overflow-wrap: anywhere; }
+#team:not([hidden]) + #meta { margin-top: .2em; }
+progress { display: block; width: 100%; height: .6em; accent-color: var(--action); margin: .55em 0 1em; }
+#card { text-align: center; background: var(--mint); border-radius: .9em; padding: 1.15em .65em; }
+#result { display: block; font-size: clamp(29px, 4vw, 2.55em); font-weight: 780; line-height: 1.17; overflow-wrap: anywhere; }
+#hint { margin: .45em auto 0; max-width: 24em; }
+#reveal { margin-top: .75em; }
+.actions, footer { margin-top: .85em; }
+.actions button, footer button { flex: 1 1 7em; }
+#warning:not(:empty) { margin-top: .7em; color: #832815; background: #fceee9; padding: .65em; border-radius: .55em; }
+.line { margin: .7em 0; }
+#list { max-height: min(40dvh, 18em); overflow: auto; overscroll-behavior: contain; padding: .35em; }
+label { display: flex; align-items: center; padding: .42em .6em; gap: .7em; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+label:has(:checked) { background: var(--mint); }
+input { accent-color: var(--action); width: 1.45em; height: 1.45em; font-size: inherit; margin: 0; flex: none; }
+@media (max-height: 500px) {
+  dialog { padding-block: .6em; }
+  #card { padding-block: .5em; }
+  progress, #meta { margin-block: .25em; }
+  #list { max-height: 30dvh; }
+}
+@media print { dialog, dialog::backdrop { display: none !important; } }

@@ -1,0 +1,29 @@
+.studio-pad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(48px, 1fr));
+  width: 100%;
+  gap: var(--pad-gap, .42rem);
+}
+.studio-pad > button[type="button"] {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  min-width: 48px;
+  min-height: var(--pad-key-height, clamp(48px, 6dvh, 68px));
+  border: 1px solid #b8cdcf;
+  border-radius: .7rem;
+  color: #12363d;
+  background: white;
+  font: 680 clamp(1.25rem, 2.7dvh, 1.8rem)/1.1 system-ui, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+.studio-pad > button[aria-label] { color: #155750; background: #e8f4f2; }
+.studio-pad > button[type="button"]:active { color: white; background: #095b57; }
+.studio-pad > button:focus-visible { outline: 3px solid #155dc4; outline-offset: 2px; }
+@media (hover: hover) {
+  .studio-pad > button[type="button"]:hover:not(:active) { background: #d7edeb; }
+}

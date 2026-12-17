@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#113c34">
+<title>Stadt-Land-Mathe</title>
+</head>
+<body>
+<header>
+  <div class="shell topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"><span>+</span><span>×</span><span>−</span><span>÷</span></span>
+      <span>Stadt-Land-Mathe</span>
+    </div>
+    <ol class="steps" aria-label="Spielablauf">
+      <li data-stage="setup" aria-current="step">Vorbereitung</li>
+      <li data-stage="game">Spiel</li>
+      <li data-stage="review">Korrektur</li>
+    </ol>
+    <button class="top-action" id="fullscreen" type="button">Vollbild</button>
+  </div>
+</header>
+<main class="shell" id="app"></main>
+<div class="ui-visually-hidden" aria-live="polite" id="announcement"></div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

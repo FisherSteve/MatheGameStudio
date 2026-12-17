@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Secret Student · Mathe Game Studio</title>
+  </head>
+  <body>
+    <header class="ss-header">
+      <div class="ui-page">
+        <a id="ss-back" hidden>Zur Studio-Übersicht</a>
+        <h1>Secret Student</h1>
+      </div>
+    </header>
+    <main id="secret-app" class="ui-page ss-app"></main>
+
+    <template id="ss-setup-template">
+      <div class="ss-setup">
+        <header class="ss-setup-intro">
+          <h2 id="ss-setup-heading" tabindex="-1">Runde vorbereiten</h2>
+          <p>Die ganze Klasse arbeitet am selben Ziel. Erreicht die geheim ausgewählte Person das Ziel, sammelt die Klasse einen Stern.</p>
+        </header>
+
+        <section class="ui-panel ss-panel" aria-labelledby="ss-classes-heading">
+          <h3 id="ss-classes-heading">Klassenlisten</h3>
+          <div class="ss-form" id="ss-folder" hidden>
+            <p class="ss-help" id="ss-folder-status" role="status"></p>
+            <p class="ss-error" id="ss-folder-error" role="alert" hidden></p>
+            <div class="ui-controls">
+              <button type="button" class="ui-button" id="ss-folder-save" hidden>Im Klassenordner speichern</button>
+              <button type="button" class="ui-button ui-button--secondary" id="ss-folder-reload">Studio-Klasse laden</button>
+            </div>
+          </div>
+          <div class="ss-field">
+            <label for="ss-file">Klassenlisten laden</label>
+            <input id="ss-file" class="ui-field ss-file" type="file" accept=".json,.txt,.csv,application/json,text/plain,text/csv" multiple aria-describedby="ss-file-help">
+            <p class="ss-help" id="ss-file-help">Lade Klassendateien (JSON) oder Namenslisten als TXT oder einspaltige CSV.</p>
+          </div>
+
+          <details class="ss-details" id="ss-create-class">
+            <summary>Neue Klasse anlegen</summary>
+            <form id="ss-class-form" class="ss-form">
+              <div class="ss-field">
+                <label for="ss-class-title">Klasse</label>
+                <input id="ss-class-title" class="ui-field" type="text" maxlength="80" autocomplete="off" required>
+              </div>
+              <div class="ss-field">
+                <label for="ss-names">Namen</label>
+                <textarea id="ss-names" class="ui-field" rows="5" spellcheck="false" autocomplete="off" aria-describedby="ss-names-help" required></textarea>
+                <p id="ss-names-help" class="ss-help">Ein Name pro Zeile. Vornamen oder eindeutige Kürzel reichen.</p>
+              </div>
+              <button type="submit" class="ui-button">Klasse anlegen</button>
+            </form>
+          </details>
+
+          <div class="ss-field" id="ss-active-class">
+            <label for="ss-class">Aktive Klasse</label>
+            <select id="ss-class" class="ui-field" disabled>
+              <option value="">Bitte zuerst eine Klassenliste laden oder anlegen</option>
+            </select>
+            <p id="ss-class-summary" class="ss-help" role="status"></p>
+          </div>
+          <div class="ui-controls">
+            <button type="button" class="ui-button ui-button--secondary" id="ss-save" disabled>Klasse als Datei speichern</button>
+            <button type="button" class="ui-button ui-button--secondary" id="ss-remove" disabled>Klasse schließen</button>
+          </div>
+          <p class="ss-help" id="ss-file-note">Speichere die Klassendatei, um die Liste und Sterne später wieder zu laden.</p>
+          <div class="ss-form" id="ss-save-confirmation" hidden>
+            <p class="ss-help">Bestätige, sobald die heruntergeladene Klassendatei auf deinem Gerät liegt.</p>
+            <button type="button" class="ui-button ui-button--secondary" id="ss-confirm-save">Datei ist gespeichert</button>
+          </div>
+          <p class="ui-note" id="ss-unsaved" role="status" hidden></p>
+          <div class="ss-form" id="ss-star-panel" hidden>
+            <p id="ss-stars" class="ss-class-stars" role="status" tabindex="-1"></p>
+            <p id="ss-goal-progress" class="ss-goal-progress" role="status"></p>
+            <progress id="ss-goal-meter" class="ss-goal-meter" aria-label="Fortschritt zum Sternziel" hidden></progress>
+            <div class="ui-controls">
+              <button type="button" class="ui-button ui-button--secondary" id="ss-add-star">Klassenstern nachtragen</button>
+              <button type="button" class="ui-button ui-button--secondary" id="ss-remove-star" disabled>Klassenstern abziehen</button>
+            </div>
+            <form class="ss-form" id="ss-goal-form" novalidate>
+              <div class="ss-field">
+                <label for="ss-star-goal">Sternziel für die Belohnung</label>
+                <input id="ss-star-goal" class="ui-field" type="number" min="1" max="9007199254740991" step="1" inputmode="numeric" placeholder="z. B. 10" aria-describedby="ss-goal-help ss-goal-error">
+                <p id="ss-goal-help" class="ss-help">Ein leeres Feld entfernt das Sternziel.</p>
+                <p id="ss-goal-error" class="ss-error" role="alert" hidden></p>
+              </div>
+              <div class="ss-field">
+                <label for="ss-class-reward">Belohnung für die Klasse</label>
+                <input id="ss-class-reward" class="ui-field" type="text" placeholder="z. B. 10 Minuten Wunschspiel" aria-describedby="ss-reward-help ss-goal-error">
+                <p id="ss-reward-help" class="ss-help">Wird am Smartboard gezeigt, sobald das Sternziel erreicht ist.</p>
+              </div>
+              <button type="submit" class="ui-button ui-button--secondary" id="ss-save-goal">Sternziel und Belohnung übernehmen</button>
+              <button type="button" class="ui-button ui-button--secondary" id="ss-reset-goal" hidden>Änderungen an Ziel und Belohnung verwerfen</button>
+            </form>
+            <button type="button" class="ui-button" id="ss-show-reward" hidden>Belohnung zeigen</button>
+          </div>
+        </section>
+
+        <div class="ss-setup-side">
+          <section class="ui-panel ss-panel" aria-labelledby="ss-options-heading">
+            <h3 id="ss-options-heading">Aufgabe und Zeit</h3>
+            <div class="ss-field">
+              <label for="ss-task-preset">Aufgabenbereich</label>
+              <select id="ss-task-preset" class="ui-field"></select>
+            </div>
+            <div class="ss-field">
+              <label for="ss-task">Aufgabe für die Runde</label>
+              <select id="ss-task" class="ui-field" aria-describedby="ss-task-preview"></select>
+              <p id="ss-task-preview" class="ss-help"></p>
+            </div>
+            <div id="ss-task-form" class="ss-form" hidden>
+              <div class="ss-field">
+                <label for="ss-custom-task">Eigene Aufgabe</label>
+                <textarea id="ss-custom-task" class="ui-field" rows="3" maxlength="300"></textarea>
+              </div>
+              <label class="ss-checkbox">
+                <input id="ss-remember-task" type="checkbox">
+                Als Aufgabe für diese Klasse merken
+              </label>
+            </div>
+            <label class="ss-checkbox">
+              <input id="ss-use-timer" type="checkbox" checked>
+              Countdown verwenden
+            </label>
+            <div id="ss-timer-options" class="ss-timer-options">
+              <div class="ss-field">
+                <label for="ss-lesson-minutes">Stundendauer in Minuten</label>
+                <input id="ss-lesson-minutes" class="ui-field" type="number" min="1" max="180" step="1" value="60" inputmode="numeric">
+              </div>
+              <div class="ss-field">
+                <label for="ss-finish-before">Minuten für die Auswertung</label>
+                <input id="ss-finish-before" class="ui-field" type="number" min="0" max="179" step="1" value="5" inputmode="numeric">
+              </div>
+              <div class="ss-field">
+                <label for="ss-reminder">Erinnerung nach Minuten</label>
+                <input id="ss-reminder" class="ui-field" type="number" min="0" max="179" step="1" value="27" inputmode="numeric" aria-describedby="ss-reminder-help">
+                <p id="ss-reminder-help" class="ss-help">0 schaltet die Erinnerung aus.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="ui-panel ss-panel ss-private" aria-labelledby="ss-private-heading">
+            <h3 id="ss-private-heading">Geheime Auswahl</h3>
+            <p class="ui-note">Blende die Projektion aus, bevor du einen Namen auswählst oder ansiehst.</p>
+            <div class="ui-controls">
+              <button type="button" class="ui-button ui-button--secondary" id="ss-draw" disabled>Zufällig ziehen</button>
+              <button type="button" class="ui-button ui-button--secondary" id="ss-clear-draw" hidden>Alle Namen wieder zulassen</button>
+            </div>
+            <div class="ss-field">
+              <label for="ss-manual">Name manuell wählen</label>
+              <select id="ss-manual" class="ui-field" disabled>
+                <option value="">Name auswählen</option>
+              </select>
+            </div>
+            <p id="ss-selected" class="ss-selected" role="status" hidden></p>
+            <p id="ss-setup-error" class="ss-error" role="alert" tabindex="-1" hidden></p>
+            <div class="ui-controls">
+              <button type="button" class="ui-button" id="ss-prepare" disabled>Name verbergen und zur Klassenansicht</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </template>
+
+    <dialog class="ui-dialog" id="ss-leave" aria-labelledby="ss-leave-title">
+      <h2 id="ss-leave-title">Änderungen noch nicht gespeichert</h2>
+      <p>Beim Verlassen gehen auch unfertige Klassenlisten und offene Eingaben verloren. Wähle „Zurück“, um sie zu prüfen und die Klassen einzeln zu sichern.</p>
+      <div class="ui-controls">
+        <button type="button" class="ui-button" id="ss-leave-save">Speichern und zur Übersicht</button>
+        <button type="button" class="ui-button ui-button--secondary" id="ss-leave-discard">Ungesicherte Änderungen verwerfen</button>
+        <button type="button" class="ui-button ui-button--secondary" id="ss-leave-cancel" autofocus>Zurück</button>
+      </div>
+    </dialog>
+
+    <template id="ss-interrupted-template">
+      <section class="ss-stage">
+        <div class="ss-stage-center">
+          <h2 id="ss-stage-title" tabindex="-1">Die Klasse hat sich geändert</h2>
+          <p class="ss-stage-return-note">Blende die Projektion vor der Rückkehr zur Lehrkraftansicht aus.</p>
+          <button type="button" id="ss-again" class="ui-button">Zur Lehrkraftansicht</button>
+        </div>
+      </section>
+    </template>
+
+    <template id="ss-show-template">
+      <section class="ss-stage" aria-labelledby="ss-stage-title">
+        <div class="ss-stage-toolbar">
+          <button type="button" id="ss-fullscreen" class="ui-button ui-button--secondary">Vollbild</button>
+        </div>
+        <div class="ss-stage-center">
+          <div class="ss-stage-star" aria-hidden="true">★</div>
+          <h2 id="ss-stage-title" tabindex="-1">Die Runde ist bereit</h2>
+          <p id="ss-stage-task" class="ss-stage-task"></p>
+          <div id="ss-time" class="ui-timer ss-clock" role="timer" aria-label="Verbleibende Zeit" aria-live="off" hidden></div>
+          <p id="ss-reminder-note" class="ss-reminder-note" role="status" hidden>Erinnerung an das gemeinsame Ziel.</p>
+          <div class="ui-controls ss-stage-actions">
+            <button type="button" id="ss-start" class="ui-button">Runde starten</button>
+            <button type="button" id="ss-pause" class="ui-button ui-button--secondary" hidden>Pause</button>
+            <button type="button" id="ss-finish" class="ui-button ui-button--secondary" hidden>Zur Auswertung</button>
+          </div>
+          <div id="ss-evaluate" class="ss-stage-evaluate" hidden>
+            <h3>Wurde das Ziel erreicht?</h3>
+            <div class="ui-controls ss-stage-actions">
+              <button type="button" id="ss-award" class="ui-button">Stern für die Klasse vergeben und Namen zeigen</button>
+              <button type="button" id="ss-no-award" class="ui-button ui-button--secondary">Ohne Stern beenden</button>
+            </div>
+          </div>
+          <div id="ss-stage-reward" class="ss-stage-reward" role="status" tabindex="-1" hidden>
+            <p class="ss-reward-label">Belohnung</p>
+            <p id="ss-reward-text"></p>
+          </div>
+          <div id="ss-result" class="ss-stage-result" hidden>
+            <p id="ss-result-text" role="status"></p>
+            <p id="ss-result-stars" class="ss-result-stars"></p>
+            <p id="ss-result-goal" class="ss-result-goal" hidden></p>
+          </div>
+          <div id="ss-return" class="ss-stage-result" hidden>
+            <p class="ss-stage-return-note">Blende die Projektion vor der Rückkehr zur Lehrkraftansicht aus.</p>
+            <button type="button" id="ss-again" class="ui-button ui-button--secondary">Zur Lehrkraftansicht</button>
+          </div>
+        </div>
+      </section>
+    </template>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

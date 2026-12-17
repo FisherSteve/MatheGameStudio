@@ -1,0 +1,53 @@
+.creator {
+  display: grid;
+  gap: var(--ui-space-4);
+  max-inline-size: 58rem;
+  padding-block: var(--ui-space-4) var(--ui-gutter);
+  line-height: 1.5;
+}
+
+.creator h2 {
+  margin-block: 0 var(--ui-space-1);
+}
+
+.creator h2:not(:first-child) {
+  margin-block-start: var(--ui-space-4);
+}
+
+.creator p {
+  margin-block: var(--ui-space-1) var(--ui-space-3);
+}
+
+.creator label {
+  display: block;
+  margin-block: var(--ui-space-3) var(--ui-space-1);
+  font-weight: 650;
+}
+
+.creator textarea {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 15rem;
+  resize: vertical;
+  font-family: ui-monospace, monospace;
+}
+
+.creator input[type="file"] {
+  inline-size: min(100%, 28rem);
+}
+
+.creator .ui-note {
+  margin-block-start: var(--ui-space-3);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.creator .error {
+  background: var(--ui-warning-bg);
+  color: var(--ui-warning-ink);
+}
+
+.creator .creator-tip {
+  margin-block: var(--ui-space-3) 0;
+  color: var(--ui-muted);
+}

@@ -1,0 +1,96 @@
+.preset-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ui-on-brand);
+}
+
+.preset-back:focus-visible { outline-color: var(--ui-on-brand); }
+
+.preset-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 16px;
+  padding-block: 20px 36px;
+}
+
+.preset-layout .ui-panel {
+  min-width: 0;
+  padding: clamp(14px, 2.5vw, 24px);
+  align-self: start;
+}
+
+.preset-layout h2,
+.preset-layout h3 { margin-top: 0; }
+.preset-layout h3 { overflow-wrap: anywhere; }
+.preset-filters, .preset-import { display: grid; gap: 12px; }
+.preset-import { grid-column: 1 / -1; }
+.preset-import > p, .preset-import h2 { margin: 0; }
+
+.preset-layout label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-weight: 650;
+}
+
+.preset-layout :is(select, input, textarea) {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #7990a1;
+  border-radius: 8px;
+  background: white;
+  color: #172936;
+  font: inherit;
+  font-weight: normal;
+}
+
+.preset-layout textarea { resize: vertical; }
+.preset-layout [hidden] { display: none; }
+
+.preset-catalog {
+  display: grid;
+  gap: 6px;
+  max-height: 52vh;
+  overflow: auto;
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+}
+
+.preset-catalog button {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #b5c5ce;
+  border-radius: 8px;
+  background: white;
+  color: #172936;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.preset-catalog button[aria-pressed="true"] {
+  border-color: #23596f;
+  background: #e5f2f6;
+  box-shadow: inset 4px 0 #23596f;
+}
+
+.preset-catalog small { display: block; color: #364d5c; }
+.preset-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 14px; }
+.preset-actions > a { display: inline-flex; align-items: center; text-decoration: none; }
+.preset-meta { color: #364d5c; overflow-wrap: anywhere; }
+.preset-meta:empty { margin: 0; }
+.preset-error { padding: 10px; background: #fff0ef; color: #772130; border-radius: 8px; }
+.preset-data { margin-block: 10px; }
+.preset-data summary { min-height: 44px; cursor: pointer; }
+.preset-data pre { max-height: 230px; overflow: auto; margin: 0; padding: 10px; background: #eef4f7; border-radius: 8px; }
+.preset-import button { justify-self: start; }
+
+@media (max-width: 700px) {
+  .preset-layout { grid-template-columns: 1fr; }
+  .preset-catalog { max-height: 44vh; }
+}

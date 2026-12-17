@@ -1,0 +1,351 @@
+  :root {
+    color-scheme: light;
+    --ink: #173a32;
+    --deep: #113c34;
+    --muted: #4c685f;
+    --background: #f5f7f1;
+    --paper: var(--ui-surface);
+    --soft: #e8efe7;
+    --line: #cad9ce;
+    --yellow: #f9d363;
+    --yellow-light: #fff4cd;
+    font: 16px/1.5 "Segoe UI", var(--ui-font);
+  }
+  html { scrollbar-gutter: stable }
+  body { margin: 0; min-width: 290px; background: var(--background); color: var(--ink) }
+  button, select, input { font: inherit }
+  button { cursor: pointer }
+  button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+    outline: 3px solid var(--ui-focus);
+    outline-offset: 3px;
+  }
+  h1, h2, p { margin: 0 }
+  .shell { max-width: 79rem; margin-inline: auto; padding-inline: clamp(1rem, 3.8vw, 3rem) }
+  header { background: var(--paper); border-bottom: 1px solid var(--line) }
+  .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; min-height: 5rem; padding-block: .75rem }
+  .brand { display: flex; align-items: center; gap: .68rem; font-size: clamp(1.05rem, 2vw, 1.4rem); font-weight: 850; letter-spacing: -.045em; white-space: nowrap }
+  .mark { display: grid; grid-template-columns: repeat(2, 1fr); align-items: center; width: 2rem; height: 2rem; background: var(--deep); color: white; border-radius: .45rem; line-height: 1; text-align: center; padding: 2px; font-size: .79rem; font-weight: 750 }
+  .mark span:last-child { color: var(--yellow) }
+  .steps { display: flex; gap: .3rem; padding: .24rem; margin: 0; list-style: none; background: var(--soft); border-radius: .68rem; font-size: .875rem; font-weight: 650; color: var(--muted) }
+  .steps li { border-radius: .48rem; padding: .36rem .7rem }
+  .steps li[aria-current="step"] { background: var(--paper); color: var(--deep); box-shadow: 0 1px 3px #183d3020 }
+  .top-action { min-height: 2.6rem; padding: .35rem .72rem; color: var(--deep); background: transparent; border: 1px solid var(--line); border-radius: .6rem; font-size: .9rem; font-weight: 700 }
+  .top-action:hover { background: var(--soft) }
+  .presentation-view .topbar { min-height: 0; justify-content: flex-end; padding-block: .4rem }
+  .presentation-view .brand, .presentation-view .steps { display: none }
+  .presentation-view main { padding-block-start: .85rem }
+  main { padding-block: clamp(1.4rem, 4vw, 3.2rem) 2.5rem }
+  .intro { margin-bottom: clamp(1.25rem, 2.5vw, 2rem) }
+  h1 { font-size: clamp(2.15rem, 4.4vw, 3.85rem); line-height: 1.03; font-weight: 850; letter-spacing: -.065em }
+  .intro p { margin-top: .55rem; color: var(--muted); font-size: 1.04rem }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(.85rem, 2.1vw, 1.65rem); align-items: start }
+  .panel { border: 1px solid var(--line); border-radius: 1rem; background: var(--paper); padding: clamp(1rem, 2.5vw, 1.65rem) }
+  .panel h2 { font-size: 1.28rem; line-height: 1.22; letter-spacing: -.025em }
+  .field { margin-top: 1rem; min-width: 0 }
+  .field label, .field-title { display: block; margin-bottom: .35rem; font-size: .93rem; font-weight: 750 }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .8rem }
+  .grades { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .36rem }
+  .grades button { min-height: 2.75rem; background: var(--background); color: var(--ink); border: 1px solid var(--line); border-radius: .55rem; font-size: 1rem; font-weight: 780 }
+  .grades button:hover, .grades button[aria-pressed="true"] { border-color: var(--deep) }
+  .grades button[aria-pressed="true"] { background: var(--deep); color: white }
+  select, .time-input {
+    width: 100%; min-height: 2.75rem; border: 1px solid var(--line);
+    border-radius: .55rem; padding: .45rem .65rem; background-color: var(--background); color: var(--ink);
+  }
+  select {
+    appearance: none; padding-right: 1.9rem;
+    background-image: linear-gradient(45deg, transparent 50%, #3b6153 50%), linear-gradient(135deg, #3b6153 50%, transparent 50%);
+    background-position: right 14px center, right 9px center; background-size: 5px 5px; background-repeat: no-repeat;
+  }
+  .field-note { margin-top: .36rem; color: var(--muted); font-size: .875rem }
+  .field-error { color: #842d16; font-weight: 700 }
+  .settings-note { margin-top: .95rem; padding: .64rem .8rem; background: var(--soft); border-radius: .55rem; font-size: .9rem; color: var(--ink) }
+  .natural-config { margin-top: .8rem; background: var(--background); border: 1px solid var(--line); border-radius: .6rem }
+  .natural-config summary { cursor: pointer; padding: .55rem .7rem; font-weight: 750 }
+  .natural-overview { display: block; margin-left: .95rem; color: var(--muted); font-size: .86rem; font-weight: 550; overflow-wrap: anywhere }
+  .natural-controls { padding: .15rem .7rem .75rem; border-top: 1px solid var(--line) }
+  .moderator-guide dl { margin: .4rem 0 0 }
+  .moderator-guide dt { font-weight: 750 }
+  .moderator-guide dd { margin: .15rem 0 .65rem; color: var(--muted) }
+  .moderator-guide dl { margin: .55rem 0 0 }
+  .moderator-guide dt { font-weight: 750 }
+  .moderator-guide dd { margin: .08rem 0 .45rem; color: var(--muted) }
+  .operation-pair { display: grid; grid-template-columns: minmax(0, 1fr) 4.25rem; gap: .38rem }
+  .operation-pair input {
+    min-width: 0; width: 100%; padding: .35rem .4rem; border: 1px solid var(--line);
+    border-radius: .55rem; color: var(--ink); background: var(--paper);
+  }
+  .natural-status { margin-top: .45rem; color: var(--muted); font-size: .85rem }
+  .natural-status.invalid { color: #842d16; font-weight: 700 }
+  .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.2rem; align-items: center }
+  .button { display: inline-flex; align-items: center; justify-content: center; min-height: var(--ui-touch); padding: .55rem .95rem; border: 1px solid transparent; border-radius: .57rem; font-weight: 760; line-height: 1.25; text-align: center }
+  .primary { background: var(--yellow); color: var(--deep); border-color: #dfb947 }
+  .primary:hover { background: #ffe083 }
+  .secondary { background: var(--paper); color: var(--deep); border-color: var(--line) }
+  .secondary:hover { background: var(--soft) }
+  .button:disabled { background: var(--soft); color: var(--muted); border-color: var(--line); cursor: not-allowed }
+  .screen-only { color: var(--muted); text-decoration: underline; text-underline-offset: .15em; border: 0; background: transparent; padding: .4rem .1rem; font-weight: 650 }
+  .preview { background: var(--soft) }
+  .panel-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .35rem .8rem; margin-bottom: .8rem }
+  .dim { color: var(--muted); font-size: .86rem }
+  .sheets { display: grid; justify-items: center }
+  .pdf-page { width: min(100%, 22rem); padding: .55rem .62rem; background: white; border-radius: .17rem; box-shadow: 0 .15rem .65rem #193b2930 }
+  .pdf-page[data-copies="1"] { width: 100%; padding: 1.05rem }
+  .mini-sheet + .mini-sheet { margin-top: .35rem; padding-top: .35rem; border-top: 1px dashed #829589 }
+  .mini-title { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: .3rem; padding-bottom: .18rem; font-size: .65rem; font-weight: 720; line-height: 1.15 }
+  .mini-bottom, .mini-name { font-size: .56rem; margin-block: .13rem; color: #35534a }
+  table { width: 100%; table-layout: fixed; border-collapse: collapse }
+  th, td { text-align: left; vertical-align: middle; overflow-wrap: anywhere }
+  .mini-grid { border: 1px solid #6f8e7c; font-size: .49rem; line-height: 1.15 }
+  .mini-grid th, .mini-grid td { border: 1px solid #9bae9f; padding: .12rem .19rem }
+  .mini-grid thead th { background: #b6d2b1 }
+  .mini-grid .row-head { background: #e0eddf; font-weight: 600 }
+  .mini-grid tr:nth-child(even) td { background: #f1f5ef }
+  .mini-grid td { height: .49rem }
+  .mini-grid th:first-child { width: 16% }
+  .pdf-page[data-copies="1"] .mini-grid td { height: 1.08rem }
+  .pdf-page[data-copies="1"] .mini-grid { font-size: .65rem }
+  .pdf-page[data-copies="1"] .mini-title { font-size: .91rem }
+  .pdf-page[data-copies="1"] .mini-bottom, .pdf-page[data-copies="1"] .mini-name { font-size: .69rem }
+  .mini-grid small { display: block; font-size: .93em; color: #335048; font-weight: 500 }
+  .bottom-note { font-size: .82rem; color: var(--muted); margin-top: .85rem }
+  .source { color: var(--muted); margin-top: 1.1rem; font-size: .8rem }
+  .play-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) }
+  .stage {
+    background: var(--deep); color: white; min-height: 24rem; border: 0;
+    display: grid; grid-template-rows: 2rem auto minmax(9rem, 1fr) auto auto; row-gap: .5rem;
+  }
+  .stage :focus-visible { outline-color: var(--yellow) }
+  .stage-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: .94rem; font-weight: 690 }
+  .progress { display: flex; gap: .28rem; margin-top: .6rem }
+  .progress span { height: .28rem; border-radius: 1rem; flex: 1; background: #ffffff3d }
+  .progress .filled { background: var(--yellow) }
+  .stage .progress, .stage .actions { margin: 0 }
+  .prompt {
+    min-width: 0; min-height: 0;
+    display: grid; align-content: safe center; justify-items: center; gap: .25rem; text-align: center;
+  }
+  .prompt h2 { font-size: clamp(1.25rem, 3.2vw, 2.1rem); letter-spacing: -.045em }
+  .prompt p { max-inline-size: 38ch; color: #e0eee5; overflow-wrap: anywhere }
+  .prompt .value {
+    max-inline-size: 100%; font-size: clamp(2.4rem, 8vw, 5.75rem); font-weight: 780;
+    line-height: 1.05; letter-spacing: -.065em; color: var(--yellow); font-variant-numeric: lining-nums tabular-nums;
+  }
+  .prompt .value.expression { font-size: clamp(1.3rem, 5vw, 3.6rem); letter-spacing: -.045em }
+  .prompt .value.long-expression { font-size: clamp(1.05rem, 3vw, 3rem) }
+  .prompt .value:has(.fraction) { font-size: clamp(1.9rem, 6vw, 3.6rem) }
+  @supports (font-size: 1cqb) {
+    .prompt { container-type: size }
+    .prompt .value { font-size: clamp(2.4rem, min(29cqi, 93cqb - 2.9rem), 8.5rem) }
+    .prompt .value.expression { font-size: clamp(1.3rem, min(9cqi, 63cqb - 1.65rem), 4.25rem) }
+    .prompt .value.long-expression { font-size: clamp(1.05rem, min(5.5cqi, 60cqb - 1.65rem), 3rem) }
+    .prompt .value:has(.fraction) { font-size: clamp(1.9rem, min(25cqi, 58cqb - 1.65rem), 6rem) }
+  }
+  .fraction { display: inline-grid; vertical-align: middle; grid-template-rows: auto auto; font-size: .78em; line-height: .96; min-width: 1.08em; text-align: center }
+  .fraction span:first-child { padding: .06em .12em .085em; border-bottom: .07em solid currentColor }
+  .fraction span:last-child { padding: .08em .12em .03em }
+  .stage .actions { justify-content: center }
+  .stage .button { font-size: 1.12rem; height: 3.45rem; width: min(100%, 14rem) }
+  .clock {
+    font-variant-numeric: tabular-nums; background: #ffffff26; color: white; padding: .19rem .55rem;
+    border-radius: .37rem; max-width: 8rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .clock.urgent { background: var(--yellow); color: var(--deep) }
+  .graph-intro { margin-bottom: clamp(.85rem, 2vw, 1.4rem) }
+  .graph-intro h1 { font-size: clamp(2rem, 4vw, 3.45rem) }
+  .graph-intro p { margin-top: .32rem }
+  .graph-toolbar {
+    display: grid; grid-template-columns: minmax(0, 1fr) clamp(9rem, 27vw, 14rem); align-items: center;
+    gap: clamp(.65rem, 3vw, 2rem); padding: .7rem clamp(.8rem, 2vw, 1.3rem);
+    border-radius: .85rem; background: var(--deep); color: white;
+  }
+  .graph-toolbar .stage-top { min-height: 1.75rem; gap: .35rem .65rem; flex-wrap: wrap }
+  .graph-toolbar.timed .stage-top { display: grid; grid-template-columns: minmax(0, 1fr) clamp(3.15rem, 27%, 5rem) }
+  .graph-toolbar .clock { min-width: 0; text-align: center }
+  .graph-toolbar .clock.inactive { visibility: hidden }
+  .graph-toolbar .progress { margin-top: .22rem }
+  .graph-toolbar .button { width: 100%; height: 3.25rem }
+  .graph-toolbar :focus-visible { outline-color: var(--yellow) }
+  .graph-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: .85rem; margin-top: .85rem }
+  .graph-grid > * { min-width: 0 }
+  .graph-paper { display: grid; place-items: center; padding: clamp(.35rem, 1vw, .65rem) }
+  .graph-surface {
+    position: relative; display: grid; place-items: center;
+    width: min(100%, 34rem, max(13rem, 54svh));
+    aspect-ratio: 540 / 510; overflow: hidden; border-radius: .6rem;
+  }
+  .graph-surface canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100% }
+  .presentation-view .graph-surface { width: min(100%, 36rem, max(13rem, 61svh)) }
+  .graph-surface.concealed {
+    background-color: var(--background);
+    background-image: linear-gradient(var(--soft) 1px, transparent 1px), linear-gradient(90deg, var(--soft) 1px, transparent 1px);
+    background-size: 1.35rem 1.35rem; border: 1px solid var(--line);
+  }
+  .graph-surface.concealed span {
+    padding: .35rem .7rem; border: 1px solid var(--line); border-radius: .5rem;
+    background: white; color: var(--muted); font-weight: 720; text-align: center;
+  }
+  .graph-tasks { display: grid; align-content: start; gap: .75rem; padding: clamp(.85rem, 2.2vw, 1.45rem) }
+  .graph-fields { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none }
+  .graph-fields li { min-width: 0; padding: .5rem .68rem; border-radius: .52rem; background: var(--background); overflow-wrap: anywhere; hyphens: auto }
+  .graph-fields strong { display: block; font-size: clamp(.95rem, 1.9vw, 1.18rem); line-height: 1.26 }
+  .graph-fields small { display: block; margin-top: .11rem; color: var(--muted); font-size: .86rem; line-height: 1.25 }
+  .graph-fields .graph-answer { color: var(--deep); font-size: clamp(1.05rem, 2.3vw, 1.4rem); font-weight: 750 }
+  .fullscreen-tasks { display: none }
+  .graph-instructions { padding-top: .65rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .94rem }
+  .graph-instructions strong { display: block; color: var(--deep) }
+  .graph-instructions.stopped strong { color: #854019 }
+  .review-rounds { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem }
+  .review-rounds button {
+    min-width: 2.55rem; min-height: 2.6rem; border: 1px solid var(--line);
+    border-radius: .48rem; background: var(--paper); color: var(--deep); font-weight: 720;
+  }
+  .review-rounds button:hover { border-color: var(--deep) }
+  .review-rounds button[aria-pressed="true"] { border-color: var(--deep); background: var(--deep); color: white }
+  .review-all { margin-top: 1rem }
+  .review-all h2 { margin-bottom: .65rem }
+  .review-table-scroll { overflow-x: auto }
+  .review-table-scroll .board { min-width: 30rem }
+  .round-note {
+    display: grid; place-items: center; min-height: 4.05em;
+    font-size: 1rem; line-height: 1.35; color: #e0eee5; text-align: center;
+  }
+  .board { border: 1px solid var(--line); font-size: clamp(.79rem, 1.25vw, 1rem) }
+  .board th, .board td { padding: .41rem .35rem; border: 1px solid var(--line) }
+  .board thead th { color: var(--deep); background: var(--soft); font-weight: 780; line-height: 1.2; hyphens: auto }
+  .board.copy-board thead th { padding-block: .85rem }
+  .board.copy-board thead th:not(:first-child) { background: var(--yellow-light) }
+  .board thead small { display: block; font-size: .85em; font-weight: 530; margin-top: .14rem }
+  .board .row-head { font-weight: 760; background: #f4f8f2; font-variant-numeric: tabular-nums }
+  .board tbody tr:nth-child(even) { background: #f7f9f5 }
+  .board tr.current th, .board tr.current td { background: var(--yellow-light) }
+  .board .placeholder { color: #536e61 }
+  .board .input-col { width: 18% }
+  .round-context { margin: 0 0 .65rem; color: var(--muted); line-height: 1.35 }
+  .review-board { font-size: clamp(.9rem, 2vw, 1.24rem) }
+  .review-board th, .review-board td { padding: .57rem .55rem }
+  .review { max-width: 64rem; margin-inline: auto }
+  .score { margin-top: .9rem; padding: .65rem .8rem; background: var(--yellow-light); border-radius: .55rem }
+  .exchange { max-width: 40rem; margin-inline: auto; padding: clamp(1.25rem, 5vw, 3rem) }
+  .exchange p { margin-top: .75rem; color: var(--muted); font-size: 1.12rem }
+  .play-footer { margin-top: .85rem }
+  @media (min-width: 701px) and (max-height: 800px) {
+    .topbar { min-height: 3.9rem; padding-block: .5rem }
+    main { padding-block-start: 1.1rem }
+    .intro { margin-bottom: .85rem }
+    h1 { font-size: clamp(2.15rem, 4vw, 3.3rem) }
+    .panel { padding: .95rem }
+    .field { margin-top: .68rem }
+    .settings-note, .actions, .source { margin-top: .75rem }
+  }
+  @media (max-width: 620px) {
+    .graph-grid { grid-template-columns: 1fr; gap: .65rem }
+    .graph-fields { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    .graph-toolbar .button { font-size: .95rem; padding-inline: .5rem }
+    .graph-toolbar .stage-top { font-size: .875rem }
+    .graph-surface { width: min(100%, 21rem, max(13rem, 47svh)) }
+  }
+  @media (min-width: 850px) and (max-height: 650px) {
+    .graph-fields { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  }
+  @media (max-width: 700px) {
+    .grid { grid-template-columns: 1fr }
+    .topbar { column-gap: .75rem }
+    .steps { order: 3; width: 100%; justify-content: center }
+    .steps li { flex: 1; text-align: center }
+    .stage { min-height: 22.5rem }
+  }
+  @media (max-width: 470px) { .round-note { min-height: 5.4em } }
+  @media (max-width: 500px) { .operation-fields { grid-template-columns: 1fr } }
+  @media (min-width: 650px) and (max-width: 700px) {
+    .topbar { min-height: 3.9rem; padding-block: .5rem }
+    .steps { order: 0; width: auto }
+  }
+  @media (max-width: 375px) {
+    .fields { grid-template-columns: 1fr }
+    .grades { gap: .21rem }
+    .board th, .board td { padding: .34rem .2rem }
+    .graph-toolbar.timed .stage-top { grid-template-columns: 1fr; gap: .1rem }
+    .graph-toolbar .clock { justify-self: start; max-width: min(100%, 8rem) }
+  }
+  @media (min-width: 760px) and (min-height: 480px) {
+    :root.live-view { font-size: clamp(16px, min(1.7vw, 2.52svh), 3.25rem) }
+    .live-view .shell { max-width: none; padding-inline: clamp(.65rem, 2.05vw, 1.8rem) }
+    .live-view:not(.presentation-view) .topbar { min-height: 2.6rem; padding-block: .3rem }
+    .live-view .brand { font-size: 1.12rem }
+    .live-view .steps { font-size: .79rem }
+    .live-view main { padding-block: .62rem .75rem }
+    .live-view .intro {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .8rem;
+      margin-bottom: .65rem;
+    }
+    .live-view .intro h1 { font-size: clamp(1.75rem, 4vw, 2.65rem); line-height: 1.04 }
+    .live-view .intro p { margin: 0; font-size: .97rem }
+    .live-view .review .intro { display: block }
+    .live-view .review .intro p { margin-top: .25rem }
+    .live-view .play-grid { gap: .75rem }
+    .live-view .play-grid > .panel { padding: .76rem }
+    .live-view .play-table { display: flex; flex-direction: column; max-block-size: 72svh }
+    .live-view .play-history { min-height: 0; overflow: auto; overscroll-behavior: contain }
+    .live-view .play-history thead { position: sticky; top: 0; z-index: 1 }
+    .live-view .stage { min-height: max(22rem, 61svh) }
+    .live-view .stage .button { font-size: 1.16rem }
+    .live-view .panel-title { margin-bottom: .55rem }
+    .live-view .board { font-size: 1.05rem }
+    .live-view .play-grid .board tbody { font-size: .98rem; line-height: 1.18 }
+    .live-view .play-grid .board tbody th, .live-view .play-grid .board tbody td { padding-block: .18rem }
+    .live-view .board thead th { padding-block: .4rem; line-height: 1.18 }
+    .live-view .board.copy-board thead th { padding-block: .62rem }
+    .live-view .graph-toolbar { padding-block: .52rem }
+    .live-view .graph-grid { gap: .75rem; margin-top: .75rem }
+    .live-view .graph-surface { width: min(100%, 40rem, 60svh) }
+    .live-view .graph-fields strong { font-size: 1.14rem }
+    .live-view .graph-fields small { font-size: .9rem }
+    .live-view .review { max-width: none }
+    .live-view .review-board { font-size: 1.18rem; line-height: 1.28 }
+    .live-view .review-board tbody th, .live-view .review-board tbody td { padding-block: .34rem }
+    .live-view .exchange { max-width: 58rem }
+    .live-view .play-footer { margin-top: .48rem }
+  }
+  @media (min-width: 760px) and (min-height: 480px) and (max-height: 650px) {
+    .live-view .stage { min-height: max(20rem, 58svh) }
+  }
+  @media (min-width: 760px) and (min-height: 480px) {
+    .fullscreen-layout.live-view .brand, .fullscreen-layout.live-view .steps { display: none }
+    .fullscreen-layout.live-view .topbar { justify-content: flex-end; min-height: 0; padding-block: .3rem }
+    .fullscreen-layout .play-grid { --fullscreen-stage-height: max(22rem, 61svh) }
+    .fullscreen-layout .stage {
+      min-height: var(--fullscreen-stage-height);
+      grid-template-rows: 2.85rem auto minmax(9rem, 1fr) auto auto;
+    }
+    .fullscreen-layout .play-table { display: none }
+    .fullscreen-layout .fullscreen-tasks {
+      display: flex; flex-direction: column; min-height: var(--fullscreen-stage-height);
+    }
+    .fullscreen-layout :is(.fullscreen-tasks, .graph-play) .graph-fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: .55rem;
+    }
+    .fullscreen-layout .review .graph-fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .fullscreen-layout .fullscreen-tasks .graph-fields { flex: 1 }
+    .fullscreen-layout :is(.fullscreen-tasks, .graph-play) .graph-fields li {
+      display: flex; flex-direction: column; justify-content: center; padding: .6rem;
+    }
+    .fullscreen-layout :is(.fullscreen-tasks, .graph-play) .graph-fields strong {
+      font-size: 1.38rem; line-height: 1.14;
+    }
+    .fullscreen-layout :is(.fullscreen-tasks, .graph-play) .graph-fields small {
+      margin-top: .28rem; font-size: 1.04rem; line-height: 1.23;
+    }
+    .fullscreen-layout .stage .clock {
+      font-size: 1.9rem; line-height: 1; padding: .25rem .62rem; max-width: min(45%, 10rem);
+    }
+    .fullscreen-layout .graph-play .graph-toolbar.timed .stage-top {
+      grid-template-columns: minmax(0, 1fr) clamp(4.5rem, 26%, 7.5rem);
+    }
+    .fullscreen-layout .graph-play .clock { font-size: 1.55rem; line-height: 1.1 }
+  }
+  @media (min-width: 760px) and (min-height: 480px) and (max-height: 650px) {
+    .fullscreen-layout .play-grid { --fullscreen-stage-height: max(20rem, 58svh) }
+  }

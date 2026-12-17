@@ -1,0 +1,6 @@
+html:not([data-turn-ready]) [data-turn-picker] { display: none !important; }
+[data-turn-picker] { touch-action: manipulation; }
+[data-turn-host] { display: contents; }
+@media print {
+  [data-turn-picker], [data-turn-host] { display: none !important; }
+}

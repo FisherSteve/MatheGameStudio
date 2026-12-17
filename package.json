@@ -1,0 +1,24 @@
+{
+  "name": "mathe-game-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:windows": "npm run build && node scripts/build-windows.mjs",
+    "test:windows": "npm run build && node --test --test-concurrency=1 tests/windows-class-store.test.js tests/windows-session.test.js tests/windows-turns.test.js tests/windows-studio.test.js tests/windows-turn-games.test.js tests/windows-jeopardy-teams.test.js tests/windows-create-list.test.js",
+    "build:standalone": "node scripts/build-standalone.js",
+    "preview": "vite preview",
+    "test": "node --test --test-concurrency=1 tests/countdown.test.js tests/stadt-pilot-math.test.js tests/stadt-content.test.js tests/stadt-game.test.js tests/stadt-graphs.test.js tests/stadt-scorecard.test.js tests/bingo-domain.test.js tests/bingo-pdf.test.js tests/bingo-storage.test.js tests/jeopardy-domain.test.js tests/quizduell-domain.test.js tests/rational.test.js tests/preset-domain.test.js tests/memory-material.test.js tests/bingo-material.test.js tests/wer-bin-ich-geometry.test.js tests/wer-bin-ich-domain.test.js tests/secret-student-domain.test.js tests/class-file.test.js tests/windows-class-store.test.js tests/windows-session.test.js tests/windows-turns.test.js tests/gluecksrad-domain.test.js tests/winkel-domain.test.js tests/bruchatelier-domain.test.js tests/alle-sitzen-domain.test.js tests/standalone.test.js tests/stadt-migration.test.js tests/bingo-migration.test.js tests/jeopardy-migration.test.js tests/quizduell-migration.test.js tests/wer-bin-ich-standalone.test.js tests/secret-student-standalone.test.js tests/unterricht-standalone.test.js tests/alle-sitzen-standalone.test.js tests/studio.test.js",
+    "test:standalone": "node --test --test-concurrency=1 tests/standalone.test.js tests/stadt-migration.test.js tests/bingo-migration.test.js tests/jeopardy-migration.test.js tests/quizduell-migration.test.js tests/wer-bin-ich-standalone.test.js tests/secret-student-standalone.test.js tests/unterricht-standalone.test.js tests/alle-sitzen-standalone.test.js",
+    "test:release": "node --test --test-concurrency=1 tests/release-browser.test.js tests/windows-studio.test.js tests/windows-turn-games.test.js tests/windows-jeopardy-teams.test.js tests/windows-create-list.test.js"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2",
+    "vite": "8.4.2"
+  }
+}

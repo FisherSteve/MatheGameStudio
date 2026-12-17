@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Jeopardy</title>
+</head>
+<body>
+<main id="app">
+  <header><div><p class="eyebrow">GEMEINSAM DENKEN · GEMEINSAM SPIELEN</p><h1 id="title">Jeopardy</h1></div>
+    <nav aria-label="Spielwerkzeuge">
+      <button type="button" data-turn-picker aria-haspopup="dialog">Wer ist dran?</button>
+      <button id="undo" disabled>Rückgängig</button><button id="fullscreen" hidden>Vollbild</button><button id="settings">Menü</button>
+    </nav>
+  </header>
+  <div id="turn-banner" class="turn-banner" role="status" aria-live="polite"></div>
+  <section id="teams" class="teams" aria-label="Teams und Punktestände"></section>
+  <div class="board-scroll" role="region" aria-label="Spielfeld, auf kleinen Displays seitlich scrollbar" tabindex="0"><div id="board" class="board"></div></div>
+  <footer><span id="progress"></span><span id="status" role="status" aria-live="polite"></span></footer>
+  <section id="winner" class="winner" hidden aria-live="polite"></section>
+  <p id="fatal" role="alert" hidden></p>
+</main>
+<div id="overlay" class="overlay" hidden>
+  <section id="dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabindex="-1">
+    <div class="dialog-top"><span id="meta" class="eyebrow"></span><button id="close" aria-label="Dialog schließen">Schließen <span aria-hidden="true">×</span></button></div>
+    <h2 id="dialog-title"></h2>
+    <div id="question-view" hidden>
+      <button id="music-retry" hidden>Musik erneut starten</button>
+      <div id="question-timer" class="question-timer" hidden><span>Bedenkzeit</span><strong id="timer-value" role="timer" aria-live="off"></strong></div>
+      <p id="timer-announcement" role="status"></p>
+      <div id="question-table"></div>
+      <div id="player-response" class="player-response" hidden>
+        <div id="number-response" hidden>
+          <label for="number-input">Eure Antwort <span id="number-unit"></span></label>
+          <input id="number-input" type="text" readonly inputmode="none" autocomplete="off" aria-describedby="number-help">
+          <p id="number-help" class="muted">Ziffernfeld oder Tastatur · Komma und Punkt sind möglich.</p>
+          <div id="numpad" class="numpad" role="group" aria-label="Ziffernfeld"></div>
+        </div>
+        <div id="choice-response" hidden><p id="choice-help"></p><div id="choices" class="choices" role="group" aria-labelledby="choice-help"></div></div>
+        <button id="submit-response" class="primary submit-response" disabled>Antwort abgeben</button>
+      </div>
+      <div id="answer" class="answer" hidden></div>
+      <div id="teacher-tools" class="question-tools"><button id="reveal" class="primary">Antwort anzeigen</button><button id="notes-toggle" aria-expanded="false" aria-controls="notes">Lehrkräftehinweise</button></div>
+      <aside id="notes" class="notes" hidden><h3>Erklärung und Lehrkräftehinweis</h3><p id="explanation"></p><p id="teacher-note"></p></aside>
+      <div id="pick-team" class="pick-team" role="group" aria-label="Teamreihenfolge"></div>
+      <div id="grading" class="grading"><button id="correct" class="correct" disabled>Richtig</button><button id="wrong" class="wrong" disabled>Falsch</button></div>
+      <p id="grade-label" class="muted"></p>
+    </div>
+    <div id="feedback-view" hidden>
+      <div class="feedback-celebration" aria-hidden="true"><span id="feedback-symbol"></span><div class="celebration-rays"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <p id="feedback-score" class="feedback-score"></p>
+      <section id="feedback-review" class="feedback-review" hidden aria-label="Lösung und Erklärung">
+        <h3>Richtige Antwort</h3><p id="feedback-answer" class="feedback-answer"></p>
+        <div id="feedback-choice" hidden>
+          <h3>Zu eurer Wahl</h3><p id="feedback-choice-note" class="feedback-explanation"></p>
+        </div>
+        <h3>Kurz erklärt</h3><p id="feedback-explanation" class="feedback-explanation"></p>
+      </section>
+      <div class="feedback-next"><span id="feedback-next-label" class="eyebrow">Teamwechsel</span><p id="feedback-next-team"></p></div>
+      <button id="feedback-continue" class="primary">Weiter</button>
+    </div>
+    <div id="menu-view" hidden>
+      <section class="turn-settings" aria-labelledby="turn-settings-title">
+        <h3 id="turn-settings-title">Zufallsauswahl im Team</h3>
+        <div class="question-tools">
+          <label class="toggle-label"><input id="turn-auto" type="checkbox" autocomplete="off" aria-describedby="turn-auto-help"> „Wer ist dran?“ automatisch starten</label>
+          <label class="toggle-label"><input id="turn-reveal" type="checkbox" autocomplete="off" checked aria-describedby="turn-reveal-help"> Kürzel anzeigen</label>
+          <button type="button" data-turn-teams aria-haspopup="dialog">Teams einteilen</button>
+        </div>
+        <p class="muted"><span id="turn-auto-help">Die Automatik startet, sobald du das Menü schließt. Bei jedem Teamwechsel zieht Jeopardy eine Person aus dem aktiven Team.</span> <span id="turn-reveal-help">Sichtbar wird nur das Kürzel der gezogenen Person.</span></p>
+      </section>
+      <h3>Musik</h3>
+      <label class="toggle-label"><input id="music-enabled" type="checkbox" aria-describedby="music-status"> Musik während der Fragen</label>
+      <p id="music-status" class="muted" role="status">Optional und zunächst aus. Musik startet mit der Frage und endet beim Aufdecken, Abgeben oder Zeitablauf.</p>
+      <details class="music-credit">
+        <summary>Standardmusik „Thinking Music“ · 6 wechselnde Einstiege</summary>
+        <p>Bei jeder Frage startet ein zufälliger Ausschnitt. Alle sechs kommen einmal vor, bevor sich einer wiederholt. Eine eigene Musikdatei startet immer am Anfang.</p>
+        <p>© Kevin MacLeod (incompetech.com) · CC BY 4.0 · Ausschnitte gekürzt, Lautstärke angeglichen, ein- und ausgeblendet und neu kodiert.</p>
+        <p>https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600060<br>https://creativecommons.org/licenses/by/4.0/</p>
+      </details>
+      <div class="question-tools music-tools">
+        <label for="music-file">Eigene Musikdatei wählen<input id="music-file" type="file" accept="audio/*"></label>
+        <button id="music-default" hidden>Standardmusik verwenden</button>
+      </div>
+      <p id="music-source" class="muted" aria-live="polite"></p>
+      <h3>Fragentimer</h3><label class="toggle-label"><input id="timer-enabled" type="checkbox"> Timer einschalten</label><p>Je Punktewert 5–600 Sekunden. Startet mit der Frage, pausiert bei Hinweisen und stoppt beim Aufdecken. Bei Ablauf wird die Karte standardmäßig als falsch gewertet. Ohne automatische Wertung bleibt sie offen.</p><label class="toggle-label"><input id="timer-auto-wrong" type="checkbox" checked disabled> Nach Zeitablauf automatisch falsch werten</label><div class="timer-settings"><label for="timer-100">100 Punkte · Sekunden<input id="timer-100" type="number" inputmode="numeric" min="5" max="600" step="1" value="30" disabled></label><label for="timer-200">200 Punkte · Sekunden<input id="timer-200" type="number" inputmode="numeric" min="5" max="600" step="1" value="45" disabled></label><label for="timer-300">300 Punkte · Sekunden<input id="timer-300" type="number" inputmode="numeric" min="5" max="600" step="1" value="60" disabled></label><label for="timer-400">400 Punkte · Sekunden<input id="timer-400" type="number" inputmode="numeric" min="5" max="600" step="1" value="90" disabled></label><label for="timer-500">500 Punkte · Sekunden<input id="timer-500" type="number" inputmode="numeric" min="5" max="600" step="1" value="120" disabled></label></div><p id="timer-settings-status" role="status"></p>
+      <h3>Teams</h3><p class="muted">Verwendet neutrale Teamnamen wie „Gruppe A“.</p><div id="names" class="names"></div>
+      <div class="question-tools team-tools">
+        <button id="add-team">Team hinzufügen</button><button id="remove-team">Letztes Team entfernen</button>
+      </div><p id="team-count-help" class="muted"></p>
+      <h3>Punktewertung</h3>
+      <label class="toggle-label"><input id="subtract-on-wrong" type="checkbox"> Punktabzug bei falscher Antwort</label>
+      <label class="toggle-label"><input id="allow-negative-scores" type="checkbox" disabled> Negative Punktestände erlauben</label>
+      <p id="scoring-help" class="muted"></p>
+      <div id="moderation">
+      <h3>Lehrkräftehilfen</h3><label class="toggle-label"><input id="teacher-tools-enabled" type="checkbox"> Lehrkräftehinweise freigeben</label><p>Blendet den Hinweisebutton in Fragen ein. Bei Zahlen- und Auswahlaufgaben wird zusätzlich das manuelle Aufdecken und Bewerten freigegeben. Standardmäßig aus; nach dem Neuladen wieder aus.</p>
+      <h3>So wird gespielt</h3><p>Team 1 beginnt und wählt eine Karte. Die Frage beantworten lassen, dann die Antwort aufdecken und bewerten. Sowohl „Richtig“ als auch „Falsch“ schließen die Karte sofort ab. Es gibt keine Übernahme. Danach wählt das nächste Team eine neue Karte: Team 1, Team 2, …, Team 1.</p>
+      <p>Bei Aufgaben mit Ziffernfeld oder Antwortauswahl kann das Team seine Antwort selbst eingeben und „Antwort abgeben“ drücken. Das Spiel wertet automatisch. Die Auswahl darf bis zur Abgabe verändert werden. „Antwort anzeigen“ ermöglicht alternativ eine manuelle Bewertung durch die Lehrkraft.</p>
+      <p id="rules"></p><p>Die gewählte Karte bleibt bis zur Wertung offen. „Rückgängig“ nimmt die zuletzt abgeschlossene Karte samt Punktewertung und Zugwechsel zurück.</p>
+      <p>Nach jeder Bewertung erscheint eine große Rückmeldung mit Punkten und dem nächsten Team. Bei falschen Antworten werden die richtige Lösung und eine kurze Erklärung gezeigt. Zum Weiterlesen gibt es kein Zeitlimit; mit „Weiter“ geht es zum Spielfeld.</p>
+      <h3>Tastatur</h3><p>Tab wechselt zwischen Bedienelementen. Enter oder Leertaste bestätigen die Auswahl. Esc schließt das Menü oder die Rückmeldung. In der Frage gelten bei freigegebenen Hilfen A für die Antwort, R für richtig, F für falsch und H für Lehrkräftehinweise.</p>
+      <p>Lehrkräftehinweise sind beim Öffnen einer Frage immer ausgeblendet. Eingeblendete Hinweise sehen alle Personen am Bildschirm.</p>
+      </div>
+      <section id="quiz-help" hidden>
+        <h3>So wird gespielt</h3>
+        <p>Die Teams wählen abwechselnd ein Punktefeld. Wählt genau eine der vier Antworten und bestätigt mit „Antwort abgeben“. Bis dahin könnt ihr eure Wahl ändern. Danach seht ihr die Lösung mit Begründung und Fundstelle.</p>
+        <p>Für die richtige Antwort gibt es den Kartenwert. „Rückgängig“ öffnet die zuletzt gespielte Karte wieder für die Auswahl und nimmt die Wertung zurück.</p>
+        <p>Mit Tab wechselt ihr zwischen den Schaltflächen, mit Enter oder der Leertaste wählt ihr aus. Die gewählte Frage bleibt bis zur Wertung offen.</p>
+        <h3>Fachliche Grundlage</h3>
+        <p>Ministerium für Schule und Bildung NRW, Kernlehrplan Mathematik für die Realschule, Sekundarstufe I, Heft 3302, 1. Auflage 2022. Die Seitenangaben beziehen sich auf die gedruckte Zählung.</p>
+      </section>
+      <p id="storage-info"></p><button id="reset-open" class="danger">Spiel zurücksetzen</button>
+    </div>
+    <div id="reset-view" hidden><p>Alle Bewertungen und Punkte werden gelöscht. Teamnamen und Wertungseinstellungen bleiben erhalten.</p><div class="question-tools"><button id="reset-cancel">Abbrechen</button><button id="reset-confirm" class="danger">Spiel zurücksetzen</button></div></div>
+  </section>
+</div>
+<noscript>Bitte JavaScript im Browser aktivieren, um das Spiel zu starten.</noscript>
+<audio id="music" preload="none" loop></audio>
+<!--__JEOPARDY_CUSTOM_DATA__-->
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+#team-editor .line button {
+  flex: 1 1 8em;
+  padding-inline: .4em;
+}
+#team-editor .team-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .35em;
+}
+#team-editor .team-summary > div {
+  display: flex;
+  align-items: center;
+  gap: .45em;
+  padding: .3em .6em;
+  background: var(--mint);
+  border-radius: .55em;
+}
+#team-editor .team-summary span {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#team-editor .team-list {
+  max-height: clamp(8em, 95dvh - 26em, 20em);
+  margin-block: .6em;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: .45em;
+}
+#team-editor label {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  padding: .4em;
+  gap: .5em;
+  background: transparent;
+}
+#team-editor select {
+  width: 100%;
+  min-width: 0;
+  min-height: max(48px, 2.85em);
+  padding-inline: .5em;
+  font: inherit;
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--muted);
+  border-radius: .65em;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#team-editor select:focus-visible {
+  outline: 3px solid #1855c6;
+  outline-offset: 2px;
+}
+#team-editor footer button {
+  flex: 1 1 auto;
+  padding-inline: .5em;
+}

@@ -1,0 +1,56 @@
+# Nur den Quellcode für das Studio und seinen Web-Build veröffentlichen.
+*
+!*/
+!/.gitignore
+!/.gitattributes
+!/.github/workflows/pages.yml
+!/index.html
+!/package.json
+!/package-lock.json
+!/vite.config.js
+!/scripts/build-standalone.js
+!/scripts/copy-legacy-games.js
+
+!/src/**/*.js
+!/src/**/*.css
+!/material/**/*.js
+!/material/**/*.css
+!/material/index.html
+!/vorlagen/**/*.js
+!/vorlagen/**/*.css
+!/vorlagen/index.html
+!/spiele/**/*.js
+!/spiele/**/*.jsx
+!/spiele/**/*.css
+!/spiele/**/index.html
+!/spiele/*/presets/*.json
+!/spiele/**/*.webp
+!/spiele/**/*.svg
+!/spiele/mathe-jeopardy/studio-musik*.mp3
+!/spiele/mathe-jeopardy/Musik.md
+!/werkzeuge/**/*.js
+!/werkzeuge/**/*.css
+!/werkzeuge/**/index.html
+
+# Die bereits eingebundenen Originalspiele bleiben unverändert versioniert.
+# Keine weiteren Dateien aus lokalen Referenzordnern aufnehmen.
+/legacy/
+
+# Lokale Daten bleiben auch innerhalb freigegebener Verzeichnisse privat.
+node_modules/
+/dist/
+/test-results/
+/playwright-report/
+/tmp/
+/output/
+/windows/
+/docs/
+/tests/
+Klassen/
+Sicherungen/
+*.secret-student.json
+ordner.json
+students.json
+**/tests/
+*.test.js
+*.spec.js

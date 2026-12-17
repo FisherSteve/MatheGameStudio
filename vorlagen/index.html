@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Spielvorlagen · Mathe Game Studio</title>
+  </head>
+  <body>
+    <header class="ui-header">
+      <div class="ui-page">
+        <a class="preset-back" href="../index.html">Zur Studio-Übersicht</a>
+        <h1>Spielvorlagen</h1>
+      </div>
+    </header>
+    <main class="ui-page preset-layout">
+      <section class="ui-panel preset-library" aria-labelledby="preset-library-heading">
+        <h2 id="preset-library-heading">Vorlagen auswählen</h2>
+        <div class="preset-filters">
+          <label for="preset-game">Spiel<select id="preset-game"><option value="">Alle Spiele</option></select></label>
+          <label for="preset-search">Suche<input id="preset-search" type="search"></label>
+        </div>
+        <p id="preset-count"></p>
+        <p id="preset-storage-note" role="status" class="preset-meta"></p>
+        <ul id="preset-catalog" class="preset-catalog" aria-label="Verfügbare Vorlagen"></ul>
+      </section>
+      <section class="ui-panel preset-preview" id="preset-preview" aria-labelledby="preset-preview-heading">
+        <h2 id="preset-preview-heading">Vorschau</h2>
+        <p id="preset-placeholder">Wähle eine Vorlage aus oder prüfe einen Import.</p>
+        <div id="preset-details" hidden>
+          <p id="preset-source" class="preset-meta"></p>
+          <h3 id="preset-title"></h3>
+          <p id="preset-info" class="preset-meta"></p>
+          <label id="preset-id-field" for="preset-id" hidden>Vorlagen-ID <input type="text" id="preset-id" maxlength="80" spellcheck="false" autocomplete="off"></label>
+          <div class="preset-actions">
+            <a class="ui-button" id="preset-open" hidden>Im Spiel öffnen</a>
+            <button type="button" class="ui-button" id="preset-save" hidden>Vorlage speichern</button>
+            <button type="button" class="ui-button ui-button--secondary" id="preset-export">JSON exportieren</button>
+            <button type="button" class="ui-button ui-button--secondary" id="preset-remove" hidden>Lokale Vorlage entfernen</button>
+          </div>
+          <details class="preset-data"><summary>Vorlagendaten ansehen</summary><pre id="preset-json"></pre></details>
+        </div>
+        <p id="preset-status" role="status" class="preset-meta"></p>
+        <p id="preset-error" role="alert" class="preset-error" hidden></p>
+      </section>
+      <section class="ui-panel preset-import" aria-labelledby="preset-import-heading">
+        <h2 id="preset-import-heading">Vorlage importieren</h2>
+        <p>Wähle eine Datei oder füge JSON beziehungsweise einen Bingo-Spielcode ein. Geprüfte Vorlagen kannst du in diesem Browser speichern.</p>
+        <label for="preset-import-file">JSON-Datei auswählen<input id="preset-import-file" type="file" accept=".json,application/json"></label>
+        <label for="preset-import">JSON oder Bingo-Spielcode<textarea id="preset-import" rows="4" spellcheck="false"></textarea></label>
+        <button type="button" class="ui-button ui-button--secondary" id="preset-read">Import prüfen</button>
+      </section>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

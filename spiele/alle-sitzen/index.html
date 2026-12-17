@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alle sitzen! · Kopfrechnen · Mathe Game Studio</title>
+</head>
+<body>
+  <main>
+    <header>
+      <button id="back" class="link" hidden>← Zum Studio</button>
+      <span class="brand">Mathe Game Studio</span>
+      <button id="pause" hidden>Ⅱ　Pause</button>
+      <button id="rules">Spielregeln</button>
+      <button id="fullscreen" hidden>Vollbild</button>
+    </header>
+
+    <section id="setup" aria-labelledby="heading">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">Kopfrechnen im Team</p>
+          <h1 id="heading" tabindex="-1">Alle sitzen!</h1>
+          <p>Alle stehen auf. Wer richtig rechnet, setzt sich.</p>
+        </div>
+        <svg class="art" viewBox="0 0 300 130" aria-hidden="true">
+          <defs>
+            <g id="chair">
+              <ellipse cx="46" cy="104" rx="45" ry="5" fill="#ddd8ee" stroke="none"/>
+              <path d="M22 20 11 101M72 18l7 83M32 60l-3 32m34-37 5 37" stroke="#262550" stroke-width="7" stroke-linecap="round"/>
+              <path d="M16 8Q46-1 75 7Q81 8 81 15L78 36Q77 40 71 39Q47 36 20 40Q13 41 12 35L10 16Q10 10 16 8Z" fill="currentColor"/>
+              <path d="M18 15Q46 8 71 13" fill="none" stroke="#fff" opacity=".55" stroke-linecap="round" stroke-width="4"/>
+              <circle cx="19" cy="28" r="2" fill="#302b58"/><circle cx="73" cy="27" r="2" fill="#302b58"/>
+              <path d="M18 51H72L87 62Q91 74 79 74H11Q0 74 4 62Z" fill="#29264f"/>
+              <path d="M21 49H69Q72 49 75 51L87 61Q91 68 81 68H10Q0 68 5 61L16 51Q18 49 21 49Z" fill="currentColor"/>
+            </g>
+          </defs>
+          <use transform="translate(2 36) scale(.8)" color="#1eab92"/>
+          <use transform="translate(219 36) scale(.8)" color="#7770eb"/>
+          <use transform="translate(93 1) scale(1.17)" color="#ffbb34"/>
+          <path d="M76 13v19M66 22h20m113 6 13-13m-13 0 13 13" stroke="#5d50cb" stroke-width="5" stroke-linecap="round"/>
+          <path d="m252 5 4 10 11 4-11 4-4 10-4-10-11-4 11-4Z" fill="#e69b15"/>
+        </svg>
+      </div>
+      <div class="config">
+        <section class="panel">
+          <h2><span class="step">1</span> Wer spielt?</h2>
+          <div id="numbered">
+            <label for="count">Anzahl der Mitspielenden</label>
+            <div class="stepper">
+              <button id="less" aria-label="Eine Person weniger">−</button>
+              <input id="count" type="number" inputmode="numeric" min="1" max="200" value="24" autocomplete="off">
+              <button id="more" aria-label="Eine Person mehr">+</button>
+            </div>
+            <p class="hint">Ohne Liste zieht das Spiel Sitznummern.</p>
+            <div class="actions">
+              <button id="load">Liste öffnen</button>
+              <button id="manual">Kürzel eingeben</button>
+              <button id="use-class" hidden>Studio-Klasse übernehmen</button>
+            </div>
+            <p class="hint">TXT, CSV oder JSON aus Secret Student</p>
+          </div>
+          <input id="file" type="file" accept=".json,.txt,.csv" hidden>
+          <div id="loaded" hidden>
+            <p id="active" role="status"></p>
+            <p class="hint">Prüfe die Liste ohne Projektion. Das Spiel zeigt zunächst nur Nummern.</p>
+            <button id="attendance">Anwesenheit prüfen</button>
+            <button class="link" id="remove">Liste schließen</button>
+          </div>
+        </section>
+        <section class="panel">
+          <h2><span class="step">2</span> Was rechnet ihr?</h2>
+          <label for="level">Schwierigkeit</label>
+          <select id="level"></select>
+          <p class="hint" id="level-hint"></p>
+          <div id="ops" role="group" aria-label="Rechenarten">
+            <button data-op="add" aria-label="Addition" aria-pressed="false">+</button>
+            <button data-op="sub" aria-label="Subtraktion" aria-pressed="false">−</button>
+            <button data-op="mul" aria-label="Multiplikation" aria-pressed="true">·</button>
+            <button data-op="div" aria-label="Division" aria-pressed="false">:</button>
+          </div>
+          <p class="hint">Eine oder mehrere Rechenarten auswählen.</p>
+        </section>
+      </div>
+      <section class="panel settings" aria-label="Spieloptionen">
+        <div class="timer">
+          <label class="switch"><input id="timed" type="checkbox" checked>Zeitlimit</label>
+          <div id="duration">
+            <label><input id="minutes" type="number" inputmode="numeric" min="0" max="99" value="5"> Min.</label>
+            <label><input id="seconds" type="number" inputmode="numeric" min="0" max="59" value="0"> Sek.</label>
+          </div>
+        </div>
+        <div class="bonus">
+          <label class="switch"><input id="star" type="checkbox">Klassenstern</label>
+          <p class="hint" id="star-info"></p>
+        </div>
+        <button id="start" class="primary">Runde starten <span aria-hidden="true">→</span></button>
+      </section>
+      <p class="notice" role="alert" id="error" hidden></p>
+    </section>
+
+    <section id="play" hidden aria-label="Kopfrechenrunde">
+      <div class="scoreline">
+        <span><b id="seated">0</b> von <b id="total"></b> sitzen</span>
+        <progress id="progress" aria-label="Anteil der sitzenden Klasse"></progress>
+        <strong role="timer" id="clock"></strong>
+      </div>
+      <div class="stage">
+        <div class="board">
+          <div class="playerline">
+            <strong id="player"></strong>
+            <button id="reveal">Kürzel zeigen</button>
+          </div>
+          <div id="problem" aria-live="polite"></div>
+          <div id="chairs" aria-hidden="true"></div>
+          <p class="hint" id="standing"></p>
+        </div>
+        <form id="solve" class="panel" autocomplete="off">
+          <input id="answer" type="text" inputmode="none" aria-label="Ergebnis" placeholder="Ergebnis" aria-describedby="invalid" spellcheck="false">
+          <div id="pad"></div>
+          <div id="invalid" role="alert"></div>
+          <button type="submit" class="primary" id="check">Prüfen</button>
+          <button type="button" class="link" id="pass">Weitergeben</button>
+        </form>
+        <div id="feedback" class="panel" hidden>
+          <p id="outcome" role="status"></p>
+          <p id="solution"></p>
+          <button id="next" class="primary">Weiter <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="result" class="panel" hidden>
+      <div id="medal" aria-hidden="true"></div>
+      <h1 id="end-title" tabindex="-1"></h1>
+      <p id="summary"></p>
+      <p id="award" hidden></p>
+      <p id="folder-status" role="status" hidden></p>
+      <div id="folder-recovery" class="actions" hidden>
+        <button id="retry-star" class="primary">Erneut speichern</button>
+        <button id="abandon-star">Ohne Bestätigung fortfahren</button>
+      </div>
+      <div class="actions">
+        <button id="again" class="primary">Noch einmal</button>
+        <button id="change">Einstellungen</button>
+      </div>
+    </section>
+    <div id="save" hidden>
+      <p id="save-note" role="status"></p>
+      <div class="actions">
+        <button id="download">Klassendatei speichern</button>
+        <button id="saved" hidden>Datei ist gespeichert</button>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="roster" aria-labelledby="roster-title">
+    <h2 id="roster-title">Anwesenheit prüfen</h2>
+    <p id="class-title"></p>
+    <p>Entferne das Häkchen bei allen, die heute fehlen. Die Datei bleibt vollständig.</p>
+    <div id="members"></div>
+    <div class="actions">
+      <button id="close-roster">Abbrechen</button>
+      <button id="apply-roster" class="primary">Übernehmen</button>
+    </div>
+  </dialog>
+  <dialog id="paused" aria-labelledby="paused-title">
+    <h2 id="paused-title">Pause</h2>
+    <p>Die Runde wartet. Beim Beenden geht der aktuelle Fortschritt verloren.</p>
+    <div class="actions">
+      <button id="quit">Runde beenden</button>
+      <button id="resume" class="primary" autofocus>Weiterspielen</button>
+    </div>
+  </dialog>
+  <dialog id="help" aria-labelledby="help-title">
+    <h2 id="help-title">So spielt ihr</h2>
+    <ol>
+      <li>Alle stehen auf. Vereinbart ohne Liste feste Nummern. Stellt die Uhr für die ganze Klasse ein oder schaltet sie aus.</li>
+      <li>Die ausgeloste Person rechnet. Mit Liste könnt ihr ihr Kürzel einzeln zeigen. „Weitergeben“ reicht die Aufgabe weiter.</li>
+      <li>Tippt das Ergebnis ein. „Prüfen“ oder Enter wertet es aus. Wer richtig rechnet, setzt sich. Alle anderen kommen nach dem Durchgang wieder dran.</li>
+      <li>„Weiter“ zieht die nächste Person. Die Uhr läuft bis zur letzten richtigen Antwort. Bei einer Unterbrechung wählt „Pause“.</li>
+      <li>Wenn alle rechtzeitig sitzen, gewinnt ihr gemeinsam. Ein eingeschalteter Klassenstern lässt sich mit der Liste für Secret Student speichern.</li>
+    </ol>
+    <button id="understood" class="primary">Verstanden</button>
+  </dialog>
+  <dialog id="discard" aria-labelledby="discard-title">
+    <h2 id="discard-title">Klassenstern noch nicht gesichert</h2>
+    <p id="discard-message">Wenn du die Liste jetzt schließt, gehen ungesicherte Sterne verloren.</p>
+    <div class="actions">
+      <button id="drop">Trotzdem schließen</button>
+      <button id="keep" class="primary" autofocus>Zurück</button>
+    </div>
+  </dialog>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

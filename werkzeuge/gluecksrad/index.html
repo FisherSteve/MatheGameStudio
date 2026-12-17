@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Glücksrad · Mathe Game Studio</title>
+  </head>
+  <body>
+    <header id="top">
+      <div class="page row">
+        <h1 tabindex="-1">
+          <svg aria-hidden="true" viewBox="0 0 48 48">
+            <g stroke="currentColor" stroke-width="2.6" stroke-linejoin="round">
+              <circle cx="24" cy="26" r="20" fill="#ffcc5e"/>
+              <path d="M24 26 6.68 16A20 20 0 0 1 24 6ZM24 26v20A20 20 0 0 1 6.68 36ZM24 26l17.32-10a20 20 0 0 1 0 20Z" fill="#50cfbc"/>
+              <circle cx="24" cy="26" r="5" fill="#fff"/>
+              <path d="M17 2H31L24 15Z" fill="#ff755d"/>
+            </g>
+          </svg>
+          Glücksrad
+        </h1>
+        <div class="nav">
+          <a id="back" class="quiet" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 5 3 12l7 7M3 12h18"/></svg>
+            <span>Zum Studio</span>
+          </a>
+          <button class="secondary" id="help">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14M12 17v.1"/></svg>
+            Anleitung
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="page setup" id="setup">
+        <section class="ui-panel" aria-label="Ziehung vorbereiten">
+          <div class="row">
+            <h2>Lose auswählen</h2>
+            <button id="review" class="quiet">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 6 2 2 4-5M11 6h10M2 16l2 2 4-5M11 16h10"/></svg>
+              Liste prüfen
+            </button>
+          </div>
+          <div id="sources" role="group" aria-label="Vorlagen">
+            <button data-source="numbers">Zahlen</button>
+            <button data-source="letters">A–Z</button>
+            <button data-source="yesno">Ja / Nein</button>
+            <button data-source="own">Eigene Liste</button>
+          </div>
+          <div class="source-options row" id="numbers">
+            <label for="upper">Zahlen von 1 bis</label>
+            <div class="stepper">
+              <button id="less" aria-label="Obergrenze verringern">−</button>
+              <input id="upper" type="number" min="1" max="100" step="1" value="15" inputmode="numeric" autocomplete="off" aria-describedby="validation">
+              <button id="more" aria-label="Obergrenze erhöhen">+</button>
+            </div>
+          </div>
+          <div class="source-options" id="own" hidden>
+            <div class="row">
+              <label for="entries">Ein Los pro Zeile</label>
+              <button class="quiet" id="edit" hidden>Bearbeiten</button>
+            </div>
+            <textarea id="entries" class="ui-field" rows="4" placeholder="Gruppe A&#10;Gruppe B&#10;Gruppe C" autocomplete="off" spellcheck="false" aria-describedby="list-summary validation"></textarea>
+            <p class="hint" id="list-summary"></p>
+          </div>
+          <p role="alert" class="error" id="validation" hidden></p>
+          <button id="use-class" class="secondary" hidden>Studio-Klasse übernehmen</button>
+          <button id="import" class="secondary">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 18V5a1 1 0 0 1 1-1h6l2 3h7a1 1 0 0 1 1 1v2M3 19l3-9h16l-3 9Z"/></svg>
+            Klassendatei öffnen
+            <span aria-hidden="true">JSON</span>
+          </button>
+          <input id="file" aria-label="Klassendatei (JSON)" type="file" accept=".json,application/json" autocomplete="off" hidden>
+          <p id="file-error" role="alert" class="error" hidden></p>
+          <p id="source-note" class="hint" role="status" hidden></p>
+          <div class="row list-actions">
+            <button id="reset" class="quiet" hidden>Alle zurück</button>
+            <button id="close" class="quiet" hidden>Liste schließen</button>
+          </div>
+
+          <fieldset>
+            <legend>Ziehmodus</legend>
+            <label class="mode">
+              <input type="radio" name="mode" id="without" checked>
+              <span>Ohne Zurücklegen<small>Jedes Los kommt nur einmal dran.</small></span>
+            </label>
+            <label class="mode">
+              <input type="radio" name="mode" id="with">
+              <span>Mit Zurücklegen<small>Dasselbe Los kann gleich wieder kommen.</small></span>
+            </label>
+          </fieldset>
+          <button class="ui-button start" id="present">
+            Präsentation starten
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 5l7 7-7 7M3 12h17"/></svg>
+          </button>
+        </section>
+
+        <div class="preview">
+          <div id="preview-wheel"></div>
+          <div id="odds" role="status"></div>
+          <p id="preview-info" class="hint" hidden></p>
+        </div>
+      </div>
+
+      <section id="stage" aria-label="Glücksrad" hidden>
+        <div class="bar">
+          <button id="end">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg>
+            Ende
+          </button>
+          <p id="mode"></p>
+          <label class="motion">
+            <span>Bewegung</span>
+            <select id="motion" aria-label="Bewegung">
+              <option value="normal">Normal</option>
+              <option value="short">Kurz</option>
+              <option value="off">Aus</option>
+            </select>
+          </label>
+          <button id="sound" aria-pressed="false">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path id="muted" d="m16 9 6 6m0-6-6 6"/><path id="audible" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
+            <span>Ton aus</span>
+          </button>
+          <button id="fullscreen">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+            <span>Vollbild</span>
+          </button>
+        </div>
+        <div class="board">
+          <div id="board-wheel"></div>
+          <div class="readout">
+            <p id="remaining"></p>
+            <div id="result" tabindex="-1" role="status" aria-atomic="true">
+              <p id="caption"></p>
+              <h2 id="value" dir="auto"></h2>
+            </div>
+            <p id="explanation"></p>
+            <p role="alert" id="stage-error" hidden></p>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="reveal" hidden>Kürzel aufdecken</button>
+          <button id="put-back" hidden>Zurücklegen</button>
+          <button id="next" class="primary" hidden>Weiter</button>
+          <button id="spin" class="primary">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 5v6h-6M20 11a8.3 8.3 0 1 0-1.6 6"/></svg>
+            Drehen
+          </button>
+          <button id="cancel" hidden>Drehung abbrechen</button>
+          <button id="again" class="primary" hidden>Alle zurück</button>
+          <button id="switch" hidden>Liste wechseln</button>
+          <button id="discard" hidden>Liste schließen</button>
+        </div>
+      </section>
+
+      <div id="wheel" role="group" aria-label="Glücksrad">
+        <svg id="disk" viewBox="-320 -320 640 640" aria-hidden="true">
+          <circle r="296" cy="6" fill="#102f39"/>
+          <circle r="296" fill="#173944"/>
+          <circle r="288" fill="none" stroke="#39616b" stroke-width="2"/>
+          <circle r="285" fill="none" stroke="#fff9e6" stroke-width="6" stroke-dasharray=".1 37.206" stroke-linecap="round"/>
+          <circle r="275" fill="#fff9e6"/>
+          <g id="rotor"></g>
+          <g id="pointer" stroke="#102f39" stroke-width="6" stroke-linejoin="round">
+            <path d="M-29-281a29 29 0 1 1 58 0Q29-267 0-228Q-29-267-29-281Z" fill="#ff694d"/>
+            <circle cy="-281" r="10" fill="#fff9e6"/>
+          </g>
+        </svg>
+        <div class="hub" id="count" aria-hidden="true"></div>
+        <button id="hub" class="hub" aria-label="Rad drehen" hidden>Drehen</button>
+        <svg class="gleams" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M9 12Q9.5 17 13 17Q9.5 17 9 22Q8.5 17 5 17Q8.5 17 9 12M92 78Q92.5 82 96 82Q92.5 82 92 86Q91.5 82 88 82Q91.5 82 92 78" fill="#ffbf3e"/>
+          <path d="m86 12 2-4m2 7 4-3M11 83l-2 4m-2-7-4 3" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </main>
+
+    <dialog class="ui-dialog" id="confirm" aria-labelledby="question" aria-describedby="warning">
+      <h2 id="question"></h2>
+      <p id="warning"></p>
+      <div class="ui-controls">
+        <button class="secondary" id="no" autofocus>Abbrechen</button>
+        <button class="ui-button" id="yes"></button>
+      </div>
+    </dialog>
+    <dialog class="ui-dialog" id="rules" aria-labelledby="rules-title">
+      <h2 id="rules-title">So geht’s</h2>
+      <p>Wähle eine Vorlage oder trage pro Zeile ein Los ein. Unter „Liste prüfen“ kannst du einzelne Lose abwählen und gezogene Lose zurückholen.</p>
+      <p><b>Ohne Zurücklegen</b> bleiben nach der ersten Ziehung von 15 Zahlen noch 14 übrig. Bei „Mit Zurücklegen“ bleiben alle 15 im Rad. Jedes verfügbare Los hat die gleiche Chance.</p>
+      <p><b>Klassendateien</b> aus Secret Student oder JSON-Listen bis 1 MiB bleiben nur in diesem Tab. Beende die Projektion vor der Vorbereitung. Die Klasse sieht zunächst nur Losnummern. „Kürzel aufdecken“ zeigt allein den Treffer.</p>
+      <p>Starte die Präsentation und tippe auf „Drehen“ oder nutze die Leertaste oder Eingabetaste am Knopf. „Weiter“ bereitet die nächste Ziehung vor. Ein Tabwechsel bricht eine laufende Drehung ab und verdeckt ein offenes Kürzel.</p>
+      <button class="ui-button" id="understood" autofocus>Verstanden</button>
+    </dialog>
+    <dialog class="ui-dialog" id="roster" aria-labelledby="roster-title">
+      <h2 id="roster-title">Liste prüfen</h2>
+      <p id="private-note" hidden>Beende die Projektion, bevor du die Kürzel einblendest.</p>
+      <div class="ui-controls">
+        <button class="secondary" id="show-names" hidden>Kürzel anzeigen</button>
+        <button class="secondary" id="history">Gezogene Lose</button>
+      </div>
+      <p id="roster-info" role="status"></p>
+      <div id="rows"></div>
+      <div class="row" id="pagination" hidden>
+        <button class="quiet" id="previous">Zurück</button>
+        <span id="range"></span>
+        <button class="quiet" id="forward">Weiter</button>
+      </div>
+      <div class="row">
+        <button class="secondary" id="restore">Alle zurück</button>
+        <button class="ui-button" id="done" autofocus>Fertig</button>
+      </div>
+    </dialog>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

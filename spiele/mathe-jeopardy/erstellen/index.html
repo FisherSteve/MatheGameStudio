@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jeopardy erstellen · Mathe Game Studio</title>
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header class="ui-header">
+      <div class="ui-page">
+        <h1>Jeopardy erstellen</h1>
+        <p>Erstelle aus einem Aufgabensatz eine HTML-Datei zum Spielen ohne Internet.</p>
+      </div>
+    </header>
+
+    <main class="ui-page creator">
+      <nav class="ui-controls" aria-label="Studio">
+        <a class="ui-button ui-button--secondary" href="../../../index.html">Zur Studio-Übersicht</a>
+        <a href="../../quizsammlung/Prompt-Jeopardy.md" download>Jeopardy-Prompt herunterladen</a>
+      </nav>
+      <form class="ui-panel" id="creator">
+        <h2>Aufgabensatz laden</h2>
+        <p>Mit der Prompt-Vorlage kannst du Aufgaben für deine Klasse erstellen lassen. Ein Aufgabensatz umfasst ein bis fünf Themen mit je fünf Fragen und zwei bis sechs Teams.</p>
+        <label for="json">Den gesamten JSON-Aufgabensatz einfügen</label>
+        <textarea class="ui-field" id="json" spellcheck="false" placeholder='{"schemaVersion": 1, "id": "mein-spiel", …}'></textarea>
+        <label for="file">Oder eine JSON-Datei vom Gerät auswählen (bis 1 MB)</label>
+        <input id="file" class="ui-field" type="file" accept=".json,application/json">
+
+        <h2>Spiel herunterladen</h2>
+        <p>Alles bleibt auf deinem Gerät. Die technische Prüfung kontrolliert Aufbau und Antwortformate. Prüfe Fragen und Lösungen vor dem Unterricht fachlich.</p>
+        <div class="ui-controls">
+          <button id="build" class="ui-button" type="submit">Prüfen und Spiel erstellen</button>
+          <a id="download" class="ui-button ui-button--secondary" hidden>Spiel herunterladen</a>
+        </div>
+        <p id="result" class="ui-note" role="status" hidden></p>
+        <p class="creator-tip">Öffne die heruntergeladene HTML-Datei im Browser. Fragentimer und Musik kannst du im Spielmenü einstellen.</p>
+      </form>
+    </main>
+  </body>
+</html>

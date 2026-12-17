@@ -1,0 +1,128 @@
+/** @jsxRuntime classic */
+import React from './vendor/react.js'
+import { GAME_MODES } from './content.js'
+import { Icon } from './controls.jsx'
+import { exportBlankBingoPdf } from './pdf.js'
+import { availableNumbers, boardNumber, selfFillOptions, selfFillPresets } from './self-fill.js'
+import './self-fill.css'
+
+const modes = [...new Set(selfFillPresets.map(item => item.mode))]
+
+function presetLabel(preset) {
+  // Raster und Druckauflage werden unabhängig von der ursprünglichen Vorlage gewählt.
+  const short = preset.label.replace(/(?:, | · )\d[x×]\d.*$/, '').replace(/4x4 Klassensatz$/, 'Klassensatz')
+    .replace(/^[^\d]+ (\d+): /, '$1 · ').replace(/^Klasse 5 · /, '')
+  return preset.mode === 'multiplication' ? short + ' · Faktoren 1–' + preset.params.n : short
+}
+
+function CountSelect({ label, min, max, value, onChange }) {
+  return <label>{label}
+    <select className="s6-input" aria-label={label} value={value} onChange={event => onChange(Number(event.target.value))}>
+      {Array.from({ length: max - min + 1 }, (_, index) => <option key={index}>{min + index}</option>)}
+    </select>
+  </label>
+}
+
+export function SelfFillSetup({ draft, setDraft, onShow }) {
+  const { grid, count, presetId } = draft
+  const preset = selfFillPresets.find(item => item.id === presetId)
+  const available = React.useMemo(() => availableNumbers(preset), [preset])
+  const options = selfFillOptions(grid, available, draft.offer)
+  const { offer, error } = options
+  const extra = error ? 0 : Math.min(draft.extra ?? options.extra, options.maxExtra)
+  const [pdfError, setPdfError] = React.useState('')
+  const perPage = grid === 3 ? 4 : 2
+  const printReady = Number.isInteger(Number(count)) && count >= 1 && count <= 300
+
+  function choose(changes) {
+    setDraft({ grid, count, presetId, extra: draft.extra, ...changes })
+    setPdfError('')
+  }
+
+  function download() {
+    try { exportBlankBingoPdf({ grid, count: Number(count) }) }
+    catch (err) { setPdfError(err.message) }
+  }
+
+  return <div className="fill-setup">
+    <section className="s6-panel">
+      <h2>1. Leerkarten drucken</h2>
+      <div className="fill-sizes" role="group" aria-label="Bingo-Raster">
+        {[3, 4, 5].map(size =>
+          <button key={size} aria-pressed={size === grid} onClick={() => { if (size !== grid) choose({ grid: size }) }}>
+            <span aria-hidden="true" style={{ '--size': size }} />{size}×{size}
+          </button>)}
+      </div>
+      <label>Anzahl Leerkarten
+        <input type="number" className="s6-input" min="1" max="300" value={count} aria-invalid={!printReady}
+          onChange={event => { setPdfError(''); setDraft({ ...draft, count: event.target.value }) }} />
+      </label>
+      {printReady ? <p>{Math.ceil(count / perPage)} × A4 · {perPage} Karten pro Seite mit Schneidelinien</p>
+        : <p role="alert">Gib eine ganze Zahl von 1 bis 300 ein.</p>}
+      {pdfError && <p role="alert">{pdfError}</p>}
+      <button className="s6-secondary" disabled={!printReady} onClick={download}>Leerkarten als PDF</button>
+    </section>
+    <section className="s6-panel">
+      <h2>2. Zahlen für die Klasse auswählen</h2>
+      <div className="fill-settings">
+        <label>Thema
+          <select className="s6-input" aria-label="Thema" value={preset.mode} onChange={event =>
+            choose({ presetId: selfFillPresets.find(item => item.mode === event.target.value).id })}>
+            {modes.map(mode => <option key={mode} value={mode}>{GAME_MODES[mode].label}</option>)}
+          </select>
+        </label>
+        <label>Vorlage
+          <select className="s6-input" aria-label="Vorlage" value={presetId} onChange={event => choose({ presetId: event.target.value })}>
+            {selfFillPresets.filter(item => item.mode === preset.mode).map(item =>
+              <option key={item.id} value={item.id}>{presetLabel(item)}</option>)}
+          </select>
+          <span aria-hidden="true" className="bingo-option-label">{presetLabel(preset)}</span>
+        </label>
+      </div>
+      {error ? <p role="alert">{error}</p> : <>
+        <div className="fill-settings">
+          <CountSelect label="Zahlen zur Auswahl" value={offer} min={grid * grid} max={options.maxOffer}
+            onChange={offer => choose({ offer })} />
+          <CountSelect label="Zusatzaufgaben" value={extra} min={0} max={options.maxExtra}
+            onChange={extra => setDraft({ ...draft, extra })} />
+        </div>
+        <div className="fill-summary" role="status">
+          <b>{grid * grid} aus {offer} Zahlen · {offer + extra} Aufgaben</b>
+          <p>{extra === 0 ? 'Alle Ergebnisse stehen zur Auswahl.' : extra === 1
+            ? 'Ein Ergebnis steht nicht zur Auswahl. Alle rechnen trotzdem mit.'
+            : extra + ' Ergebnisse stehen nicht zur Auswahl. Alle rechnen trotzdem mit.'}</p>
+          {draft.extra > options.maxExtra && <p>Bei dieser Auswahl sind höchstens {options.maxExtra} Zusatzaufgaben möglich.</p>}
+        </div>
+      </>}
+      <button className="s6-primary" disabled={!!error} onClick={() => onShow({ grid, presetId, offer, extra })}>
+        Zahlen zeigen
+      </button>
+    </section>
+  </div>
+}
+
+export function SelfFillBoard({ round, history, onStart, onBack }) {
+  const { numbers, mode, params: { grid } } = round
+  const cells = grid * grid
+  const checking = history.length > 0
+  const drawn = new Set(history.map(task => boardNumber(task, mode)))
+  const shown = checking ? numbers.filter(n => drawn.has(n)) : numbers
+  const misses = [...drawn].filter(n => !numbers.includes(n))
+  const columns = Math.min(shown.length, Math.ceil(Math.sqrt(numbers.length)))
+  const notation = mode === 'percentages' ? 'Übernimm auch % und € genau wie gezeigt.'
+    : mode === 'fractions' ? 'Schreibe die Brüche genau so ab.' : ''
+  return <div className="fill-board">
+    <h2>{checking ? 'Gezogene Tafelzahlen' : cells === numbers.length
+      ? 'Trage alle ' + cells + ' Zahlen ein.' : 'Wähle ' + cells + ' aus ' + numbers.length + ' Zahlen.'}</h2>
+    <p>{checking ? 'Vergleicht die markierten Felder eurer Bingo-Reihe mit diesen Ergebnissen.'
+      : 'Verteile die Zahlen frei. Jeden Eintrag nur einmal. ' + notation}</p>
+    {shown.length ? <ul className={checking ? 'checked-numbers' : 'choice-numbers'}
+      style={{ '--columns': columns, '--digits': Math.max(3, ...numbers.map(n => n.length)) }}>
+      {shown.map(n => <li key={n}>{n}</li>)}
+    </ul> : <strong>Noch keine Tafelzahl gezogen.</strong>}
+    {misses.length > 0 && <p>Ohne Treffer auf den Karten <b>{misses.join(' · ')}</b></p>}
+    <button className="next-action" onClick={checking ? onBack : onStart}>
+      <Icon name="play" />{checking ? 'Weiterrechnen' : 'Runde starten'}
+    </button>
+  </div>
+}
