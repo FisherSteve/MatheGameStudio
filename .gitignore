@@ -1,9 +1,10 @@
-# Nur den Quellcode für das Studio und seinen Web-Build veröffentlichen.
+# Nur Studio, Web-Build und den öffentlichen Unterrichtseinstieg veröffentlichen.
 *
 !*/
 !/.gitignore
 !/.gitattributes
 !/.github/workflows/pages.yml
+!/README.md
 !/index.html
 !/package.json
 !/package-lock.json
