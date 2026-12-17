@@ -32,7 +32,12 @@ export function availableNumbers(preset) {
   return numberPool(preset, 'Vorschau').length
 }
 
-export function selfFillOptions(grid, available, requested) {
+export function isTwentyPowers(preset) {
+  return preset?.mode === 'powerRoots' && preset.params.powerRootMaxBase === 20 &&
+    ['squares', 'roots'].includes(preset.params.powerRootType)
+}
+
+export function selfFillOptions(grid, available, requested, preset, requestedExtra) {
   if (![3, 4, 5].includes(grid)) throw new Error('Wähle ein Raster von 3×3 bis 5×5.')
   const cells = grid * grid
   if (available < cells) {
@@ -46,10 +51,22 @@ export function selfFillOptions(grid, available, requested) {
     return { error: 'Wähle zwischen ' + cells + ' und ' + maxOffer + ' Zahlen.' }
   }
   const maxExtra = Math.min(available - offer, offer)
-  return { offer, maxOffer, extra: Math.min(maxExtra, Math.round(offer / 4)), maxExtra }
+  const suggestedExtra = isTwentyPowers(preset) ? maxExtra : Math.round(offer / 4)
+  const extra = Math.min(requestedExtra ?? suggestedExtra, maxExtra)
+  return { offer, maxOffer, extra, maxExtra }
 }
 
-export function buildSelfFillRound({ presetId, grid, offer, extra }, roundSeed) {
+// Die Aufgaben sind bereits gemischt. Bei der 12er-Tafel kommen sechs Ergebnisse
+// aus jeder Hälfte. Beide Gruppen haben auch auf dem letzten Platz dieselbe Chance.
+function mixHalves(pool, slots, rng) {
+  const low = pool.filter(task => task.base <= 10)
+  const high = pool.filter(task => task.base > 10)
+  const chosen = rng.shuffle([...low.slice(0, 6), ...high.slice(0, 6)])
+  const rest = rng.shuffle([...low.slice(6), ...high.slice(6)])
+  for (let i = 0; i < pool.length; i++) pool[i] = (slots.includes(i) ? chosen : rest).pop()
+}
+
+export function buildSelfFillRound({ presetId, grid, offer, extra }, roundSeed, previous = []) {
   const preset = selfFillPresets.find(item => item.id === presetId)
   if (!preset) throw new Error('Wähle eine Vorlage mit Zahlenergebnissen.')
   const pool = numberPool(preset, roundSeed)
@@ -59,12 +76,22 @@ export function buildSelfFillRound({ presetId, grid, offer, extra }, roundSeed) 
     throw new Error('Prüfe die Anzahl der Tafelzahlen und Zusatzaufgaben.')
   }
   const { mode } = preset
-  const queue = pool.slice(0, offer + extra)
   // Lose die Tafelzahlen unabhängig von der Ziehungsfolge aus. Die letzte Aufgabe bleibt ein möglicher Treffer.
   const rng = createRng('Tafel|' + roundSeed)
-  const selected = rng.shuffle(queue.slice(0, -1)).slice(0, offer - 1).concat(queue.at(-1))
+  const last = offer + extra - 1
+  const slots = rng.shuffle(Array.from({ length: last }, (_, i) => i)).slice(0, offer - 1).concat(last)
+  const mixed = isTwentyPowers(preset) && offer === 12
+  if (mixed) mixHalves(pool, slots, rng)
+  // Auch bei fast vollem Vorrat muss ein erneuter Wurf die sichtbare Auswahl ändern.
+  if (pool.length > offer && previous.length === offer && slots.every(i => previous.includes(boardNumber(pool[i], mode)))) {
+    const from = rng.choice(slots)
+    const to = pool.findIndex((task, i) => !slots.includes(i) && (!mixed || (task.base <= 10) === (pool[from].base <= 10)))
+    ;[pool[from], pool[to]] = [pool[to], pool[from]]
+  }
+  const queue = pool.slice(0, offer + extra)
+  const selected = slots.map(i => pool[i])
   const numbers = mode === 'fractions'
     ? selected.sort((a, b) => a.num * b.den - b.num * a.den).map(task => boardNumber(task, mode))
     : selected.map(task => boardNumber(task, mode)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b, 'de'))
-  return { mode, params: canonicalParamsForMode(mode, { ...preset.params, grid }), numbers, queue }
+  return { mode, params: canonicalParamsForMode(mode, { ...preset.params, grid }), numbers, queue, available: pool.length }
 }

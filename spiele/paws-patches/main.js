@@ -1,4 +1,5 @@
 import '../../src/ui/wall-clock.js';
+import '../../src/ui/studio-home.js';
 import '../../src/ui/foundation.css';
 import '../../src/ui/touch-input.js';
 import { readStoredPreset } from '../../src/presets/storage.js';
@@ -35,12 +36,6 @@ let tool = 'cycle', animal = species(), hint, hints = 0, won = false, revealed =
 let choosing = false, leaving = false, elapsed = 0, since, interval, noticeTimeout;
 
 for (const el of document.querySelectorAll('[data-icon]')) el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon));
-if (location.protocol !== 'file:') {
-  for (const link of [ui.studio, ui.return]) {
-    link.href = '../../index.html';
-    link.hidden = false;
-  }
-}
 function notify(text, mistake = false) {
   mistakeNotice = mistake;
   clearTimeout(noticeTimeout);

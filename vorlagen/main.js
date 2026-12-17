@@ -1,4 +1,5 @@
 import { withAppearance } from '../src/ui/appearance.js';
+import '../src/ui/studio-home.js';
 import '../src/ui/foundation.css';
 import '../src/ui/touch-input.js';
 import './style.css';

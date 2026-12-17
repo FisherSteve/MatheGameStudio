@@ -3,7 +3,7 @@ import React from './vendor/react.js'
 import { GAME_MODES } from './content.js'
 import { Icon } from './controls.jsx'
 import { exportBlankBingoPdf } from './pdf.js'
-import { availableNumbers, boardNumber, checkSelfFillLine, selfFillOptions, selfFillPresets } from './self-fill.js'
+import { availableNumbers, boardNumber, checkSelfFillLine, isTwentyPowers, selfFillOptions, selfFillPresets } from './self-fill.js'
 import './self-fill.css'
 
 const modes = [...new Set(selfFillPresets.map(item => item.mode))]
@@ -27,9 +27,9 @@ export function SelfFillSetup({ draft, setDraft, onShow }) {
   const { grid, count, presetId } = draft
   const preset = selfFillPresets.find(item => item.id === presetId)
   const available = React.useMemo(() => availableNumbers(preset), [preset])
-  const options = selfFillOptions(grid, available, draft.offer)
-  const { offer, error } = options
-  const extra = error ? 0 : Math.min(draft.extra ?? options.extra, options.maxExtra)
+  const options = selfFillOptions(grid, available, draft.offer, preset, draft.extra)
+  const defaults = selfFillOptions(grid, available, undefined, preset)
+  const { offer, extra, error } = options
   const [pdfError, setPdfError] = React.useState('')
   const perPage = grid === 3 ? 4 : 2
   const printReady = Number.isInteger(Number(count)) && count >= 1 && count <= 300
@@ -80,6 +80,14 @@ export function SelfFillSetup({ draft, setDraft, onShow }) {
         </label>
       </div>
       {error ? <p role="alert">{error}</p> : <>
+        {isTwentyPowers(preset) && <div className="fill-presets" role="group" aria-label="Zahlenauswahl">
+          <button className="s6-secondary" aria-pressed={offer === defaults.offer}
+            onClick={() => choose({ offer: defaults.offer })}>
+            {grid === 3 ? '6 kleine + 6 große' : '18 Zahlen auslosen'}
+          </button>
+          <button className="s6-secondary" aria-pressed={offer === available}
+            onClick={() => choose({ offer: available })}>Alle 20 Zahlen</button>
+        </div>}
         <div className="fill-settings">
           <CountSelect label="Zahlen zur Auswahl" value={offer} min={grid * grid} max={options.maxOffer}
             onChange={offer => choose({ offer })} />
@@ -87,14 +95,17 @@ export function SelfFillSetup({ draft, setDraft, onShow }) {
             onChange={extra => setDraft({ ...draft, extra })} />
         </div>
         <div className="fill-summary" role="status">
-          <b>{grid * grid} aus {offer} Zahlen · {offer + extra} Aufgaben</b>
-          <p>{extra === 0 ? 'Alle Ergebnisse stehen zur Auswahl.' : extra === 1
-            ? 'Ein Ergebnis steht nicht zur Auswahl. Alle rechnen trotzdem mit.'
-            : extra + ' Ergebnisse stehen nicht zur Auswahl. Alle rechnen trotzdem mit.'}</p>
+          <b>{grid * grid} Felder · {offer} Tafelzahlen · {offer + extra} Aufgaben</b>
+          {isTwentyPowers(preset) && offer === 12 && <p>Je sechs {preset.params.powerRootType === 'squares'
+            ? 'Quadratzahlen aus 1² bis 10² und 11² bis 20²' : 'Ergebnisse von 1 bis 10 und 11 bis 20'}.
+            So kommen mindestens drei große Zahlen auf jede Karte.</p>}
+          <p>{extra === 0 ? 'Jedes Ergebnis steht an der Tafel.' : extra === 1
+            ? 'Eine Zusatzaufgabe hat keinen Treffer auf den Karten.'
+            : extra + ' Zusatzaufgaben haben keinen Treffer auf den Karten.'}</p>
           {draft.extra > options.maxExtra && <p>Bei dieser Auswahl sind höchstens {options.maxExtra} Zusatzaufgaben möglich.</p>}
         </div>
       </>}
-      <button className="s6-primary" disabled={!!error} onClick={() => onShow({ grid, presetId, offer, extra })}>
+      <button className="s6-primary" disabled={!!error} onClick={() => onShow({ grid, presetId, offer, extra, sourceDraft: draft })}>
         Zahlen zeigen
       </button>
     </section>
@@ -108,10 +119,18 @@ function numberGrid(numbers, count = numbers.length) {
   }
 }
 
-export function SelfFillBoard({ round, history, onStart, onBack }) {
-  const { numbers, mode, params: { grid } } = round
+export function SelfFillBoard({ round, history, onStart, onBack, onReroll }) {
+  const { numbers, mode, params: { grid }, available, settings } = round
   const cells = grid * grid
   const checking = history.length > 0
+  const full = available === numbers.length
+  const preset = selfFillPresets.find(item => item.id === settings.presetId)
+  const smaller = Math.min(available - 1, selfFillOptions(grid, available).offer)
+  function reroll() {
+    if (!full) return onReroll(settings)
+    const { extra } = selfFillOptions(grid, available, smaller, preset, settings.sourceDraft.extra)
+    onReroll({ ...settings, offer: smaller, extra })
+  }
   const drawn = new Set(history.map(task => boardNumber(task, mode)))
   const shown = checking ? numbers.filter(n => drawn.has(n)) : numbers
   const misses = [...drawn].filter(n => !numbers.includes(n))
@@ -122,13 +141,19 @@ export function SelfFillBoard({ round, history, onStart, onBack }) {
       ? 'Trage alle ' + cells + ' Zahlen ein.' : 'Wähle ' + cells + ' aus ' + numbers.length + ' Zahlen.'}</h2>
     <p>{checking ? 'Vergleicht die markierten Felder eurer Bingo-Reihe mit diesen Ergebnissen.'
       : 'Verteile die Zahlen frei. Jeden Eintrag nur einmal. ' + notation}</p>
-    {shown.length ? <ul className={checking ? 'checked-numbers' : 'choice-numbers'} style={numberGrid(numbers, shown.length)}>
+    {shown.length ? <ul className={checking ? 'checked-numbers' : 'choice-numbers'} style={numberGrid(numbers, shown.length)}
+      aria-live="polite" aria-atomic="true">
       {shown.map(n => <li key={n}>{n}</li>)}
     </ul> : <strong>Noch keine Tafelzahl gezogen.</strong>}
     {misses.length > 0 && <p>Ohne Treffer auf den Karten <b>{misses.join(' · ')}</b></p>}
-    <button className="next-action" onClick={checking ? onBack : onStart}>
-      <Icon name="play" />{checking ? 'Weiterrechnen' : 'Runde starten'}
-    </button>
+    <div className="fill-board-actions">
+      {!checking && available > cells && <button className="fill-reroll" onClick={reroll}>
+        <Icon name="reroll" />{full ? smaller + ' Zahlen auslosen' : 'Neu würfeln'}
+      </button>}
+      <button className="next-action" onClick={checking ? onBack : onStart}>
+        <Icon name="play" />{checking ? 'Weiterrechnen' : 'Runde starten'}
+      </button>
+    </div>
   </div>
 }
 

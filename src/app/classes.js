@@ -22,8 +22,7 @@ if (classFolder) {
 
   function render(info, refreshOnly) {
     const previousPick = ui.pick.value;
-    const keepDraft = refreshOnly && last?.connected && info.connected &&
-      last.activeId === info.activeId && last.folder === info.folder;
+    const keepDraft = refreshOnly && last?.connected && info.connected && last.context === info.context;
     const hasDraft = keepDraft && previousPick !== (last.activeId ?? '') &&
       info.classes.some(item => item.id === previousPick);
     const keepRemember = keepDraft && last.remember !== ui.remember.checked;
@@ -32,13 +31,19 @@ if (classFolder) {
     alertUser([info.problem, ...info.warnings].filter(Boolean).join(' '));
     ui.intro.hidden = info.connected;
     ui.connected.hidden = !info.connected;
-    ui.default.hidden = info.connected;
+    ui.default.hidden = info.connected && info.isDefault;
+    ui.default.textContent = info.connected ? 'Zurück zum Standardordner' : 'Ordner „Klassen“ verwenden';
     ui.forget.hidden = !info.configured;
     ui.choose.textContent = info.configured ? 'Ordner wechseln' : 'Ordner auswählen';
-    ui.note.textContent = info.connected ? 'Ordner „' + info.folder + '“ · ' +
-      (info.classes.length ? 'Für Secret Student, Glücksrad, „Alle sitzen!“ und die Ziehung „Wer ist dran?“' : 'Noch keine verwendbare Klasse gefunden.') : '';
+    ui.path.textContent = info.folderPath;
+    ui.location.textContent = !info.folderPath ? '' : info.isDefault ? 'Standardordner' : 'Ordner für diese Sitzung';
+    const guidance = [];
+    if (info.connected && !info.isDefault) guidance.push('Beim nächsten Start verwendet das Studio wieder „Klassen“ neben „Programm“.');
+    if (info.connected && !info.classes.length) guidance.push('Noch keine verwendbare Klasse gefunden.');
+    ui.summary.textContent = guidance.join(' ');
     ui.end.hidden = !info.selected;
-    if (!keepRemember) ui.remember.checked = info.remember;
+    ui.preference.hidden = !info.isDefault;
+    if (!keepRemember) ui.remember.checked = info.isDefault && info.remember;
     ui.pick.replaceChildren(new Option('Klasse auswählen …', ''));
     for (const { id, title } of info.classes) ui.pick.add(new Option(title, id));
     ui.pick.value = hasDraft ? previousPick : info.activeId ?? '';
@@ -56,7 +61,7 @@ if (classFolder) {
   function clearPrivate() {
     generation++;
     ui.pick.replaceChildren();
-    ui.note.textContent = '';
+    ui.location.textContent = ui.path.textContent = ui.summary.textContent = '';
     alertUser('');
     last = null;
     confirmation(false);
@@ -106,15 +111,19 @@ if (classFolder) {
     if (busy) return;
     clearPrivate();
     ui.panel.showModal();
-    ui.note.textContent = 'Klassen werden geprüft …';
+    ui.summary.textContent = 'Klassen werden geprüft …';
     run(classFolder.list);
   };
+  // Das close-Ereignis kann erst nach dem Öffnen von „Liste erstellen“ eintreffen.
+  ui.panel.addEventListener('beforetoggle', event => {
+    if (event.newState === 'closed') clearPrivate();
+  });
   ui.panel.onclose = () => { if (!ui.panel.open) clearPrivate(); };
   ui.pick.onchange = () => { ui.use.disabled = busy || !ui.pick.value; };
   // Bei einem leeren Ordner gibt es noch keine Klasse zum Bestätigen.
   // Die Wahl gilt auch für die erste in Secret Student erstellte Klasse.
   ui.remember.onchange = () => {
-    if (busy || !last?.connected || last.selected || ui.pick.value) return;
+    if (busy || !last?.connected || !last.isDefault || last.selected || ui.pick.value) return;
     const keep = ui.remember.checked;
     run(async () => {
       try { return await classFolder.remember(keep); }

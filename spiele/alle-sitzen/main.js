@@ -1,5 +1,6 @@
 import '../../src/ui/appearance.js';
 import '../../src/ui/wall-clock.js';
+import '../../src/ui/studio-home.js';
 import '../../src/ui/foundation.css';
 import '../../src/ui/touch-input.js';
 import { createNumberPad } from '../../src/ui/number-pad.js';
@@ -57,13 +58,12 @@ function readSettings() {
     if (!seconds) throw new Error('Gib eine Dauer ein oder schalte das Zeitlimit aus.');
   }
   if (ui.star.checked) roster.checkAward();
-  return { ids, ops, level: ui.level.value, seconds, star: ui.star.checked };
+  return { ids, ops, level: ui.level.value, seconds, star: ui.star.checked, showCode: ui['show-code'].checked };
 }
 
 function show(screen) {
   for (const section of [ui.setup, ui.play, ui.result]) section.hidden = section !== screen;
   ui.pause.hidden = screen !== ui.play;
-  ui.back.hidden = screen === ui.play || location.protocol === 'file:';
   ui.rules.hidden = screen === ui.play;
   roster.update();
   window.scrollTo(0, 0);
@@ -130,7 +130,7 @@ function draw(keepProblem) {
   phase = 'solve';
   round.draw();
   if (!keepProblem) problem = makeProblem(settings.level, settings.ops, problem);
-  player(false);
+  player(settings.showCode);
   const { a, b, op } = problem;
   ui.problem.textContent = [a, symbols[op], b].join(' ');
   ui.problem.style.setProperty('--chars', String(ui.problem.textContent.length));
@@ -272,7 +272,22 @@ ui.paused.oncancel = event => { event.preventDefault(); resume(); };
 ui.quit.onclick = () => { ui.paused.close(); showSetup(); };
 ui.rules.onclick = () => ui.help.showModal();
 ui.understood.onclick = () => ui.help.close();
-ui.back.onclick = () => location.assign('../../index.html');
+ui.back.onclick = event => {
+  if (ui.back.inert) {
+    event.preventDefault();
+    return;
+  }
+  if ((phase !== 'solve' && phase !== 'feedback') || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  clock.pause();
+  if (phase === 'result') {
+    event.preventDefault();
+    return;
+  }
+  if (!window.confirm('Laufende Runde beenden und zur Studio-Übersicht zurückkehren?')) {
+    event.preventDefault();
+    if (!document.hidden && !ui.paused.open) clock.resume();
+  }
+};
 ui.fullscreen.hidden = !document.fullscreenEnabled;
 ui.fullscreen.onclick = async () => {
   try {
@@ -288,6 +303,7 @@ document.addEventListener('keydown', event => {
   if (event.repeat && ['Enter', ' '].includes(event.key)) event.preventDefault();
   if (event.key === 'Escape' && revealed && !ui.paused.open) player(false);
 });
+window.addEventListener('blur', () => { if (revealed) player(false); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 window.addEventListener('pagehide', () => {
   ui.paused.close();

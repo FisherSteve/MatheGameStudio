@@ -266,7 +266,7 @@
           <a href="./spiele/quizsammlung/spiele/quizduell-mathematik-ende-klasse-8-nrw/index.html">Quizduell Olymp · Originalversion</a>
           <!-- lokale-beispiele -->
         </nav>
-        <p>Über „Zurück“ im Browser kommst du zur Übersicht.</p>
+        <p>Das Haus führt zurück zur Studio-Übersicht. In den Originalversionen nutze „Zurück“ im Browser.</p>
       </footer>
     </main>
     <dialog class="ui-dialog class-dialog" id="class-panel" aria-labelledby="class-heading">
@@ -275,7 +275,11 @@
         <button class="ui-button ui-button--secondary" type="submit" autofocus>Schließen</button>
       </form>
       <p class="class-privacy">Nur für die Lehrkraft · Projektion vorher ausblenden</p>
-      <p id="class-note" role="status"></p>
+      <p id="class-note" role="status">
+        <strong id="class-location"></strong>
+        <bdi id="class-path" class="folder-path" dir="ltr"></bdi>
+        <span id="class-summary"></span>
+      </p>
       <p id="class-alert" role="alert" hidden></p>
       <section id="class-connected" hidden>
         <div class="class-row">
@@ -283,7 +287,7 @@
           <button type="button" class="class-small" id="class-refresh">Aktualisieren</button>
         </div>
         <select id="class-pick" class="ui-field"></select>
-        <label class="class-remember"><input id="class-remember" type="checkbox" checked> Auswahl beim nächsten Start beibehalten</label>
+        <label class="class-remember" id="class-preference"><input id="class-remember" type="checkbox" checked> Auswahl beim nächsten Start beibehalten</label>
         <div class="ui-controls">
           <button id="class-use" class="ui-button" type="button">Klasse verwenden</button>
           <button id="class-end" class="ui-button ui-button--secondary" type="button">Klasse schließen</button>
@@ -291,8 +295,8 @@
         <p id="class-create">Eine vorhandene Datei kannst du in <a href="./werkzeuge/secret-student/index.html">Secret Student</a> laden und im Klassenordner speichern.</p>
       </section>
       <section id="class-intro">
-        <h3>Einmal einrichten</h3>
-        <p>Wähle einen lokalen Ordner mit deinen Klassen. Für den Einstieg kannst du auch „Klassen“ neben dem Programm verwenden. Das Studio legt diesen Ordner bei Bedarf an.</p>
+        <h3>Klassenordner verbinden</h3>
+        <p>Beim Start nutzt das Studio den Ordner „Klassen“ neben „Programm“. Du kannst ihn jetzt wieder verbinden oder für diese Sitzung einen anderen lokalen Ordner auswählen.</p>
         <p>„Alle sitzen!“ und Secret Student speichern hier den gemeinsamen Sternestand. Das Glücksrad nutzt die gleiche Liste.</p>
       </section>
       <div id="class-controls" class="ui-controls">
@@ -302,7 +306,7 @@
         <button id="class-forget" class="class-small" type="button" hidden>Verbindung trennen</button>
       </div>
       <div id="class-confirm" hidden>
-        <p>Die Auswahl wird auf diesem Gerät vergessen. Alle Klassen und Sicherungen bleiben im Ordner.</p>
+        <p>Die Verbindung endet für diese Sitzung. Alle Klassen und Sicherungen bleiben erhalten. Beim nächsten Start verwendet das Studio wieder den Standardordner „Klassen“.</p>
         <div class="ui-controls">
           <button id="class-cancel" class="ui-button ui-button--secondary" type="button">Abbrechen</button>
           <button id="class-confirm-forget" class="ui-button" type="button">Ordner trennen</button>
@@ -321,7 +325,10 @@
         </div>
         <textarea id="list-names" class="ui-field" rows="5" autocomplete="off" spellcheck="false" aria-describedby="list-tip"></textarea>
         <small id="list-tip">Ein Eintrag pro Zeile. Du kannst auch eine Spalte einfügen.</small>
-        <p id="list-destination"></p>
+        <p id="list-destination">
+          <span id="list-hint"></span>
+          <bdi id="list-path" class="folder-path" dir="ltr"></bdi>
+        </p>
         <div id="list-connect" class="ui-controls" hidden>
           <button id="list-default" type="button" class="ui-button">Ordner „Klassen“ verwenden</button>
           <button id="list-choose" type="button" class="ui-button ui-button--secondary">Ordner auswählen</button>

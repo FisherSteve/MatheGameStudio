@@ -1,4 +1,5 @@
 import '../../src/ui/wall-clock.js';
+import '../../src/ui/studio-home.js';
 import './style.css';
 import '../../src/ui/touch-input.js';
 import { setTurnTeams } from '../../src/ui/turn-picker.js';

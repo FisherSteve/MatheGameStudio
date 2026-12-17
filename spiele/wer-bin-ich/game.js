@@ -50,6 +50,7 @@ function createRound(match) {
   return {
     targetId: match.targets[match.roundNumber - 1],
     candidateIds: match.cards.map(card => card.id),
+    pending: null,
     history: [],
     resolution: null,
   };
@@ -83,6 +84,7 @@ function requireOpenRound(match) {
 
 export function askQuestion(match, id) {
   requireOpenRound(match);
+  if (match.round.pending) throw new Error('Prüfe zuerst deine Auswahl.');
   const question = match.questions.find(question => question.id === id);
   if (!question) throw new Error('Diese Frage ist für die Runde nicht verfügbar.');
   if (match.round.history.some(entry => entry.questionId === id)) {
@@ -90,18 +92,52 @@ export function askQuestion(match, id) {
   }
 
   const target = match.cards.find(card => card.id === match.round.targetId);
-  const answer = target.properties[question.property];
-  const previous = match.round.candidateIds;
-  const remaining = previous.filter(cardId =>
-    match.cards.find(card => card.id === cardId).properties[question.property] === answer);
-  const entry = { questionId: id, answer, before: previous.length, after: remaining.length };
-  match.round.candidateIds = remaining;
-  match.round.history.push(entry);
+  const reply = { questionId: id, answer: target.properties[question.property] };
+  if (match.settings.autoEliminate) {
+    return completeQuestion(match.round, reply, matchingIds(match, reply));
+  }
+  // Auch eine irrtümlich gestrichene Zielkarte bleibt bis zur Prüfung korrigierbar.
+  match.round.pending = { ...reply, markedIds: new Set() };
+  return reply;
+}
+
+function matchingIds(match, { questionId, answer }) {
+  const { property } = match.questions.find(question => question.id === questionId);
+  return match.cards.filter(card => match.round.candidateIds.includes(card.id) &&
+    card.properties[property] === answer).map(card => card.id);
+}
+
+function completeQuestion(round, { questionId, answer }, remaining) {
+  const entry = { questionId, answer, before: round.candidateIds.length, after: remaining.length };
+  round.candidateIds = remaining;
+  round.history.push(entry);
+  round.pending = null;
   return entry;
 }
 
+function requirePending(match) {
+  requireOpenRound(match);
+  if (!match.round.pending) throw new Error('Stelle zuerst eine Frage.');
+  return match.round.pending;
+}
+
+export function toggleElimination(match, id) {
+  const { markedIds } = requirePending(match);
+  if (!match.round.candidateIds.includes(id)) throw new Error('Wähle eine noch offene Karte.');
+  if (!markedIds.delete(id)) markedIds.add(id);
+}
+
+export function checkEliminations(match) {
+  const pending = requirePending(match);
+  const remaining = matchingIds(match, pending);
+  if (remaining.some(id => pending.markedIds.has(id))) return 'extra';
+  if (pending.markedIds.size + remaining.length !== match.round.candidateIds.length) return 'missing';
+  completeQuestion(match.round, pending, remaining);
+  return 'correct';
+}
+
 export function getHint(match) {
-  if (match.finished || match.round.resolution || !match.settings.hints) return null;
+  if (match.finished || match.round.resolution || match.round.pending || !match.settings.hints) return null;
   const candidates = match.cards.filter(card => match.round.candidateIds.includes(card.id));
   const asked = new Set(match.round.history.map(entry => entry.questionId));
   let best = null;
@@ -121,12 +157,21 @@ export function getHint(match) {
 export function resolveRound(match, reason, guessId) {
   requireOpenRound(match);
   if (!['guess', 'reveal', 'timeout'].includes(reason)) throw new Error('Unbekannte Auflösung.');
+  if (reason === 'guess' && match.round.pending) throw new Error('Prüfe zuerst deine Auswahl.');
+  if (reason === 'guess' && !match.settings.autoEliminate && !match.round.history.length) {
+    throw new Error('Stelle zuerst eine Frage.');
+  }
   if (reason === 'guess' && !match.round.candidateIds.includes(guessId)) {
     throw new Error('Wähle für deine Vermutung eine verbleibende Karte aus.');
   }
   const targetId = match.round.targetId;
   const correct = reason === 'guess' ? targetId === guessId : null;
   const resolution = { targetId, reason, guessId: reason === 'guess' ? guessId : null, correct };
+  if (match.round.pending) {
+    const { questionId, answer } = match.round.pending;
+    match.round.history.push({ questionId, answer });
+    match.round.pending = null;
+  }
   match.round.resolution = resolution;
   if (correct) match.correctGuesses++;
   return resolution;

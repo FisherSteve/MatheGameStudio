@@ -1,5 +1,6 @@
 import '../../src/ui/appearance.js';
 import '../../src/ui/wall-clock.js';
+import '../../src/ui/studio-home.js';
 import '../../src/ui/foundation.css';
 import '../../src/ui/touch-input.js';
 import { downloadClass } from '../../src/ui/class-download.js';
@@ -36,10 +37,6 @@ let folderProblem = '';
 let folderConnected = false;
 let classDraft = null;
 
-if (back && location.protocol !== 'file:') {
-  back.href = '../../index.html';
-  back.hidden = false;
-}
 
 function show(template) {
   app.replaceChildren(document.getElementById(template).content.cloneNode(true));
@@ -621,7 +618,7 @@ function setup(moveFocus = false) {
     elements.folder.after(elements['active-class'], elements.unsaved, elements['star-panel']);
   }
   elements['class-reward'].maxLength = CLASS_REWARD_LIMIT;
-  back.hidden = location.protocol === 'file:';
+  back.hidden = !back.hasAttribute('href');
   elements['task-preset'].replaceChildren(...Object.entries(taskPresets).map(([id, preset]) => new Option(preset.label, id)));
   elements['task-preset'].value = taskPresetId;
   elements['use-timer'].checked = timerOptions.enabled;

@@ -411,7 +411,7 @@ html body {
   :root { --unit: clamp(16px, 2.45vw, 24px); --size: min(94vw, 61dvh); }
   .game { width: min(94vw, max(28em, var(--size))); padding-block: .6em 1em; }
   .top { gap: .38em; margin-bottom: .45em; }
-  .top #studio { font-size: 0; width: 48px; padding: 0; border-radius: 14px; }
+  .top #studio { --studio-home-label: none; width: 48px; padding: 0; border-radius: 14px; }
   #studio svg { width: 22px; height: 22px; }
   .top :is([data-turn-picker],#numberPicker) { padding-inline: .5em; margin: 0; }
   .game main, .show-message main {

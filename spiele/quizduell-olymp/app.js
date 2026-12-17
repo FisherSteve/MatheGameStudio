@@ -543,7 +543,7 @@ export function mountQuizduell(sourceData) {
       else if (state.phase === 'team') selectTeam(Number(key) - 1);
       return;
     }
-    if (event.key === 'Enter' && !(target instanceof Element && target.closest('button'))) {
+    if (event.key === 'Enter' && !(target instanceof Element && target.closest('button, a[href]'))) {
       event.preventDefault();
       if (state.view === 'question' && state.phase === 'team') lockTeam();
       else if (state.view === 'question' && state.phase === 'reveal') nextQuestion();
@@ -554,6 +554,15 @@ export function mountQuizduell(sourceData) {
   }
 
   on(document, 'keydown', globalKey);
+  on($('[data-studio-home]'), 'click', event => {
+    if (state.view === 'setup' || state.view === 'winner' ||
+        event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    clock.pause();
+    if (!window.confirm('Zurück zum Studio? Die laufende Partie geht verloren.')) {
+      event.preventDefault();
+      resumeTimer();
+    }
+  });
   on($('#fullBtn'), 'click', toggleFull);
   on($('#hintBtn'), 'click', toggleHints);
   on($('#soundBtn'), 'click', () => {

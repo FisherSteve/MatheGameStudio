@@ -6,6 +6,7 @@ import { classFolder } from '../core/studio-class.js';
 export function setupListCreator(onChange) {
   const ui = Object.fromEntries([...document.querySelectorAll('[id^="list-"]')].map(node => [node.id.slice(5), node]));
   let context;
+  let folderPath = '';
   let busy = false;
   let dirty = false;
   let covered;
@@ -33,13 +34,19 @@ export function setupListCreator(onChange) {
   function showDestination(info) {
     context = info?.connected ? info.context : null;
     ui.connect.hidden = !classFolder || !!context;
-    ui.preference.hidden = ui.save.hidden = !context;
+    ui.save.hidden = !context;
+    ui.preference.hidden = !context || !info.isDefault;
     ui.download.classList.toggle('ui-button--secondary', !!classFolder);
-    ui.remember.checked = info?.remember ?? true;
-    ui.destination.textContent = context
-      ? 'Im Ordner „' + info.folder + '“ speichern und die neue Klasse im Studio aktivieren.'
-      : classFolder ? 'Verbinde einen Klassenordner oder lade die Liste als Datei herunter.'
+    ui.remember.checked = !ui.preference.hidden && info.remember;
+    folderPath = context ? info.folderPath : '';
+    ui.path.textContent = ui.panel.open && !ui.body.hidden ? folderPath : '';
+    if (context) {
+      ui.hint.textContent = info.isDefault ? 'Speicherort der neuen Klasse'
+        : 'Speicherort der neuen Klasse. Beim nächsten Start verwendet das Studio wieder den Standardordner „Klassen“.';
+    } else {
+      ui.hint.textContent = classFolder ? 'Verbinde einen Klassenordner oder lade die Liste als Datei herunter.'
         : 'Du kannst die JSON-Datei in den Spielen und Werkzeugen mit Klassenlisten öffnen.';
+    }
     if (info?.problem) message(info.problem);
   }
 
@@ -47,7 +54,8 @@ export function setupListCreator(onChange) {
     const reopen = !saved && returnToClasses && !document.hidden;
     returnToClasses = false;
     covered = context = null;
-    ui.title.value = ui.names.value = ui.destination.textContent = '';
+    ui.title.value = ui.names.value = '';
+    ui.hint.textContent = ui.path.textContent = folderPath = '';
     change();
     ui.panel.close();
     if (reopen) document.getElementById('class-open').click();
@@ -55,6 +63,7 @@ export function setupListCreator(onChange) {
   function cancel() {
     if (busy) return;
     if (!dirty) return close();
+    ui.path.textContent = '';
     ui.body.hidden = true;
     ui.confirm.hidden = false;
     ui.resume.hidden = true;
@@ -67,6 +76,7 @@ export function setupListCreator(onChange) {
       covered = null;
     }
     ui.body.hidden = false;
+    ui.path.textContent = folderPath;
     ui.confirm.hidden = ui.resume.hidden = true;
     if (focus) ui.heading.focus();
   }
@@ -84,7 +94,7 @@ export function setupListCreator(onChange) {
       const info = await operation();
       if (!ui.panel.open || info.cancelled) return;
       showDestination(info);
-      if (preference !== undefined) ui.remember.checked = preference;
+      if (info.isDefault && preference !== undefined) ui.remember.checked = preference;
       onChange?.(info);
     } catch (error) {
       showDestination(null);
@@ -142,7 +152,7 @@ export function setupListCreator(onChange) {
       // Ordner schreiben. Die Eingaben bleiben bis zur Bestätigung erhalten.
       try {
         const info = await classFolder.list();
-        if (context !== info.context) showDestination(info);
+        if (ui.panel.open && context !== info.context) showDestination(info);
       } catch { /* Den ursprünglichen Speicherfehler anzeigen. */ }
       message(error.message);
     } finally { lock(false); }
@@ -159,7 +169,7 @@ export function setupListCreator(onChange) {
   document.addEventListener('visibilitychange', () => {
     if (!ui.panel.open || !document.hidden || covered) return;
     covered = { title: ui.title.value, names: ui.names.value };
-    ui.title.value = ui.names.value = '';
+    ui.title.value = ui.names.value = ui.path.textContent = '';
     ui.body.hidden = ui.confirm.hidden = true;
     ui.resume.hidden = false;
     ui.resume.focus();

@@ -9,7 +9,7 @@
     <header class="wbi-header">
       <div class="ui-page">
         <studio-clock></studio-clock>
-        <a id="wbi-back" hidden>Zur Studio-Übersicht</a>
+        <a id="wbi-back" data-studio-home hidden></a>
         <h1>Wer bin ich?</h1>
       </div>
     </header>
@@ -42,11 +42,21 @@
             </div>
             <p id="wbi-deck-size" class="wbi-muted"></p>
           </fieldset>
-          <label class="wbi-toggle"><input id="wbi-hints" type="checkbox" checked> Tipps erlauben</label>
+          <div class="ui-controls">
+            <label class="wbi-toggle"><input id="wbi-hints" type="checkbox" checked> Tipps erlauben</label>
+            <label class="wbi-toggle"><input id="wbi-auto" type="checkbox"> Automatisch streichen</label>
+          </div>
           <p id="wbi-setup-error" class="wbi-error" role="alert" hidden></p>
           <div class="ui-controls">
             <button id="wbi-start" type="submit" class="ui-button">Partie starten</button>
-            <button type="button" class="ui-button ui-button--secondary" data-turn-picker aria-haspopup="dialog">Wer ist dran?</button>
+            <div class="ui-controls wbi-turn" role="group" aria-label="Zufallsauswahl aus der Klasse">
+              <button type="button" class="ui-button ui-button--secondary" data-turn-picker aria-haspopup="dialog">Wer ist dran?</button>
+              <label class="wbi-toggle">
+                <input id="turn-reveal" type="checkbox" autocomplete="off" checked aria-describedby="turn-reveal-help">
+                Kürzel anzeigen
+              </label>
+              <span id="turn-reveal-help" hidden>Beim Ziehen und Weitergeben erscheint nur das Kürzel der gezogenen Person.</span>
+            </div>
           </div>
         </form>
 
@@ -54,9 +64,11 @@
           <div id="wbi-preview" class="wbi-preview" aria-hidden="true"></div>
           <h2 id="wbi-instructions">So spielst du</h2>
           <ol>
-            <li>Wähle eine Ja-Nein-Frage zur geheimen Karte.</li>
-            <li>Prüfe, welche Karten nach der Antwort noch passen.</li>
-            <li>Wähle eine Karte und bestätige deine Vermutung.</li>
+            <li>Der Computer hat sich eine Figur ausgesucht. Stelle ihm eine Ja-Nein-Frage.</li>
+            <li id="wbi-manual-rule">Tippe alle Karten an, die nicht zur Antwort passen. Tippe noch einmal, um eine Karte zurückzuholen.</li>
+            <li id="wbi-check-rule">Drücke „Auswahl prüfen“, auch wenn du keine Karte streichen musst.</li>
+            <li id="wbi-auto-rule" hidden>Der Computer streicht alle Karten, die nicht zur Antwort passen.</li>
+            <li>Frage weiter oder wähle eine Karte und bestätige deine Vermutung.</li>
           </ol>
           <p>Farbe und Drehung erzeugen zusätzliche Kartenvarianten. Die mathematischen Eigenschaften der Figur bleiben gleich.</p>
           <details id="wbi-geometry-note">
@@ -94,8 +106,14 @@
               <h3 id="wbi-candidates">Kandidaten</h3>
               <p id="wbi-count"></p>
             </header>
+            <div class="wbi-task" id="wbi-task">
+              <div role="status" id="wbi-answer" tabindex="-1" class="wbi-feedback"></div>
+              <button type="button" class="ui-button ui-button--secondary wbi-jump" id="wbi-to-questions">Zu den Fragen</button>
+            </div>
             <div id="wbi-board" class="wbi-board"></div>
+            <p id="wbi-check-error" class="wbi-error" role="alert" tabindex="-1" hidden></p>
             <div id="wbi-controls" class="ui-controls wbi-guess-controls">
+              <button type="button" class="ui-button" id="wbi-check" hidden>Auswahl prüfen</button>
               <button type="button" class="ui-button" id="wbi-guess" disabled>Vermutung bestätigen</button>
               <button type="button" class="ui-button ui-button--secondary" id="wbi-reveal">Runde auflösen</button>
             </div>
@@ -103,11 +121,10 @@
 
           <section class="ui-panel wbi-workspace" aria-labelledby="wbi-question-heading">
             <header class="wbi-section-head">
-              <h3 id="wbi-question-heading">Fragen</h3>
+              <h3 id="wbi-question-heading" tabindex="-1">Fragen</h3>
               <button type="button" class="ui-button ui-button--secondary" id="wbi-hint">Tipp anzeigen</button>
             </header>
             <p role="status" id="wbi-hint-text" class="wbi-hint" hidden></p>
-            <p role="status" id="wbi-answer" tabindex="-1" class="wbi-feedback">Wähle eine Frage.</p>
             <div id="wbi-questions" class="wbi-question-list"></div>
             <div id="wbi-history-section" hidden>
               <h4>Gestellte Fragen</h4>

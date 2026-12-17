@@ -1,5 +1,6 @@
 import '../../src/ui/appearance.js';
 import '../../src/ui/wall-clock.js';
+import '../../src/ui/studio-home.js';
 import { createCountdown } from "../../src/core/countdown.js";
 import "../../src/ui/touch-input.js";
 import { readStoredPreset } from "../../src/presets/storage.js";
@@ -560,6 +561,19 @@ function nextRound() {
   render();
   app.querySelector('[data-action="reveal"]').focus({ preventScroll: true });
 }
+
+document.querySelector('[data-studio-home]').addEventListener('click', event => {
+  if (!game || game.phase === 'solutions' || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  countdown.pause();
+  const pausedAt = performance.now();
+  if (!window.confirm('Laufendes Spiel beenden und zur Studio-Übersicht zurückkehren?')) {
+    event.preventDefault();
+    if (game.phase === 'playing' && game.mode === 'timed') {
+      roundDeadline += performance.now() - pausedAt;
+      countdown.resume();
+    }
+  }
+});
 
 function backToSetup() {
   if (game.phase !== "solutions" && !window.confirm("Laufendes Spiel beenden und zur Vorbereitung zurückkehren?")) return;

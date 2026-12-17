@@ -61,10 +61,13 @@ const builtins = new Map([
 const appearanceQuestionIds = new Set(['farbe-blau', 'drehung']);
 
 export function validateSettings(settings) {
-  if (!hasFields(settings, Object.keys(defaults))) {
+  if (!hasFields(settings, Object.keys(defaults), ['autoEliminate'])) {
     throw new Error('Für Wer bin ich? fehlen Spieleinstellungen oder es sind unbekannte Felder vorhanden.');
   }
   const { rounds, timerSeconds, hints, color, rotation } = settings;
+  if (Object.hasOwn(settings, 'autoEliminate') && typeof settings.autoEliminate !== 'boolean') {
+    throw new Error('Die Automatik muss ein- oder ausgeschaltet sein.');
+  }
   if (!Number.isInteger(rounds) || rounds < 1 || rounds > 10) throw new Error('Wähle 1 bis 10 Runden.');
   if (!allowedTimes.includes(timerSeconds)) throw new Error('Wähle keine Uhr oder 30, 60, 90 oder 120 Sekunden.');
   if (![hints, color, rotation].every(value => typeof value === 'boolean')) {
@@ -127,7 +130,7 @@ export const werBinIchAdapter = {
   getBuiltin(id) {
     const fields = builtins.get(id);
     if (!fields) return null;
-    return createPreset({ gameId, id, ...structuredClone(fields), configuration: { ...defaults } });
+    return createPreset({ gameId, id, ...structuredClone(fields), configuration: { ...defaults, autoEliminate: false } });
   },
   validate(value) {
     const preset = validateEnvelope(value);

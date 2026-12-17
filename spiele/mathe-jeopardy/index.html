@@ -8,13 +8,17 @@
 </head>
 <body>
 <main id="app">
-  <header><div>
-    <div class="board-caption">
-      <p class="eyebrow">GEMEINSAM DENKEN · GEMEINSAM SPIELEN</p>
-      <studio-clock></studio-clock>
+  <header>
+    <div class="game-heading">
+      <a id="studio-home" data-studio-home hidden></a>
+      <div>
+        <div class="board-caption">
+          <p class="eyebrow">GEMEINSAM DENKEN · GEMEINSAM SPIELEN</p>
+          <studio-clock></studio-clock>
+        </div>
+        <h1 id="title">Jeopardy</h1>
+      </div>
     </div>
-    <h1 id="title">Jeopardy</h1>
-  </div>
     <nav aria-label="Spielwerkzeuge">
       <button type="button" data-turn-picker aria-haspopup="dialog">Wer ist dran?</button>
       <button id="undo" disabled>Rückgängig</button><button id="fullscreen" hidden>Vollbild</button><button id="settings">Menü</button>

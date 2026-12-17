@@ -15,6 +15,13 @@
 .fill-setup p { color: var(--muted); }
 .fill-setup [role="alert"] { color: #a32137; }
 .fill-summary { padding: .8rem 1rem; border-radius: .75rem; background: var(--soft); }
+.fill-presets, .fill-board-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.fill-presets button { flex: 1 1 auto; }
+.fill-presets button[aria-pressed=true] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--soft);
+}
 .fill-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .fill-settings:first-of-type { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 .fill-sizes { grid-template-columns: repeat(3, 1fr); gap: .6rem; }
@@ -70,7 +77,22 @@
   color: #211c52;
   white-space: nowrap;
 }
-.fill-board > .next-action { margin-top: .35rem; }
+.fill-board-actions { justify-content: center; margin-top: .35rem; }
+.fill-reroll {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .45rem;
+  min-height: var(--ui-touch);
+  padding: .55rem 1rem;
+  font-size: clamp(1.05rem, 1.65vw, 1.5rem);
+  font-weight: 750;
+  color: white;
+  border: 2px solid #ffffff99;
+  border-radius: 1rem;
+  background: #ffffff16;
+}
+.fill-reroll:hover { background: #ffffff2b; }
 .fs-overlay .fill-board { padding: 0 0 .45rem; }
 .play-tools .fill-line-button {
   color: #211c52;

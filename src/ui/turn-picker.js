@@ -41,6 +41,11 @@ function installPicker(folder) {
           <button class="primary" id="new">Neue Runde</button>
           <button id="roster">Anwesenheit prüfen</button>
         </div>
+        <label id="code-setting">
+          <input type="checkbox" id="show-code" checked autocomplete="off" aria-labelledby="code-title" aria-describedby="code-help">
+          <span id="code-title">Kürzel anzeigen</span>
+          <small id="code-help">Bei neuen Ziehungen</small>
+        </label>
       </section>
       <section id="attendance" hidden>
         <p>Nur für die Lehrkraft. Blende vor dem Anzeigen der Kürzel die Projektion aus.</p>
@@ -56,7 +61,16 @@ function installPicker(folder) {
   const ui = Object.fromEntries([...root.querySelectorAll('[id]')].map(node => [node.id, node]));
   const setup = document.querySelector('[data-turn-teams]');
   const automatic = document.getElementById('turn-auto');
-  const showCode = document.getElementById('turn-reveal');
+  // Dieselbe Wahl bleibt auch mitten in einer Aufgabe erreichbar.
+  const setupCode = document.getElementById('turn-reveal');
+  const showCode = ui['show-code'];
+  showCode.addEventListener('change', () => {
+    if (setupCode) {
+      setupCode.checked = showCode.checked;
+      if (turnKey) remember();
+    }
+    if (!showCode.checked) mask();
+  });
   const editor = setup && createTeamEditor(ui['team-editor'], {
     onSave: groups => run('assign', { groups }),
     onCancel: cancelEdit,
@@ -83,7 +97,7 @@ function installPicker(folder) {
   function remember() {
     try {
       sessionStorage.setItem(turnKey, JSON.stringify({
-        auto: automatic.checked, reveal: showCode.checked, prompted, playedThrough,
+        auto: automatic.checked, reveal: setupCode.checked, prompted, playedThrough,
       }));
     } catch { /* Auch bei gesperrtem Speicher bis zum Seitenwechsel spielbar. */ }
   }
@@ -92,12 +106,12 @@ function installPicker(folder) {
     try {
       const saved = JSON.parse(sessionStorage.getItem(turnKey));
       automatic.checked = saved?.auto === true;
-      showCode.checked = saved?.reveal !== false;
+      setupCode.checked = saved?.reveal !== false;
       if (Number.isInteger(saved?.prompted)) prompted = saved.prompted;
       if (Number.isInteger(saved?.playedThrough)) playedThrough = saved.playedThrough;
     } catch { /* Vorgaben aus dem Menü beibehalten. */ }
     automatic.addEventListener('change', remember);
-    showCode.addEventListener('change', remember);
+    setupCode.addEventListener('change', remember);
   }
   function startTurn() {
     if (!boardReady || !automatic.checked || !state || document.hidden ||
@@ -277,6 +291,7 @@ function installPicker(folder) {
   async function run(command, options) {
     if (busy || !dialog.open) return;
     busy = true;
+    let drawn = false;
     if (command === 'assign') editor.setBusy(true);
     const check = ++revision;
     const visible = privacy;
@@ -325,18 +340,22 @@ function installPicker(folder) {
       }
       // Die Vorgabe gilt nur für das aktuelle Einzellos. Eine Aktualisierung
       // nach Tabwechsel oder Schließen deckt nie selbst ein Kürzel auf.
-      if (showCode?.checked && next.current && ['auto', 'draw', 'pass'].includes(command) &&
+      if (showCode.checked && next.current && ['auto', 'draw', 'pass'].includes(command) &&
           visible === privacy && !document.hidden) {
+        drawn = true;
         const single = await request('reveal');
         if (check !== revision) { pendingRefresh = true; return; }
         if (!single) return update(null);
-        const mayShow = visible === privacy && !document.hidden;
+        const mayShow = showCode.checked && visible === privacy && !document.hidden;
         render(true);
         if (mayShow) displayCode(single.name);
       } else render(true);
     } catch (error) {
       if (check !== revision) return;
-      mask();
+      // Das Los wurde schon gezogen. Scheitert nur das Aufdecken, müssen
+      // Zähler, Nummer und „Spielen“ trotzdem den bestätigten Stand zeigen.
+      if (drawn) render(true);
+      else mask();
       ui.warning.textContent = error.message;
       pendingRefresh = true;
     } finally {
@@ -357,6 +376,7 @@ function installPicker(folder) {
   }
   function openPicker(command, menu = false) {
     fromMenu = menu;
+    if (setupCode) showCode.checked = setupCode.checked;
     document.dispatchEvent(new Event('studio-turn-open'));
     ui.heading.textContent = command === 'roster' ? 'Teams einteilen' : 'Wer ist dran?';
     ui.main.hidden = true;

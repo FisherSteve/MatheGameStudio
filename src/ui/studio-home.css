@@ -1,0 +1,35 @@
+:where(a[data-studio-home]) {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: .4rem .7rem;
+  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  border-radius: .75rem;
+  color: inherit;
+  font: 650 1rem/1.2 system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+a[data-studio-home][hidden] { display: none !important; }
+a[data-studio-home] > svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+}
+:where(a[data-studio-home]) > span { display: var(--studio-home-label, inline); }
+a[data-studio-home="icon"] > span { display: none; }
+a[data-studio-home]:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+@media (hover: hover) {
+  :where(a[data-studio-home]):hover { background-color: color-mix(in srgb, currentColor 10%, transparent); }
+}
+@media print {
+  a[data-studio-home] { display: none !important; }
+}

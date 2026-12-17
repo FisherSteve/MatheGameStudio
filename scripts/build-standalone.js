@@ -57,7 +57,7 @@ async function renderSingleFile(directory, bundleName, entryFile = 'main.js') {
   }
 
   const html = parts[0].replace('</head>', () => '  <style>\n' + css + '\n  </style>\n</head>') +
-    '<script>\n' + script.code + '\n</script>' + parts[1]
+    '<script data-studio-standalone>\n' + script.code + '\n</script>' + parts[1]
   return { html, files: [templatePath, ...script.moduleIds.filter(isAbsolute)] }
 }
 

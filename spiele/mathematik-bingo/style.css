@@ -65,6 +65,8 @@ button:disabled { cursor: not-allowed; }
   border-bottom: 1px solid var(--line);
   background: white;
 }
+.s6-header:has([data-studio-home]:not([hidden])) { gap:.65rem; }
+.s6-header [data-studio-home] { color:var(--accent); }
 .bingo-brand, .s6-nav, .entry-action, .play-tools button, .time-panel h2, .next-action, .start-action, .draw-countdown button {
   display: inline-flex;
   align-items: center;
@@ -82,7 +84,7 @@ button:disabled { cursor: not-allowed; }
 .s6-nav[aria-current] { box-shadow: inset 0 0 0 1px #c7cffb; }
 .bingo-main { padding: clamp(1rem, 3vh, 2rem) var(--edge) 3rem; }
 .bingo-heading { margin-bottom: var(--gap); }
-.bingo-heading > div:first-child, .s6-setbar > div:first-child, .fs-topbar > div:first-child { flex: 1 1 19rem; }
+.bingo-heading > div:first-child, .s6-setbar > div:first-child, .fs-topbar > div:first-of-type { flex: 1 1 19rem; }
 .s6-title { font-size:clamp(1.45rem,2.2vw,2rem); line-height:1.2; letter-spacing:-.03em; font-weight:800; overflow-wrap:anywhere; }
 .s6-panel, .s6-entry, .time-panel {
   border: 1px solid var(--line);
@@ -411,6 +413,7 @@ body:has(.fs-overlay) { overflow:hidden; }
 .fs-topbar p { font-size:clamp(1rem, 1.35vw, 1.4rem); }
 .fs-topbar button { border-color:#ffffff77; color:white; background:#ffffff14; }
 .fs-topbar button:hover { background:#ffffff2b; }
+.fs-topbar [data-studio-home] { color:white; }
 /* Bei viel Inhalt scrollt die gesamte Präsentation, ohne dass die Uhr Aufgaben verdeckt. */
 .fs-overlay > * { flex-shrink:0; }
 .fs-overlay .play-stage { flex:1 0 auto; min-height:auto; background:none; }
@@ -459,6 +462,13 @@ body:has(.fs-overlay) { overflow:hidden; }
   .fs-overlay .time-editor h2 { max-width:none; font-size:1.2rem; }
   .fs-overlay .time-editor h2 svg { display:block; }
 }
+@media (width < 80rem) {
+  .s6-header, .fs-topbar { --studio-home-label:none; }
+}
+@media (57rem < width < 73rem) {
+  .s6-header:has([data-studio-home]:not([hidden])) { justify-content:center; gap:.45rem; }
+  .s6-header:has([data-studio-home]:not([hidden])) .s6-nav .bingo-icon { display:none; }
+}
 @media (width < 78rem) {
   .fs-overlay .time-panel { display:grid; grid-template-columns:minmax(0,1fr) 11rem 12rem; gap:.75rem; }
   .fs-overlay .time-editor { grid-template-columns:minmax(0, 1fr) min(45%, 17rem); gap:.55rem; }
@@ -497,8 +507,12 @@ body:has(.fs-overlay) { overflow:hidden; }
   .task-layout { padding-inline:.7rem; }
   .fs-task-text { font-size:clamp(1.65rem, 8vw, 2.5rem); }
   .fs-topbar { gap:.6rem; }
+  .fs-topbar:has([data-studio-home]:not([hidden])) > div:first-of-type { flex-basis:12rem; }
   .figure-stage, .fs-overlay .figure-stage { grid-template-columns:minmax(0, 1fr); grid-template-rows:auto; gap:.6rem; }
   .task-figure { grid-row:auto; min-height: min(85vw, 23rem); }
+}
+@media (width < 23rem) {
+  .s6-header:has([data-studio-home]:not([hidden])) .bingo-brand svg { display:none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -590,7 +590,7 @@ tbody tr.selected > * {
 }
 @media (max-width: 385px) {
   #options { grid-template-columns: 1fr 1fr; }
-  .topbar .icon:not(.ui-button) { min-width: 42px; }
+  .topbar .icon:not(.ui-button) { min-width: 44px; }
   .modes button svg, html[data-turn-ready] .topbar #fullscreen { display: none; }
   #heading { font-size: 1.08em; }
   .columns { grid-template-columns: minmax(0, 1fr) 4.4em var(--control); gap: .32em; }

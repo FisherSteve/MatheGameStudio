@@ -1,5 +1,6 @@
 import '../../src/ui/appearance.js';
 import '../../src/ui/wall-clock.js';
+import '../../src/ui/studio-home.js';
 import '../../src/ui/foundation.css';
 import '../../src/ui/turn-picker.js';
 import './style.css';
@@ -298,8 +299,6 @@ activate('full', async () => {
 document.addEventListener('fullscreenchange', () => pressed(ui.full, Boolean(document.fullscreenElement)));
 
 if (location.protocol !== 'file:') {
-  ui.studio.href = '../../index.html';
-  ui.studio.hidden = false;
   ui.studio.onclick = event => {
     event.preventDefault();
     leave(() => location.assign(ui.studio.href));

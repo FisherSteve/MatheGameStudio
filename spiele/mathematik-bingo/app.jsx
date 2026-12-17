@@ -2,6 +2,7 @@
 import React from './vendor/react.js'
 import { createCountdown } from '../../src/core/countdown.js'
 import { readStoredPreset } from '../../src/presets/storage.js'
+import { setupStudioHome } from '../../src/ui/studio-home.js'
 import { GAME_MODES, EZ_PRESETS, visibleModeEntries, visiblePresets } from './content.js'
 import {
   GEOMETRY_ALL_SHAPES_MASK, GEOMETRY_ALL_SOLIDS_MASK, GEOMETRY_SHAPES, GEOMETRY_SOLIDS,
@@ -501,10 +502,20 @@ function App() {
   function handlePresentationKeys(event) {
     if (event.key === 'Escape') { event.preventDefault(); closePresentation(); return; }
     if (event.key !== 'Tab') return;
-    const items = [...presentationRef.current.querySelectorAll('button,input,select,[tabindex="0"]')].filter(e => !e.disabled && e.getClientRects().length);
+    const items = [...presentationRef.current.querySelectorAll('a[href],button,input,select,[tabindex="0"]')].filter(e => !e.disabled && e.getClientRects().length);
     const first = items[0], last = items[items.length - 1];
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+  }
+
+  function leaveBingo(event) {
+    if (!roundStarted || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const countdown = countdownRef.current;
+    countdown?.pause();
+    if (!window.confirm('Zur Studio-Übersicht wechseln? Dabei geht die laufende Bingo-Runde mit ihren Ziehungen verloren.')) {
+      event.preventDefault();
+      countdown?.resume();
+    }
   }
 
   function backToGame() {
@@ -612,10 +623,11 @@ function App() {
     }
   }, []);
 
-  function showNumbers(settings) {
+  function showNumbers(settings, reroll = false) {
+    if (reroll && (!selfFill || roundStarted || fillCheck)) return;
     try {
-      const { queue, ...board } = buildSelfFillRound(settings, makeSeed('R'));
-      if (activeGame && !window.confirm(selfFill
+      const { queue, ...board } = buildSelfFillRound(settings, makeSeed('R'), selfFill?.numbers);
+      if (!reroll && activeGame && !window.confirm(selfFill
         ? 'Neue Tafelzahlen zeigen? Die bisherige Auswahl und alle Ziehungen werden ersetzt.'
         : 'Den geladenen Kartensatz und seine Ziehungen durch eine Runde zum Selbsteintragen ersetzen? Punkte bleiben erhalten.')) return;
       copyRequestRef.current += 1;
@@ -627,6 +639,10 @@ function App() {
       setActiveCardSet(null);
       setCards([]);
       resetRoundState();
+      // Nur die Tafelgröße im unveränderten Entwurf nachführen. Vorschläge bleiben automatisch.
+      if (reroll && settings.offer !== selfFill.settings.offer && fillDraft === settings.sourceDraft) {
+        setFillDraft({ ...fillDraft, offer: settings.offer });
+      }
       setSelfFill({ ...board, settings });
       setDrawQueue(queue);
       setView('play');
@@ -1255,7 +1271,8 @@ function App() {
   const stage = showingNumbers ? <div ref={stageRef} className="play-stage">
     {fillCheck === 'line'
       ? <SelfFillLineCheck round={selfFill} history={history} onBack={() => setFillCheck(null)} />
-      : <SelfFillBoard round={selfFill} history={history} onStart={() => startNewRound()} onBack={() => setFillCheck(null)} />}
+      : <SelfFillBoard round={selfFill} history={history} onStart={() => startNewRound()}
+          onReroll={settings => showNumbers(settings, true)} onBack={() => setFillCheck(null)} />}
   </div> : playing && <div ref={stageRef} className={`play-stage ${instruction ? 'figure-stage' : ''}`}>
     {!currentDraw && !autoRunning && (
       !canStartRound ? <div className="start-error">
@@ -1312,10 +1329,12 @@ function App() {
     </div>}
   </div>;
 
+  const studioLink = <a data-studio-home="" hidden ref={setupStudioHome} onClick={leaveBingo} />;
   return (
     <>
       <div inert={fullscreen ? '' : undefined} className="s6-shell min-h-screen text-slate-800">
         <header className="s6-header">
+          {!fullscreen && studioLink}
           <button onClick={() => setView('home')} className="bingo-brand" aria-label="Mathe-Bingo – Startseite"><BingoMark />Mathe-Bingo</button>
           {!fullscreen && <studio-clock />}
           <nav aria-label="Arbeitsbereiche">
@@ -1639,6 +1658,7 @@ function App() {
         <div ref={presentationRef} role="dialog" aria-modal="true" aria-label="Präsentation"
           className="fs-overlay no-print" onKeyDown={handlePresentationKeys}>
           <div className="fs-topbar">
+            {studioLink}
             <div>
               <b>{activeModeDef.label}</b>
               <studio-clock />

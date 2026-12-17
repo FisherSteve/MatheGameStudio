@@ -3,6 +3,7 @@ import React from './vendor/react.js'
 
 const icons = {
   pencil: 'M4 16 16 4l4 4L8 20l-5 1ZM13 7l4 4M13 21h8',
+  reroll: 'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM8 8h.1M16 8h.1M12 12h.1M8 16h.1M16 16h.1',
   cards: 'M6 17 3 6l12-3 1 4M8 9h13v12H8zM8 15h13M14.5 9v12',
   folder: 'M3 19V5h6l2 3h10v11H3Zm9-8v5m-2-2 2 2 2-2',
   play: 'M6 4v16l13-8Z',

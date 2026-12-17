@@ -78,6 +78,19 @@
 .class-dialog a { color: var(--ui-action); font-weight: 680; }
 .class-dialog label { font-weight: 660; }
 .class-dialog .class-privacy { font-size: .95rem; color: var(--ui-muted); }
+.folder-path:not(:empty) {
+  display: block;
+  margin-block: .35rem;
+  padding: .5rem .7rem;
+  border-radius: var(--ui-control-radius);
+  color: var(--ui-ink);
+  background: var(--ui-soft);
+  font: 600 1rem/1.45 var(--ui-font);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.class-dialog #class-summary { color: var(--ui-muted); font-size: .95rem; }
 .class-dialog [role=alert] { background: var(--ui-warning-bg); color: var(--ui-warning-ink); padding: .8rem; border-radius: .5rem; }
 .class-dialog .class-small {
   font: inherit;
@@ -92,6 +105,7 @@
 }
 .class-dialog button:disabled { opacity: .6; cursor: default; }
 .class-dialog #class-pick { width: 100%; margin-top: .5rem; }
+.class-dialog #class-preference[hidden] + .ui-controls { margin-top: .65rem; }
 .class-dialog .class-remember { min-height: 48px; display: flex; align-items: center; gap: .7rem; margin-block: .65rem; }
 .class-remember input { width: 1.5rem; height: 1.5rem; flex-shrink: 0; accent-color: var(--ui-action); }
 #class-controls { border-top: 1px solid var(--ui-line); padding-top: 1rem; margin-top: 1rem; }

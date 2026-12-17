@@ -23,7 +23,8 @@ header, .actions, .timer, #duration, .playerline, .switch, .scoreline {
 header { padding: .8rem 0; border-bottom: 1px solid var(--line); }
 .brand { font-weight: 750; letter-spacing: -.03em; color: var(--muted); margin-right: auto; }
 #back:not([hidden]) + .brand { display: none; }
-#back { margin-right: auto; padding-left: 0; }
+#back { margin-right: auto; color: var(--violet); }
+#back[inert] { opacity: .5; }
 main button, main select, main input, body > dialog:not(.studio-editor) button {
   min-height: 48px;
   min-width: 0;
@@ -262,6 +263,7 @@ dialog ol { padding-left: 1.4rem; }
     padding-block: .2rem;
   }
   main:has(#play:not([hidden])) header { padding: 0; border: 0; justify-content: space-between; }
+  main:has(#play:not([hidden])) #back { --studio-home-label: none; padding-inline: .5rem; }
   main:has(#play:not([hidden])) .brand { display: none; }
   #play, #play .stage { display: contents; }
   .scoreline { font-size: 1rem; margin: 0; gap: .45rem; }

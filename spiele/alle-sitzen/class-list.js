@@ -219,7 +219,8 @@ export function setupClassList(ui, report, cancelRound) {
     ui['folder-status'].hidden = !message;
     ui['folder-status'].dataset.state = state;
     ui['folder-recovery'].hidden = state !== 'error';
-    ui.back.disabled = ui.again.disabled = ui.change.disabled = !!pending;
+    ui.back.inert = !!pending;
+    ui.again.disabled = ui.change.disabled = !!pending;
   }
 
   async function saveStar() {
@@ -275,6 +276,7 @@ export function setupClassList(ui, report, cancelRound) {
     manualDialog = null;
     replace(null);
   }
+  window.addEventListener('blur', closeRoster);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && ui.roster.open) closeRoster();
   });

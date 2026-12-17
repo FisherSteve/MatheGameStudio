@@ -1,12 +1,15 @@
 import '../../src/ui/appearance.js';
 import '../../src/ui/wall-clock.js';
+import '../../src/ui/studio-home.js';
 import '../../src/ui/foundation.css';
 import '../../src/ui/touch-input.js';
 import '../../src/ui/turn-picker.js';
 import './style.css';
 import { createCountdown } from '../../src/core/countdown.js';
 import { readStoredPreset } from '../../src/presets/storage.js';
-import { askQuestion, createMatch, getHint, nextRound, resolveRound } from './game.js';
+import {
+  askQuestion, checkEliminations, createMatch, getHint, nextRound, resolveRound, toggleElimination,
+} from './game.js';
 import { werBinIchAdapter } from './presets.js';
 
 const ui = Object.fromEntries([...document.querySelectorAll('[id^="wbi-"]')]
@@ -78,6 +81,12 @@ function updateSetupPreview() {
   })));
 }
 
+function updateRules() {
+  ui['manual-rule'].hidden = ui.auto.checked;
+  ui['check-rule'].hidden = ui.auto.checked;
+  ui['auto-rule'].hidden = !ui.auto.checked;
+}
+
 function setTopic(id) {
   const preset = topics.get(id);
   ui.preset.value = id;
@@ -86,6 +95,8 @@ function setTopic(id) {
   ui.hints.checked = preset.configuration.hints;
   ui.color.checked = preset.configuration.color;
   ui.rotation.checked = preset.configuration.rotation;
+  ui.auto.checked = preset.configuration.autoEliminate ?? false;
+  updateRules();
   ui['geometry-note'].hidden = !preset.content.cards.some(card => card.points.length === 4);
   updateSetupPreview();
 }
@@ -94,8 +105,6 @@ function configureTopics() {
   let initialId = builtinId;
   let notice = '';
   if (location.protocol !== 'file:') {
-    ui.back.href = '../../index.html';
-    ui.back.hidden = false;
     const requested = new URLSearchParams(location.search).get('vorlage');
     if (requested) {
       try {
@@ -120,6 +129,7 @@ function settings() {
     hints: ui.hints.checked,
     color: ui.color.checked,
     rotation: ui.rotation.checked,
+    autoEliminate: ui.auto.checked,
   };
 }
 
@@ -152,22 +162,47 @@ function buildBoard() {
   ui.questions.replaceChildren(...questionButtons.values());
 }
 
-function renderRound() {
-  const { round, settings, cards } = match;
-  const { candidateIds, history, resolution } = round;
+function renderCards() {
+  const { candidateIds, history, pending, resolution } = match.round;
   const remaining = new Set(candidateIds);
-  const asked = new Map(history.map(entry => [entry.questionId, entry]));
+  const canGuess = !pending && !resolution && (match.settings.autoEliminate || history.length > 0);
   if (!remaining.has(selection)) selection = null;
-  ui.round.textContent = `Runde ${match.roundNumber} von ${settings.rounds}`;
-  ui.count.textContent = `${remaining.size} von ${cards.length} Karten`;
-  for (const [id, button] of cardButtons) {
-    button.dataset.state = remaining.has(id) ? 'remaining' : 'eliminated';
-    button.disabled = Boolean(resolution) || !remaining.has(id);
-    button.setAttribute('aria-pressed', String(id === selection));
+  ui.candidates.textContent = pending ? 'Karten streichen' : 'Kandidaten';
+  ui.count.textContent = pending ? `${pending.markedIds.size} markiert` : `${remaining.size} von ${match.cards.length} Karten`;
+  for (const card of match.cards) {
+    const { id } = card;
+    const button = cardButtons.get(id);
+    const eliminated = !remaining.has(id);
+    const marked = pending?.markedIds.has(id);
+    button.dataset.state = eliminated ? 'eliminated' : marked ? 'marked' : 'remaining';
+    button.disabled = eliminated || (!pending && !canGuess);
+    button.setAttribute('aria-pressed', String(pending ? marked : id === selection));
+    const label = [card.label, ...cardDetails(card)];
+    if (eliminated) label.push('ausgeschlossen');
+    else if (pending) label.push('streichen');
+    else if (canGuess) label.push('als Vermutung auswählen');
+    button.setAttribute('aria-label', label.join(', '));
   }
-  for (const [id, button] of questionButtons) button.disabled = Boolean(resolution) || asked.has(id);
-  ui.guess.disabled = !selection || Boolean(resolution);
+  ui.check.hidden = !pending;
+  ui.guess.hidden = Boolean(pending);
+  ui.guess.disabled = !canGuess || !selection;
+  ui['check-error'].hidden = true;
+}
+
+function renderRound() {
+  const { round, settings } = match;
+  const { history, pending, resolution } = round;
+  const asked = new Set(history.map(entry => entry.questionId));
+  const solved = !settings.autoEliminate && round.candidateIds.length === 1;
+  ui.round.textContent = `Runde ${match.roundNumber} von ${settings.rounds}`;
+  renderCards();
+  for (const [id, button] of questionButtons) {
+    button.disabled = Boolean(resolution || pending) || solved || asked.has(id);
+    button.setAttribute('aria-current', String(pending?.questionId === id));
+  }
   ui.controls.hidden = Boolean(resolution);
+  ui.task.hidden = Boolean(resolution);
+  ui['to-questions'].hidden = Boolean(pending) || solved;
   ui.hint.hidden = !settings.hints || Boolean(resolution);
   ui.hint.disabled = !settings.hints || !getHint(match);
   ui.solution.hidden = !resolution;
@@ -175,10 +210,12 @@ function renderRound() {
   ui.history.replaceChildren(...history.map(entry => {
     const question = match.questions.find(question => question.id === entry.questionId);
     const answer = entry.answer ? 'Ja' : 'Nein';
-    const report = entry.before - entry.after;
     const row = node('li');
-    row.append(node('strong', answer), ` · ${question.label}`,
-      node('small', report === 1 ? '1 Karte ausgeschlossen' : `${report} Karten ausgeschlossen`));
+    row.append(node('strong', answer), ` · ${question.label}`);
+    if (entry.after !== undefined) {
+      const report = entry.before - entry.after;
+      row.append(node('small', report === 1 ? '1 Karte ausgeschlossen' : `${report} Karten ausgeschlossen`));
+    }
     return row;
   }));
   ui['history-section'].hidden = history.length === 0;
@@ -187,10 +224,17 @@ function renderRound() {
 function beginRound() {
   selection = null;
   ui['hint-text'].hidden = true;
-  ui.answer.textContent = 'Wähle eine Frage oder gib eine Vermutung ab.';
+  ui.answer.textContent = match.settings.autoEliminate
+    ? 'Wähle eine Frage oder gib eine Vermutung ab.'
+    : 'Stelle dem Computer eine Ja-Nein-Frage.';
   renderRound();
   if (match.settings.timerSeconds) clock.start(match.settings.timerSeconds * 1000);
   ui.round.focus();
+}
+
+function focusAnswer() {
+  ui.answer.focus();
+  if (matchMedia('(max-width: 54rem)').matches) ui.candidates.scrollIntoView();
 }
 
 function start() {
@@ -254,6 +298,11 @@ ui.form.addEventListener('submit', event => { event.preventDefault(); start(); }
 ui.preset.addEventListener('change', () => { setupError(); setTopic(ui.preset.value); });
 ui.color.addEventListener('change', updateSetupPreview);
 ui.rotation.addEventListener('change', updateSetupPreview);
+ui.auto.addEventListener('change', updateRules);
+ui['to-questions'].addEventListener('click', () => {
+  ui['question-heading'].focus();
+  ui['question-heading'].scrollIntoView();
+});
 ui.reset.addEventListener('click', reset);
 ui['finish-back'].addEventListener('click', reset);
 ui.replay.addEventListener('click', start);
@@ -263,18 +312,50 @@ ui.reveal.addEventListener('click', () => settle('reveal'));
 ui.board.addEventListener('click', event => {
   const button = event.target.closest('button[data-card]');
   if (!button || button.disabled) return;
-  selection = button.dataset.card === selection ? null : button.dataset.card;
-  renderRound();
+  const id = button.dataset.card;
+  if (match.round.pending) toggleElimination(match, id);
+  else selection = id === selection ? null : id;
+  renderCards();
 });
 
 ui.questions.addEventListener('click', event => {
   const button = event.target.closest('button[data-question]');
   if (!button || button.disabled) return;
   const entry = askQuestion(match, button.dataset.question);
-  ui.answer.textContent = `${entry.answer ? 'Ja' : 'Nein'}. ${entry.after} ${entry.after === 1 ? 'Karte passt' : 'Karten passen'} noch.`;
+  const answer = entry.answer ? 'Ja' : 'Nein';
+  if (match.round.pending) {
+    selection = null;
+    ui.answer.replaceChildren(
+      node('span', button.textContent, 'wbi-asked'),
+      node('strong', answer, 'wbi-reply'),
+      node('span', 'Streiche alle Karten, die nicht passen. Erneutes Tippen holt eine Karte zurück.', 'wbi-action'),
+    );
+  } else {
+    ui.answer.textContent = `${answer}. ${entry.after} ${entry.after === 1 ? 'Karte passt' : 'Karten passen'} noch.`;
+  }
   ui['hint-text'].hidden = true;
   renderRound();
-  ui.answer.focus();
+  focusAnswer();
+});
+
+ui.check.addEventListener('click', () => {
+  if (!match?.round.pending) return;
+  const result = checkEliminations(match);
+  if (result !== 'correct') {
+    const error = ui['check-error'];
+    error.textContent = result === 'extra'
+      ? 'Du hast eine passende Karte gestrichen. Tippe sie erneut an.'
+      : 'Mindestens eine offene Karte passt nicht zur Antwort. Welche musst du noch streichen?';
+    error.hidden = false;
+    error.focus({ preventScroll: true });
+    error.scrollIntoView({ block: 'nearest' });
+    return;
+  }
+  ui.answer.textContent = match.round.candidateIds.length === 1
+    ? 'Richtig! Wähle die letzte Karte und bestätige deine Vermutung.'
+    : 'Richtig! Stelle die nächste Frage oder wähle eine Karte für deine Vermutung.';
+  renderRound();
+  focusAnswer();
 });
 
 ui.hint.addEventListener('click', () => {
@@ -302,6 +383,14 @@ function syncClock() {
   if (document.hidden || picking) clock.pause();
   else clock.resume();
 }
+ui.back.addEventListener('click', event => {
+  if (ui.play.hidden || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  clock.pause();
+  if (!window.confirm('Laufende Partie beenden und zur Studio-Übersicht zurückkehren?')) {
+    event.preventDefault();
+    syncClock();
+  }
+});
 document.addEventListener('studio-turn-open', () => {
   picking = true;
   syncClock();

@@ -8,7 +8,7 @@
 <body>
   <main>
     <header>
-      <button id="back" class="link" hidden aria-label="← Zum Studio" title="Zum Studio">←<span> Zum Studio</span></button>
+      <a id="back" data-studio-home hidden></a>
       <span class="brand">Mathe Game Studio</span>
       <studio-clock></studio-clock>
       <button id="pause" hidden>Ⅱ　Pause</button>
@@ -63,7 +63,9 @@
           <input id="file" type="file" accept=".json,.txt,.csv" hidden>
           <div id="loaded" hidden>
             <p id="active" role="status"></p>
-            <p class="hint">Prüfe die Liste ohne Projektion. Das Spiel zeigt zunächst nur Nummern.</p>
+            <label class="switch"><input id="show-code" type="checkbox" checked autocomplete="off" aria-describedby="code-hint">Kürzel anzeigen</label>
+            <p class="hint" id="code-hint">Zeigt das Kürzel der gezogenen Person statt ihrer Nummer.</p>
+            <p class="hint">Prüfe die Liste ohne Projektion.</p>
             <button id="attendance">Anwesenheit prüfen</button>
             <button class="link" id="remove">Liste schließen</button>
           </div>
@@ -176,7 +178,7 @@
     <h2 id="help-title">So spielt ihr</h2>
     <ol>
       <li>Alle stehen auf. Vereinbart ohne Liste feste Nummern. Stellt die Uhr für die ganze Klasse ein oder schaltet sie aus.</li>
-      <li>Die ausgeloste Person rechnet. Mit Liste könnt ihr ihr Kürzel einzeln zeigen. „Weitergeben“ reicht die Aufgabe weiter.</li>
+      <li>Mit Liste seht ihr direkt das Kürzel der ausgelosten Person. Schaltet „Kürzel anzeigen“ aus, wenn ihr zuerst die Nummer sehen möchtet. „Weitergeben“ reicht die Aufgabe weiter.</li>
       <li>Tippt das Ergebnis ein. „Prüfen“ oder Enter wertet es aus. Wer richtig rechnet, setzt sich. Alle anderen kommen nach dem Durchgang wieder dran.</li>
       <li>„Weiter“ zieht die nächste Person. Die Uhr läuft bis zur letzten richtigen Antwort. Bei einer Unterbrechung wählt „Pause“.</li>
       <li>Wenn alle rechtzeitig sitzen, gewinnt ihr gemeinsam. Ein eingeschalteter Klassenstern lässt sich mit der Liste für Secret Student speichern.</li>

@@ -140,6 +140,8 @@ h1 svg { width: min(1.45em, 3rem); }
   background: var(--ui-warning-bg);
   color: var(--ui-warning-ink);
 }
+.list-actions:has(#auto-reveal-option:not([hidden])) { margin-top: .55rem; }
+#auto-reveal-option { gap: .55rem; padding: .5rem .6rem; }
 #close, #done { margin-left: auto; }
 fieldset {
   display: grid;

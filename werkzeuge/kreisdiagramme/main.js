@@ -1,5 +1,6 @@
 import '../../src/ui/appearance.js';
 import '../../src/ui/wall-clock.js';
+import '../../src/ui/studio-home.js';
 import '../../src/ui/foundation.css';
 import '../../src/ui/turn-picker.js';
 import '../../src/ui/touch-input.js';
@@ -29,10 +30,6 @@ function isDrawing() {
   return practice && session.progress[selected].step === steps.length && !session.order.includes(selected);
 }
 
-if (['http:', 'https:'].includes(location.protocol)) {
-  byId('back').href = '../../index.html';
-  byId('back').hidden = false;
-}
 
 function element(tag, text, className) {
   const node = document.createElement(tag);

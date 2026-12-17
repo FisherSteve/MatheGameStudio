@@ -12,6 +12,10 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 button:not(:disabled):active{transform:translateY(1px)}
 @media(hover:hover){button:not(:disabled):hover{filter:brightness(1.15)}}
 main{max-width:1900px;margin:auto;padding:clamp(12px,2vw,30px)}
+.game-heading { display: flex; align-items: center; gap: clamp(10px, 1.2vw, 18px); }
+@media (max-width: 1200px) {
+  .game-heading [data-studio-home] { --studio-home-label: none; padding-inline: 8px; }
+}
 .board-caption { display: flex; align-items: center; gap: .35rem 1rem; flex-wrap: wrap; }
 .board-caption studio-clock, .dialog-top studio-clock { color: var(--muted); }
 #app[inert] studio-clock { visibility: hidden; }

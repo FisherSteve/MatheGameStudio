@@ -131,10 +131,22 @@ export function mountJeopardy(sourceData, { presetId, onTurn } = {}) {
   let questionResolved = false, savedOK = true, feedbackTimer;
   let view = null, current = null, revealed = false, selected = 0, returnFocus = null, lastTurn = '', inputValue='', choices=[], inputLocked=false, teacherTools=false;
   function say(text, result) { $('status').textContent = text; if(result)$('status').dataset.result=result;else delete $('status').dataset.result; }
-  function save() {
+  let unsavedChanges = false;
+  function save({ initial = false } = {}) {
     savedOK = saveGameState(storageKey, { signature, state, feedbackId: pendingFeedback, timer: timerSettings });
+    unsavedChanges = !initial && !savedOK;
     if (!savedOK) say('Speichern nicht verfügbar. Dieses Spiel läuft bis zum Schließen weiter.');
   }
+  on($('studio-home'), 'click', event => {
+    if (view) {
+      event.preventDefault();
+      return;
+    }
+    if (unsavedChanges && !event.ctrlKey && !event.metaKey && !event.shiftKey &&
+        !window.confirm('Dieser Browser konnte den Spielstand nicht speichern. Beim Wechsel zum Studio gehen die Änderungen verloren. Trotzdem zum Studio?')) {
+      event.preventDefault();
+    }
+  });
   function renderTimer() {
     $('question-timer').hidden = !timerSettings.enabled;
     const seconds = Math.ceil(countdown.remaining / 1000);
@@ -578,7 +590,7 @@ export function mountJeopardy(sourceData, { presetId, onTurn } = {}) {
     lockBackground(false);
     for (const id of ['board', 'teams', 'numpad', 'choices', 'names', 'pick-team']) $(id).replaceChildren();
   }
-  render(); say(notice); save();
+  render(); say(notice); save({ initial: true });
   if (pendingFeedback) showFeedback();
   return destroy;
 }

@@ -15,7 +15,7 @@ Mathe-Spiele und Werkzeuge für die ganze Klasse, besonders für die Sekundarstu
 
 ## Was möchtest du heute machen?
 
-Tippe auf einen Spielnamen, um direkt zu starten. Mit **Zurück** im Browser kommst du wieder zu dieser Auswahl.
+Tippe auf einen Spielnamen, um direkt zu starten. Das **Haus** oben im Spiel führt zur Studio-Übersicht. Mit **Zurück** im Browser kommst du wieder zu dieser Auswahl.
 
 | Im Unterricht | Direkt starten |
 |---|---|
@@ -24,11 +24,13 @@ Tippe auf einen Spielnamen, um direkt zu starten. Mit **Zurück** im Browser kom
 | Zu einer Startzahl vier Rechenaufträge auf Papier lösen. | [Stadt-Land-Mathe](https://fishersteve.github.io/MatheGameStudio/spiele/stadt-land-mathe/index.html) |
 | In Teams ein Thema und einen Punktewert wählen. Das erste Fragenpaket ist für Klasse 5. | [Mathe-Jeopardy](https://fishersteve.github.io/MatheGameStudio/spiele/mathe-jeopardy/index.html?paket=mathematik-klasse-5) |
 | Mit zwei Teams bis zum Finale spielen. Das erste Fragenpaket ist für Klasse 8. | [Quizduell Olymp](https://fishersteve.github.io/MatheGameStudio/spiele/quizduell-olymp/index.html?paket=quizduell-mathematik-ende-klasse-8-nrw) |
-| Eine geheime Figur mit Ja-Nein-Fragen finden. „Hat die Figur vier gleich lange Seiten?“ | [Wer bin ich?](https://fishersteve.github.io/MatheGameStudio/spiele/wer-bin-ich/index.html) |
+| „Hat die Figur vier gleich lange Seiten?“ Gemeinsam überlegen, unpassende Karten antippen und die Auswahl prüfen. | [Wer bin ich?](https://fishersteve.github.io/MatheGameStudio/spiele/wer-bin-ich/index.html) |
 | An gleich langen Streifen zeigen, warum zwei Viertel genauso viel sind wie ein Halb. | [Bruchatelier](https://fishersteve.github.io/MatheGameStudio/spiele/bruchatelier/index.html) |
 | Gemeinsam knobeln. In jede Zeile, jede Spalte und jedes Farbgebiet gehört genau ein Tier. Die Tiere dürfen sich auch über Eck nicht berühren. | [Paws & Patches](https://fishersteve.github.io/MatheGameStudio/spiele/paws-patches/index.html) |
 
 **Eine Quizrunde vor den Ferien?** Öffne den [Ferienmodus 2.0 für Klasse 9](https://fishersteve.github.io/MatheGameStudio/spiele/mathe-jeopardy/index.html?paket=ferienmodus-klasse-9). Die ganze Klasse tippt per Handzeichen mit. Das Team am Zug gibt seine Antwort ab.
+
+**Bingo ohne Drucker?** Wähle **Selbst eintragen** und lass alle ein 3×3-Feld zeichnen. Bei Quadratzahlen bis 20² kannst du sechs kleine und sechs große Zahlen anbieten oder **Alle 20 Zahlen** wählen. Über **Zahlen zeigen** kannst du die kleinere Auswahl noch **Neu würfeln**, bevor die Klasse neun Zahlen ins Heft schreibt.
 
 **Schon Bingo-Karten ausgedruckt?** Wähle im Spiel **Ich habe schon Karten**. Bei einem neuen freien Kartensatz kannst du die Einstellungen vom Deckblatt übernehmen und nur den kurzen Startcode eintippen. Alternativ reicht der Spielcode allein.
 

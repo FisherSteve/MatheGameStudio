@@ -1,5 +1,6 @@
 import '../../src/ui/appearance.js';
 import '../../src/ui/wall-clock.js';
+import '../../src/ui/studio-home.js';
 import '../../src/ui/foundation.css';
 import '../../src/ui/touch-input.js';
 import './style.css';
@@ -26,10 +27,6 @@ let studioId = null;
 let followStudio = !!classFolder;
 let folderRequest = 0;
 
-if (location.protocol !== 'file:') {
-  byId('back').href = '../../index.html';
-  byId('back').hidden = false;
-}
 
 function note(id, text = '') {
   const node = byId(id);
@@ -81,6 +78,7 @@ function refresh() {
   byId('more').disabled = valid && round.tickets.length >= 100;
   byId('without').checked = !round.replacement;
   byId('with').checked = round.replacement;
+  byId('auto-reveal-option').hidden = source !== 'class';
   byId('reset').hidden = !round.history.length;
   byId('close').hidden = !['own', 'class'].includes(source);
   byId('review').disabled = !valid || !round.tickets.length;
@@ -88,7 +86,7 @@ function refresh() {
   const count = `${round.activeCount} von ${round.tickets.length} aktiv`;
   byId('use-class').hidden = !classFolder || followStudio;
   const origin = studioId ? 'Studio-Klasse' : 'Klassendatei';
-  let notice = source === 'class' ? `${origin} · ${count}. Kürzel sind verdeckt.` : '';
+  let notice = source === 'class' ? `${origin} · ${count} · Nummern im Rad` : '';
   if (!notice && changed()) notice = count;
   if (valid && !pool.length) {
     notice = round.activeCount
@@ -309,7 +307,7 @@ function board(message = '') {
   if (result) {
     value = show && !revealed ? `Nr. ${ticket.id}` : ticket.label;
     if (source === 'numbers') byId('caption').textContent = 'Gezogene Zahl';
-    if (show && !revealed) byId('caption').textContent = 'Kürzel verdeckt';
+    if (show) byId('caption').textContent = revealed ? 'Du bist dran!' : 'Kürzel verdeckt';
     text = round.isTaken(ticket.id)
       ? pool.length ? 'Dieses Los ist jetzt draußen.' : 'Das war das letzte Los.'
       : 'Dieses Los bleibt im Rad.';
@@ -391,6 +389,7 @@ function cancelSpin() {
 function finish(run, target) {
   if (!stage || !round.finish(run)) return;
   angle = target % 360;
+  revealed = source === 'class' && byId('auto-reveal').checked && !document.hidden && document.hasFocus();
   board();
   byId('result').focus();
   chime();
@@ -542,11 +541,19 @@ document.addEventListener('keydown', event => {
   if (stage && event.repeat && ['Enter', ' '].includes(event.key)) event.preventDefault();
 });
 
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) return;
+function protectDraw() {
   roster.hide();
   cover();
   cancelSpin();
+}
+
+window.addEventListener('blur', () => {
+  if (source === 'class') protectDraw();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) return;
+  protectDraw();
   mute();
 });
 

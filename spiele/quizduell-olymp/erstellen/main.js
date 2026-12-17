@@ -3,6 +3,7 @@ import '../../../src/ui/foundation.css'
 import '../../../src/ui/appearance.js'
 import '../../../src/ui/touch-input.js'
 import '../../../src/ui/game-creator.css'
+import '../../../src/ui/studio-home.js'
 import { insertGamePreset, mountGameCreator, readPresetText } from '../../../src/ui/game-creator.js'
 import { validateGame } from '../engine.js'
 
