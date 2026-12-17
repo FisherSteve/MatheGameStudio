@@ -185,7 +185,7 @@ export function mountBingoMaterial(root, invalidate) {
   const seed = inputField('seed', 'text', '');
   seed.maxLength = 128;
   seed.spellcheck = false;
-  const seedHelp = element('p', 'Mit demselben Kartenseed und denselben Einstellungen erhältst du dieselben Karten. Zum Weitergeben kannst du die Satzdatei speichern.', 'material-bingo-seed-help');
+  const seedHelp = element('p', 'Der Spielcode auf dem Deckblatt enthält den Kartenseed und die Einstellungen. Mit der Satzdatei kannst du zusätzlich Regeln und aktive Karten weitergeben.', 'material-bingo-seed-help');
   seedHelp.id = 'material-bingo-seed-help';
   seed.setAttribute('aria-describedby', seedHelp.id);
   const seedButton = button('random-seed', 'Neuen Kartenseed erzeugen');
@@ -244,7 +244,10 @@ export function mountBingoMaterial(root, invalidate) {
   }
 
   function showSet(set, label, chosen = '') {
-    loaded = { set, label };
+    const shape = `${set.params.grid}×${set.params.grid} · ${set.cards.length} Karten`;
+    const defaultTitle = `${GAME_MODES[set.mode].label} · ${shape}`;
+    const title = label && label !== defaultTitle ? label : '';
+    loaded = { set, title, label: title || defaultTitle };
     if (![...mode.options].some(option => option.value === set.mode)) mode.add(new Option(GAME_MODES[set.mode].label, set.mode));
     mode.value = set.mode;
     modeChoice.update();
@@ -253,8 +256,9 @@ export function mountBingoMaterial(root, invalidate) {
     const available = set.importedActiveCardIds?.length ?? set.cards.length;
     activeLabel.hidden = available === set.cards.length;
     active.checked = !activeLabel.hidden;
-    const codeText = set.paperCode ? `Spielcode ${set.paperCode}` : `Freier Satz · Abgleich ${set.comparisonCode}`;
-    status.textContent = `${label} · ${set.cards.length} Karten · ${set.params.grid}×${set.params.grid} · ${codeText}${active.checked ? ` · ${available} aktive Karten` : ''}`;
+    const codeText = set.paperCode ? `Spielcode ${set.paperCode}` : 'Freier Satz';
+    const summary = title && chosen.startsWith('local:') ? `${title} · ${shape}` : loaded.label;
+    status.textContent = `${summary} · ${codeText} · Abgleich ${set.comparisonCode}${active.checked ? ` · ${available} aktive Karten` : ''}`;
     if (!chosen) status.append(element('strong', `Kartenseed ${set.cardSeed}`, 'material-bingo-used-seed'));
   }
 
@@ -332,14 +336,14 @@ export function mountBingoMaterial(root, invalidate) {
         const params = Object.fromEntries(readers.map(({ key, read }) => [key, read()]));
         seed.value = seed.value.trim() || makeCardSeed();
         const set = createCardSet({ mode: mode.value, params, cardSeed: seed.value });
-        showSet(set, `${GAME_MODES[mode.value].label} · ${set.cards.length} Karten · ${set.params.grid}×${set.params.grid}`);
+        showSet(set);
       }
-      const { set, label } = loaded;
+      const { set, title, label } = loaded;
       const activeIds = active.checked ? new Set(set.importedActiveCardIds) : null;
       const cards = activeIds ? set.cards.filter(card => activeIds.has(card.id)) : set.cards;
       if (!cards.length) throw new Error('Für den Druck ist mindestens eine aktive Karte nötig.');
       return {
-        ...createBingoPages(set, cards, label, options),
+        ...createBingoPages(set, cards, title, options),
         actions: [
           { label: 'Bingo-PDF mit Original-Layout', run: () => exportBingoPdf({ activeCardSet: set, cards: set.cards, activeSetLabel: label }) },
           { label: 'Satzdatei speichern', run: () => saveSet(set) },

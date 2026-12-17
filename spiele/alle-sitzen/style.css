@@ -209,6 +209,10 @@ dialog ol { padding-left: 1.4rem; }
   #numbered .actions { gap: .4rem; }
   #numbered button { padding-inline: .5rem; }
 }
+@media (max-width: 27rem) {
+  main header #back { min-width: 48px; font-size: 1.35rem; }
+  #back span { display: none; }
+}
 @media (max-width: 46rem) {
   main { width: min(94%,35rem); }
   .config, .settings, .stage { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
@@ -268,4 +272,85 @@ dialog ol { padding-left: 1.4rem; }
   #pass { font-size: .91rem; }
   #chairs { display: none; }
   .board { padding: .5rem; gap: .35rem; }
+}
+
+@media screen {
+  /* Die Kopien in <use> erben Variablen, liegen aber außerhalb des :root-Selektors. */
+  #chair ellipse { fill: var(--chair-shadow, #ddd8ee); }
+  #chair path[stroke]:not([fill]) { stroke: var(--chair-legs, #262550); }
+  #chair path[fill="#29264f"] { fill: var(--chair-edge, #29264f); }
+
+  :root[data-theme="dark"] {
+    --ink: #f5f4ff;
+    --muted: #c5c6e0;
+    --violet: #c0b5ff;
+    --line: #49496b;
+    --wash: #383660;
+    --teal: #78ebc7;
+    --unseated: #757396;
+    --panel: #1f2137;
+    --on-violet: #201944;
+    --chair-shadow: #0e0e20;
+    --chair-legs: #c5c2ee;
+    --chair-edge: #827db1;
+
+    & body {
+      background: radial-gradient(ellipse at 82% 0, #2c2756, transparent 53%), #121325;
+    }
+    & .art > path[stroke] { stroke: var(--violet); }
+    & .panel, & #save, & dialog:not(.studio-editor) {
+      background: var(--panel);
+      box-shadow: 0 5px 16px #08071840;
+    }
+    & dialog:not(.studio-editor)::backdrop { background: #070718bf; }
+
+    & main button:enabled:not(.link, .primary, .studio-pad > button),
+    & dialog:not(.studio-editor) button:not(.primary),
+    & main select, & main input:not([type="checkbox"]) {
+      background: #2b2d49;
+      border-color: #908fb2;
+    }
+    & button.primary, & #ops button[aria-pressed="true"] {
+      background: var(--violet);
+      border-color: var(--violet);
+      color: var(--on-violet);
+    }
+    & .switch input:checked::before { background: var(--on-violet); }
+    & main button:disabled {
+      opacity: 1;
+      background: #303148;
+      border-color: #63647f;
+      color: #b0b1c9;
+    }
+    & main button.link:disabled { background: transparent; border-color: transparent; }
+    @media (hover: hover) {
+      & main button:enabled:hover:not(.primary, .studio-pad > button),
+      & dialog:not(.studio-editor) button:hover:not(.primary) {
+        background: var(--wash);
+        border-color: var(--violet);
+        color: var(--ink);
+      }
+      & button.primary:enabled:hover, & #ops button[aria-pressed="true"]:hover {
+        background: #ded8ff;
+        color: var(--on-violet);
+      }
+      & #members label:hover { background: var(--wash); }
+    }
+
+    & .board { box-shadow: inset 0 0 0 1px #605b92; }
+    & progress, & #chairs span { background: var(--unseated); }
+    & progress::-webkit-progress-bar { background: var(--unseated); }
+    & #chairs span.taken { background: var(--teal); }
+    & #answer { border-color: var(--violet); }
+    & #answer::placeholder { color: var(--muted); opacity: 1; }
+    & .notice, & #invalid:not(:empty), & #feedback[data-correct="false"] {
+      background: var(--ui-warning-bg);
+      color: var(--ui-warning-ink);
+    }
+    & #clock.urgent, & #folder-status[data-state="error"] { color: #ffb58f; }
+    & #feedback[data-correct="true"] {
+      background: #123e38;
+      color: #b1f8dd;
+    }
+  }
 }

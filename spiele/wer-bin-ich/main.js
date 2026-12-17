@@ -1,3 +1,5 @@
+import '../../src/ui/appearance.js';
+import '../../src/ui/wall-clock.js';
 import '../../src/ui/foundation.css';
 import '../../src/ui/touch-input.js';
 import '../../src/ui/turn-picker.js';

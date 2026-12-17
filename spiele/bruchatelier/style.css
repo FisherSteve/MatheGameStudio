@@ -37,7 +37,7 @@ button, select, nav a {
   min-height: var(--ui-touch);
   border: 1px solid var(--ui-line);
   border-radius: var(--ui-control-radius);
-  background: white;
+  background: var(--ui-surface);
   padding: .6rem .9rem;
   cursor: pointer;
   touch-action: manipulation;
@@ -86,7 +86,8 @@ button.primary[aria-disabled="true"], select:disabled {
 button[aria-disabled="true"] > svg:not(.whole) { opacity: .7; }
 button:focus-visible, select:focus-visible { position: relative; z-index: 1; }
 
-.masthead { background: white; border-bottom: 1px solid var(--ui-line); }
+.masthead { background: var(--ui-surface); border-bottom: 1px solid var(--ui-line); }
+.atelier-title studio-clock { color: var(--ui-muted); }
 .masthead .frame, .toolbar, .history, .shapes, nav, .modes, #challenge, .expand, .check-actions {
   display: flex;
   align-items: center;
@@ -142,7 +143,7 @@ button:focus-visible, select:focus-visible { position: relative; z-index: 1; }
   box-shadow: 0 2px 6px #19382d20;
 }
 .history { gap: .5rem; }
-#clear { border-color: var(--ui-line); background: white; }
+#clear { border-color: var(--ui-line); background: var(--ui-surface); }
 
 .bench {
   --side: 19.5rem;
@@ -159,7 +160,7 @@ button:focus-visible, select:focus-visible { position: relative; z-index: 1; }
   grid-template-rows: auto 1fr auto;
   align-items: center;
   gap: var(--gap) 0;
-  background: white;
+  background: var(--ui-surface);
   border: 1px solid var(--ui-line);
   border-radius: var(--ui-radius);
   box-shadow: var(--shade);
@@ -324,6 +325,58 @@ button:focus-visible, select:focus-visible { position: relative; z-index: 1; }
 #details { padding-left: 1.4rem; margin-block: 1.65rem; text-align: left; }
 #details li { padding: .68rem .25rem; border-block-end: 1px solid var(--ui-line); display: flow-root list-item; }
 #details span { float: right; color: var(--ui-brand); font-weight: 600; }
+
+@media screen {
+  :root[data-theme="dark"] {
+    --shade: 0 .45rem 1.6rem #060f0e40;
+    --accent: #f0b556;
+  }
+  [data-theme="dark"] body {
+    background: radial-gradient(circle, #99bdb520 .8px, transparent 1px) 0 0 / 19px 19px, var(--ui-paper);
+  }
+  [data-theme="dark"] .shapes { background: var(--ui-surface); }
+  [data-theme="dark"] .shapes button[aria-pressed="true"],
+  [data-theme="dark"] .masthead .frame [data-turn-picker] {
+    background: var(--ui-soft);
+    color: var(--ui-action);
+    border-color: var(--ui-action);
+  }
+  [data-theme="dark"] :is(button, select):not([aria-disabled="true"], :disabled) {
+    --ui-line: var(--ui-field-line);
+  }
+  [data-theme="dark"] button.primary { color: var(--ui-on-action); }
+  [data-theme="dark"] button.primary:hover {
+    background: var(--ui-action-hover);
+    border-color: var(--ui-action-hover);
+  }
+  [data-theme="dark"] button[aria-disabled="true"],
+  [data-theme="dark"] select:disabled { color: #9aafa8; }
+  [data-theme="dark"] button.primary[aria-disabled="true"],
+  [data-theme="dark"] select:disabled {
+    background: var(--ui-paper);
+    border-color: var(--ui-line);
+  }
+  [data-theme="dark"] #result, [data-theme="dark"] #review { background: #203d37; }
+  [data-theme="dark"] #result, [data-theme="dark"] #equivalent,
+  [data-theme="dark"] #response[data-feedback="correct"],
+  [data-theme="dark"] #details span { color: var(--ui-action); }
+  [data-theme="dark"] #transform { border-color: var(--ui-line); }
+  [data-theme="dark"] #transform button { border-color: var(--ui-line); }
+  [data-theme="dark"] #stars { color: var(--accent); }
+
+  /* Dunkle Trennlinien bleiben auf Material, eigenen Stücken und Vorgaben sichtbar. */
+  [data-theme="dark"] .whole { --empty: var(--ui-paper); }
+  [data-theme="dark"] .whole .available,
+  [data-theme="dark"] .whole .laid { stroke: var(--ui-paper); }
+  [data-theme="dark"] .whole .laid:not(.given, .split) { fill: #52bfa9; }
+  [data-theme="dark"] .whole text { fill: #082724; }
+  [data-theme="dark"] #stripes rect { fill: #a7c7ef; }
+  [data-theme="dark"] #stripes path { stroke: #769bc9; }
+  [data-theme="dark"] #dots rect { fill: #52bfa9; }
+  [data-theme="dark"] #dots circle { fill: #08453d; }
+  [data-theme="dark"] .whole .removable:hover { fill: #8be2ce; }
+  [data-theme="dark"] .whole .removable:focus-visible { fill: var(--ui-focus); }
+}
 
 @media (width > 48rem) {
   .bench[data-wholes="2"] { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) var(--side); }

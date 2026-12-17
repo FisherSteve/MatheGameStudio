@@ -1,3 +1,4 @@
+import '../../src/ui/wall-clock.js';
 import './style.css';
 import '../../src/ui/touch-input.js';
 import { mountJeopardy } from './app.js';

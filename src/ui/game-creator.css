@@ -51,3 +51,8 @@
   margin-block: var(--ui-space-3) 0;
   color: var(--ui-muted);
 }
+
+@media screen {
+  [data-theme="dark"] .creator a[download] { color: var(--ui-action); }
+  [data-theme="dark"] .creator .ui-field { background: var(--ui-paper); }
+}

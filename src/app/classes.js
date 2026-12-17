@@ -1,3 +1,4 @@
+import '../ui/wall-clock.js';
 import { classFolder } from '../core/studio-class.js';
 import { setupListCreator } from './create-list.js';
 

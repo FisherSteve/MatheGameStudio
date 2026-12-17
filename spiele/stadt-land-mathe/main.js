@@ -1,3 +1,5 @@
+import '../../src/ui/appearance.js';
+import '../../src/ui/wall-clock.js';
 import { createCountdown } from "../../src/core/countdown.js";
 import "../../src/ui/touch-input.js";
 import { readStoredPreset } from "../../src/presets/storage.js";
@@ -387,7 +389,6 @@ function renderGraphRound(button, progress, clock) {
       </div>
     </section>
     <div class="play-footer"><button type="button" class="screen-only" data-action="setup">Zur Vorbereitung</button></div>`;
-  if (!ready) drawGraph(app.querySelector("#graph"), rounds[index].graph);
 }
 
 function renderRound() {
@@ -486,8 +487,21 @@ function renderReview() {
       <button type="button" class="button secondary" data-action="setup">Zur Vorbereitung</button>
     </div>
   </div>`;
-  if (hasGraphs) drawGraph(app.querySelector("#graph"), solution.graph, true);
 }
+
+// Ein Farbwechsel zeichnet ausschließlich das sichtbare Diagramm neu.
+// Verdeckte Aufgaben, Fokus und laufende Countdown-Zeiten bleiben erhalten.
+const screenMedia = matchMedia("screen");
+function drawVisibleGraph() {
+  const canvas = app.querySelector("#graph");
+  if (!canvas) return;
+  const solution = game.phase === "solutions";
+  const round = game.rounds[solution ? game.reviewIndex : game.index];
+  const dark = screenMedia.matches && document.documentElement.dataset.theme === "dark";
+  drawGraph(canvas, round.graph, solution, dark);
+}
+new MutationObserver(drawVisibleGraph).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+screenMedia.addEventListener("change", drawVisibleGraph);
 
 function render(focus = false) {
   const stage = !game ? "setup" : ["exchange", "solutions"].includes(game.phase) ? "review" : "game";
@@ -500,6 +514,7 @@ function render(focus = false) {
   else if (game.phase === "exchange") renderExchange();
   else if (game.phase === "solutions") renderReview();
   else renderRound();
+  drawVisibleGraph();
   if (focus) document.querySelector("#screen-title").focus();
 }
 

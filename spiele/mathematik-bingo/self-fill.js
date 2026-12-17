@@ -13,6 +13,14 @@ export function boardNumber(task, mode) {
   return mode === 'linearEquations' || mode === 'linearFunctions' ? label.replace(/^[a-z] = /, '') : label
 }
 
+// Die Anordnung auf der Papierkarte bleibt bei der Klasse. Zusatzaufgaben zählen nie zur Reihe.
+export function checkSelfFillLine(round, history, selection) {
+  const { grid } = round.params
+  if (selection.length !== grid || new Set(selection).size !== grid) return false
+  const drawn = new Set(history.map(task => boardNumber(task, round.mode)))
+  return selection.every(number => round.numbers.includes(number) && drawn.has(number))
+}
+
 function numberPool(preset, roundSeed) {
   const { mode, params } = preset
   const queue = buildDrawQueue({ mode, params, roundSeed })

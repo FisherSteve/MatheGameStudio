@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,13 @@
 </head>
 <body>
 <main id="app">
-  <header><div><p class="eyebrow">GEMEINSAM DENKEN · GEMEINSAM SPIELEN</p><h1 id="title">Jeopardy</h1></div>
+  <header><div>
+    <div class="board-caption">
+      <p class="eyebrow">GEMEINSAM DENKEN · GEMEINSAM SPIELEN</p>
+      <studio-clock></studio-clock>
+    </div>
+    <h1 id="title">Jeopardy</h1>
+  </div>
     <nav aria-label="Spielwerkzeuge">
       <button type="button" data-turn-picker aria-haspopup="dialog">Wer ist dran?</button>
       <button id="undo" disabled>Rückgängig</button><button id="fullscreen" hidden>Vollbild</button><button id="settings">Menü</button>
@@ -23,7 +29,11 @@
 </main>
 <div id="overlay" class="overlay" hidden>
   <section id="dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabindex="-1">
-    <div class="dialog-top"><span id="meta" class="eyebrow"></span><button id="close" aria-label="Dialog schließen">Schließen <span aria-hidden="true">×</span></button></div>
+    <div class="dialog-top">
+      <span id="meta" class="eyebrow"></span>
+      <studio-clock></studio-clock>
+      <button id="close" aria-label="Dialog schließen">Schließen <span aria-hidden="true">×</span></button>
+    </div>
     <h2 id="dialog-title"></h2>
     <div id="question-view" hidden>
       <button id="music-retry" hidden>Musik erneut starten</button>
@@ -51,11 +61,14 @@
       <div class="feedback-celebration" aria-hidden="true"><span id="feedback-symbol"></span><div class="celebration-rays"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
       <p id="feedback-score" class="feedback-score"></p>
       <section id="feedback-review" class="feedback-review" hidden aria-label="Lösung und Erklärung">
-        <h3>Richtige Antwort</h3><p id="feedback-answer" class="feedback-answer"></p>
-        <div id="feedback-choice" hidden>
-          <h3>Zu eurer Wahl</h3><p id="feedback-choice-note" class="feedback-explanation"></p>
+        <div>
+          <h3>Richtige Antwort</h3><p id="feedback-answer" class="feedback-answer"></p>
+          <div id="feedback-choice" hidden>
+            <h3>Zu eurer Wahl</h3><p id="feedback-choice-note" class="feedback-explanation"></p>
+          </div>
+          <h3>Kurz erklärt</h3><p id="feedback-explanation" class="feedback-explanation"></p>
         </div>
-        <h3>Kurz erklärt</h3><p id="feedback-explanation" class="feedback-explanation"></p>
+        <div id="feedback-table" hidden></div>
       </section>
       <div class="feedback-next"><span id="feedback-next-label" class="eyebrow">Teamwechsel</span><p id="feedback-next-team"></p></div>
       <button id="feedback-continue" class="primary">Weiter</button>
@@ -102,6 +115,12 @@
       <h3>Tastatur</h3><p>Tab wechselt zwischen Bedienelementen. Enter oder Leertaste bestätigen die Auswahl. Esc schließt das Menü oder die Rückmeldung. In der Frage gelten bei freigegebenen Hilfen A für die Antwort, R für richtig, F für falsch und H für Lehrkräftehinweise.</p>
       <p>Lehrkräftehinweise sind beim Öffnen einer Frage immer ausgeblendet. Eingeblendete Hinweise sehen alle Personen am Bildschirm.</p>
       </div>
+      <section id="ferien-help" hidden>
+        <h3>So spielt ihr im Ferienmodus</h3>
+        <p>Das Team am Zug wählt ein Feld. Beratet euch kurz. Auf drei zeigen alle gleichzeitig mit einem bis vier Fingern ihren Tipp. Nur das Team am Zug tippt seine Wahl an und drückt „Antwort abgeben“. Bis dahin könnt ihr noch wechseln.</p>
+        <p>Das Spiel löst auf und zählt die Punkte. Jedes Team kommt reihum dran. Mit fünf Teams könnt ihr erst alle 100er spielen, dann die 200er und so weiter. So bekommt jedes Team bei jeder Punktzahl einen Versuch.</p>
+        <p>Die gewählte Karte bleibt bis zur Abgabe oder Zeitwertung offen. Mit Tab und Enter könnt ihr alle Tasten bedienen. „Rückgängig“ nimmt den letzten Zug zurück.</p>
+      </section>
       <section id="quiz-help" hidden>
         <h3>So wird gespielt</h3>
         <p>Die Teams wählen abwechselnd ein Punktefeld. Wählt genau eine der vier Antworten und bestätigt mit „Antwort abgeben“. Bis dahin könnt ihr eure Wahl ändern. Danach seht ihr die Lösung mit Begründung und Fundstelle.</p>

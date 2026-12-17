@@ -1,4 +1,6 @@
 import { GAME_MODES } from "./content.js";
+import { isFreePaperCode, paperStartCode } from "./codes.js";
+import { describeBingoSettings } from "./paper-settings.js";
 import { graphLayout, graphAxisModel, geometryFigureModel } from "./figures.js";
 import { splitMixedFraction } from "./math.js";
 import { jsPDF } from "./vendor/jspdf.js";
@@ -78,13 +80,58 @@ function drawGeometryFigureOnPdf(doc, entry, x, y, w, h) {
   m.texts.forEach(([tx,ty,text],i)=>{doc.setFontSize(Math.max(6, (i<2?18:23)*scale*72/25.4));doc.text(text,sx(tx),sy(ty),{align:'center'});});
 }
 
+export { describeBingoSettings } from './paper-settings.js';
+
+function drawFreeInstructions(doc, set, y) {
+  function paragraph(text, size, bold = false, gap = 5) {
+    doc.setFont('helvetica', bold ? 'bold' : 'normal');
+    doc.setFontSize(size);
+    const lines = doc.splitTextToSize(text, 168);
+    const leading = size * 0.46;
+    for (const line of lines) {
+      doc.text(line, 20, y);
+      y += leading;
+    }
+    y += gap;
+  }
+  const start = paperStartCode(set);
+  paragraph('So starten Sie mit diesen Karten', 15, true, 2);
+  paragraph(start ? '„Ich habe schon Karten“ öffnen und einen der beiden Wege wählen.' : 'In Mathe-Bingo „Ich habe schon Karten“ wählen.', 12);
+  paragraph(start ? 'A   Spielcode laden' : 'Spielcode laden', 14, true, 2);
+  paragraph('Nur diesen Spielcode eingeben. Die Bindestriche dürfen entfallen.', 11, false, 4);
+  // Keep the four-character groups intact, even for a 128-byte custom seed.
+  const code = set.paperCode;
+  const size = code.length <= 31 ? 23 : code.length <= 39 ? 19 : 12;
+  const lines = size === 12 ? code.match(/.{1,60}/g) : [code];
+  const height = size * 0.46 * lines.length + 9;
+  doc.setDrawColor(71, 85, 105);
+  doc.roundedRect(20, y - 3, 170, height, 2, 2);
+  doc.setDrawColor(203, 213, 225);
+  doc.setFont('courier', 'bold');
+  doc.setFontSize(size);
+  lines.forEach((line, i) => doc.text(line, 105, y + 1 + (i + 0.76) * size * 0.46, { align: 'center' }));
+  y += height + 5;
+  paragraph(start ? 'B   Einstellungen und Startcode' : 'Freie Einstellungen', 14, true, 2);
+  if (start) paragraph('„Einstellungen und Startcode“ wählen. Freie Einstellungen wie folgt eintragen.', 11, false, 2);
+  paragraph(describeBingoSettings(set), 11, false, 3);
+  if (start) {
+    paragraph(`Startcode    ${start}`, 16, true, 2);
+    paragraph('„Karten prüfen“ wählen. Nur bei gleichem Kartenabgleich übernehmen.', 11);
+  }
+  paragraph(`Kartenabgleich (kein Ladecode)    ${set.comparisonCode}`, 13, true, 2);
+  paragraph('Mit dem Aufdruck auf den Karten vergleichen. Bei Übereinstimmung „Mit diesem Satz spielen“ wählen.', 11);
+  paragraph('Regeln und Kartenauswahl', 13, true, 2);
+  paragraph(`${start ? 'Beide Wege laden' : 'Der Spielcode lädt'} alle Karten mit den Standardregeln. Für den Sieg braucht man drei vollständige Muster aus Zeilen, Spalten und Diagonalen. Eigene Regeln und Kartenauswahl vor dem Start einstellen oder aus der Satzdatei übernehmen.`, 11);
+}
+
 function drawCoverOnPdf(doc, set, activeSetLabel) {
+  const free = isFreePaperCode(set.paperCode);
   doc.setTextColor(30, 41, 59);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(22);
   doc.text('Mathe-Bingo - Kartensatz', 20, 24);
   doc.setFontSize(12);
-  const titleLines = doc.splitTextToSize(activeSetLabel, 170);
+  const titleLines = doc.splitTextToSize(free ? activeSetLabel.replace(/\s+/g, ' ').trim() : activeSetLabel, 170);
   const headerOffset = (titleLines.length - 1) * 6;
   titleLines.forEach((line, index) => {
     let x = 20;
@@ -106,6 +153,11 @@ function drawCoverOnPdf(doc, set, activeSetLabel) {
   doc.setDrawColor(203, 213, 225);
   doc.setLineWidth(0.3);
   doc.line(20, 44 + headerOffset, 190, 44 + headerOffset);
+  if (free) {
+    drawFreeInstructions(doc, set, 59 + headerOffset);
+    drawCoverFooter(doc);
+    return;
+  }
   doc.setFontSize(14);
   doc.text('So starten Sie mit diesen Karten', 20, 59 + headerOffset);
   doc.setFont('helvetica', 'normal');
@@ -147,6 +199,10 @@ function drawCoverOnPdf(doc, set, activeSetLabel) {
     doc.setFontSize(8);
     doc.text(doc.splitTextToSize(set.longCode, 170), 20, reserveY + 8, { lineHeightFactor: 1.3 });
   }
+  drawCoverFooter(doc);
+}
+
+function drawCoverFooter(doc) {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
   doc.setTextColor(100, 116, 139);

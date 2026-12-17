@@ -10,6 +10,7 @@ const icons = {
   full: 'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5',
   exit: 'M4 9h5V4m11 5h-5V4M9 20v-5H4m11 5v-5h5',
   check: 'M5 4h14v16H5zM8.5 12l2.5 2.5 5-5',
+  trophy: 'M6 3h12v5a6 6 0 0 1-12 0ZM6 5H2v1a6 6 0 0 0 6 6M18 5h4v1a6 6 0 0 1-6 6M12 14v6M7 21h10',
   clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l3 2',
   minus: 'M5 12h14',
   plus: 'M5 12h14M12 5v14',

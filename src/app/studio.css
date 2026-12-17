@@ -1,3 +1,10 @@
+@media screen {
+  [data-theme="dark"] .game-card { --highlight: var(--tint); }
+  [data-theme="dark"] .game-icon {
+    background-color: color-mix(in srgb, var(--accent) 53%, var(--ui-surface));
+  }
+}
+
 .studio-header {
   padding-block: clamp(2.5rem, 7vw, 5rem);
 }
@@ -10,9 +17,52 @@
   gap: .6rem 1rem;
 }
 
+.studio-classes { justify-content: flex-end; }
 .studio-classes .ui-button { gap: .55rem; }
+.studio-theme {
+  display: flex;
+  background: #102a22;
+  border: 1px solid #82a899;
+  border-radius: .7rem;
+  padding: .18rem;
+  gap: .15rem;
+}
+.studio-theme label { position: relative; flex: auto; }
+.studio-theme input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.studio-theme span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  min-height: var(--ui-touch);
+  padding: .5rem .7rem;
+  border-radius: var(--ui-control-radius);
+  font-weight: 600;
+}
+.studio-theme svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.studio-theme label:hover span { background: #315746; }
+.studio-theme input:checked + span { background: #c9efda; color: #102a22; }
+.studio-theme input:focus-visible + span { outline: 3px solid #ffda7c; outline-offset: 1px; }
+@media (forced-colors: active) {
+  .studio-theme input:checked + span { border: 2px solid Highlight; }
+}
 .studio-classes .ui-button:focus-visible { outline-color: #ffda7c; }
-#list-open { border-color: #b7d5c6; background: transparent; }
+#list-open { border-color: #b7d5c6; background: transparent; color: var(--ui-on-brand); }
 #list-open:hover { background: #315746; }
 #class-open {
   gap: .65rem;
@@ -60,8 +110,12 @@
 #list-connect button, .list-actions button { flex: 1 1 auto; }
 #list-status { color: var(--ui-action); font-weight: 650; }
 @media (max-width: 36rem) {
-  .studio-classes, .studio-classes .ui-button { width: 100%; }
+  .studio-classes, .studio-classes .ui-button, .studio-theme { width: 100%; }
+  .studio-theme span { padding-inline: .25rem; }
   #list-panel button, #class-controls button { width: 100%; }
+}
+@media (max-width: 23rem) {
+  .studio-theme svg { display: none; }
 }
 @media (max-height: 48rem) {
   #list-panel { padding-block: 1rem; }
@@ -80,8 +134,20 @@
   line-height: 1.05;
 }
 
-.studio-header p {
+.studio-caption {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
   margin: 0.9rem 0 0;
+}
+
+.studio-caption studio-clock {
+  padding-inline-start: .85rem;
+  border-inline-start: 1px solid #82a899;
+}
+
+.ui-header.studio-header p {
+  margin: 0;
   font-size: clamp(1.125rem, 2.5vw, 1.4rem);
 }
 
@@ -112,8 +178,8 @@
 }
 
 .game-card:hover {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  border-color: var(--highlight, var(--accent));
+  box-shadow: inset 0 0 0 1px var(--highlight, var(--accent));
 }
 
 .game-card--bingo {
@@ -165,6 +231,12 @@
   --accent: #4936aa;
 }
 
+.game-card--paws { --accent: #6a3e98; --tint: #e6deff; }
+.game-card--paws .game-icon {
+  background: url('../../spiele/paws-patches/animals.webp') 0 0 / 400% 200% no-repeat,
+    conic-gradient(#84ddcc 25%, #f8b5c9 0 50%, #ffe098 0 75%, var(--tint) 0);
+}
+
 .game-card--gluecksrad {
   --tint: #f9e3da;
   --accent: #943d20;
@@ -175,21 +247,26 @@
   --accent: #235188;
 }
 
-.game-icon svg {
-  inline-size: 64%;
+.game-card--kreisdiagramme {
+  --tint: #f6e2f1;
+  --accent: #832c6c;
 }
 
 .game-icon {
-  display: grid;
-  place-items: center;
-  inline-size: clamp(2.625rem, 6vw, 4rem);
+  display: block;
+  inline-size: clamp(3rem, 6vw, 4rem);
   aspect-ratio: 1;
   border-radius: var(--ui-control-radius);
   background: var(--tint);
-  color: var(--accent);
-  font-size: clamp(1.5rem, 3.3vw, 2.25rem);
-  font-weight: 700;
-  line-height: 1;
+}
+
+.game-icon img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 4%;
+  object-fit: contain;
+  pointer-events: none;
 }
 
 .game-card h2, .game-card h3 {
@@ -208,7 +285,7 @@
 
 .game-arrow {
   margin-top: 0.12em;
-  color: var(--accent);
+  color: var(--highlight, var(--accent));
   font-size: 1.45rem;
   line-height: 1;
 }
@@ -258,43 +335,38 @@
 
 @media (min-width: 72rem) {
   .game-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .game-card {
-    gap: 0.8rem;
-    padding: 1.25rem;
-  }
-
-  .game-icon {
-    inline-size: 3rem;
-  }
-
-  .game-card h2, .game-card h3 {
-    font-size: 1.35rem;
-  }
-}
-
-@media (min-width: 72rem) {
-  nav[aria-label="Spiele"] .game-list {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-  nav[aria-label="Spiele"] li { grid-column: span 3; }
-  nav[aria-label="Spiele"] li:nth-last-child(-n+3) { grid-column: span 4; }
-  nav[aria-label="Spiele"] li:nth-child(-n+4) .game-card {
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
     gap: .55rem;
     padding: 1rem;
   }
-  nav[aria-label="Spiele"] li:nth-child(-n+4) .game-card > div { display: contents; }
-  nav[aria-label="Spiele"] li:nth-child(-n+4) p { grid-column: 1 / -1; margin: 0; }
-  nav[aria-label="Spiele"] li:nth-child(-n+4) .game-arrow { display: none; }
-  nav[aria-label="Spiele"] li:nth-child(-n+4) .game-icon { inline-size: 2.4rem; }
-  nav[aria-label="Spiele"] li:nth-child(-n+4) h2 { font-size: 1.15rem; align-self: center; }
+  .game-card > div { display: contents; }
+  .game-card p { grid-column: 1 / -1; margin: 0; }
+  .game-arrow { display: none; }
+  .game-icon { inline-size: clamp(3rem, 4vw, 3.75rem); }
+  .game-card h2, .game-card h3 { font-size: 1.15rem; align-self: center; }
 }
 
 /* Auch auf einem 720p-Beamer alle drei Reihen direkt erreichbar halten. */
 @media (min-width: 72rem) and (max-height: 55rem) {
+  /* Mit Klassenordner bleibt die Bedienleiste rechts, der Untertitel darf umbrechen. */
+  .studio-intro {
+    flex-wrap: nowrap;
+  }
+
+  .studio-classes {
+    flex-shrink: 0;
+    gap: .5rem;
+  }
+
+  .studio-classes .ui-button {
+    padding-inline: .6rem;
+  }
+
   .ui-header.studio-header {
     padding-block: 0.8rem;
   }
@@ -303,8 +375,9 @@
     font-size: 2.25rem;
   }
 
+  .studio-caption { margin-top: .35rem; }
+
   .ui-header.studio-header p {
-    margin-top: 0.35rem;
     font-size: 1.125rem;
   }
 
@@ -316,9 +389,8 @@
     margin-top: 1.25rem;
   }
 
-  .game-card {
-    padding-block: 1rem;
-  }
+  .game-card { padding-block: .6rem; }
+  .game-icon { inline-size: 3rem; }
 
   .game-card p {
     font-size: 1.05rem;

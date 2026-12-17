@@ -162,3 +162,27 @@ dialog.studio-editor--covered::backdrop { background: #102b30; }
 @media print {
   dialog.studio-editor[open], dialog.studio-editor::backdrop { display: none; }
 }
+
+@media screen {
+  :root:is(.dark, [data-theme="dark"]) dialog.studio-editor {
+    color-scheme: dark;
+    color: #f0f7f3;
+    background: #1c2b28;
+    border-color: #405751;
+  }
+  :root:is(.dark, [data-theme="dark"]) .studio-editor :is(.studio-editor__value, .studio-editor__letters button, .studio-editor__actions button) {
+    border-color: #8ca69c;
+    background: #2b433d;
+    color: #f0f7f3;
+    caret-color: #9ce7c7;
+  }
+  :root:is(.dark, [data-theme="dark"]) .studio-editor .studio-editor__actions button:last-child,
+  :root:is(.dark, [data-theme="dark"]) .studio-editor .studio-editor__letters button:is([aria-pressed="true"], :active) {
+    color: #102e24;
+    background: #9ce7c7;
+  }
+  :root:is(.dark, [data-theme="dark"]) .studio-editor :is(button, input, textarea):focus-visible {
+    outline-color: #ffd275;
+  }
+  :root:is(.dark, [data-theme="dark"]) .studio-editor .studio-editor__warning { color: #ffe2ce; }
+}

@@ -4,6 +4,11 @@
   color: #fff;
 }
 
+.wbi-header studio-clock {
+  float: right;
+  margin-block: .65rem;
+  margin-inline-start: .75rem;
+}
 .wbi-header a {
   align-items: center;
   min-height: var(--ui-touch);
@@ -161,6 +166,50 @@
 .wbi-properties li { padding: 0.25rem 0.55rem; border: 1px solid #cec8eb; border-radius: 0.45rem; background: var(--wbi-tint); }
 .wbi-finish { width: min(100%, 40rem); }
 .wbi-finish p { margin: 0; }
+
+@media screen {
+  :root[data-theme="dark"] .wbi-main {
+    --wbi-accent: #c9c0ff;
+    --wbi-tint: #35344f;
+    --ui-on-action: #211d3c;
+  }
+  :root[data-theme="dark"] .wbi-main .ui-button:not(.ui-button--secondary):enabled:hover {
+    background: #e4dfff;
+  }
+  :root[data-theme="dark"] .wbi-main .ui-button:disabled {
+    opacity: 1;
+    background: var(--ui-paper);
+    color: var(--ui-muted);
+    border-color: var(--ui-line);
+  }
+  :root[data-theme="dark"] .wbi-instructions summary:hover { color: var(--wbi-accent); }
+  :root[data-theme="dark"] .wbi-hint { background: #49391e; color: #ffe5a6; }
+  :root[data-theme="dark"] .wbi-properties li { border-color: #8d87b5; }
+
+  :root[data-theme="dark"] .wbi-card {
+    background: #26283b;
+    border-color: #8287a4;
+    color: var(--ui-ink);
+  }
+  :root[data-theme="dark"] .wbi-card:hover:where(:enabled) {
+    background: var(--wbi-tint);
+    border-color: var(--wbi-accent);
+  }
+  :root[data-theme="dark"] .wbi-card[aria-pressed="true"] {
+    background: #49416e;
+    border-color: var(--wbi-accent);
+  }
+  :root[data-theme="dark"] .wbi-card[data-state="eliminated"] {
+    background: var(--ui-paper);
+    color: var(--ui-muted);
+    border-color: #6d807a;
+  }
+  :root[data-theme="dark"] .wbi-card[data-state="eliminated"] svg { opacity: 0.62; }
+
+  :root[data-theme="dark"] .wbi-shape { fill: #b6adf7; stroke: #eeeaff; }
+  :root[data-theme="dark"] .wbi-shape[data-color="blue"] { fill: #70baff; stroke: #d3ecff; }
+  :root[data-theme="dark"] .wbi-shape[data-color="orange"] { fill: #ffac59; stroke: #ffe2bf; }
+}
 
 @media (max-width: 54rem) {
   .wbi-game-layout { grid-template-columns: 1fr; }

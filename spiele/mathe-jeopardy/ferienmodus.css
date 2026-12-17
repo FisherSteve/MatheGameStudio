@@ -1,0 +1,154 @@
+/* Nur das Ferienquiz. Das Spielfeld bleibt das gemeinsame Jeopardy-Brett. */
+:root.ferien {
+  --bg: #0b1730;
+  --panel: #192b49;
+  --line: #40587c;
+  --gold: #ffd371;
+  --muted: #becfe6;
+  --ui-focus: white;
+}
+.ferien body {
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at 42% 0, #16416670, transparent 70%), var(--bg);
+}
+.ferien #app { max-width: 1780px; padding: 1.7vh 3vw; }
+.ferien header { margin: 0 0 1.2vh; }
+.ferien header::before {
+  content: ""; order: 1; flex: 1 1 0; height: clamp(68px, 11vh, 132px);
+  background: url('./ferienpanorama.svg') center / contain no-repeat;
+}
+.ferien header .eyebrow { color: #6be4d3; letter-spacing: .13em; text-transform: uppercase; }
+.ferien h1 { font-size: clamp(26px, 2.85vw, 48px); letter-spacing: -.042em; font-weight: 850; }
+.ferien nav { order: 2; }
+.ferien nav button { font-size: clamp(14px, 1.12vw, 20px); padding: 10px 14px; min-height: 48px; background: var(--panel); }
+.ferien nav button:disabled { background: #11213b; color: #9faec3; border-color: #334864; }
+.ferien .preset-bar { margin-bottom: 1vh; }
+.ferien .turn-banner { font-size: clamp(17px, 1.56vw, 26px); margin-bottom: 1vh; }
+.ferien .turn-banner:not(:has(~ #winner:not([hidden])))::after {
+  content: "  ·  Wählt ein Punktefeld"; color: var(--muted); font-weight: 500;
+}
+.ferien .teams { gap: .75vw; margin-bottom: 1.5vh; }
+.ferien .team {
+  flex-wrap: wrap; gap: 0 .4em; padding: .5em .75em; font-size: clamp(16px, 1.42vw, 26px);
+  font-weight: 650; border-radius: 10px; background: #122240;
+}
+.ferien .team.active { outline-width: 2px; background: #3a3240; color: var(--gold); }
+.ferien .score { font-size: clamp(18px, 1.76vw, 34px); color: inherit; font-variant-numeric: tabular-nums; }
+.ferien .board-scroll { margin-inline: -4px; padding-bottom: 6px; }
+.ferien .board { gap: clamp(8px, 1.42vh, 16px) .75vw; }
+.ferien .category {
+  gap: .48em; border-radius: 10px; padding: .32em; line-height: 1.1;
+  min-height: clamp(50px, 7.3vh, 86px); font-size: clamp(16px, 1.6vw, 30px);
+}
+.ferien .category::before {
+  content: ""; flex: none; width: 1.28em; height: 1.28em; background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+.ferien .category:nth-child(1) { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1 2h14v12H1zM6 4v8l6-4z'/%3E%3C/svg%3E"); }
+.ferien .category:nth-child(2) { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 1h10v2h2v5h-2v2H9v1H6V8h2V7h4V4H5v2H1V3h2zM6 13h3v3H6z'/%3E%3C/svg%3E"); }
+.ferien .category:nth-child(3) { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 1h3v5H4zm5 0h3v5H9zM0 5h3v4H0zm13 0h3v4h-3zM6 8h4v2h2v1h1v4H9v-1H7v1H3v-4h1v-1h2z'/%3E%3C/svg%3E"); }
+.ferien .category:nth-child(4) { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1 2h14v10H8v1H6v2H3v-3H1zM4 5v1h8V5zm0 3v1h5V8z'/%3E%3C/svg%3E"); }
+.ferien .category:nth-child(5) { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M2 1h4v1h1v1h2V2h1V1h4v4h1v3H9V5H7v3H1V5h1zm2 2v2h2V3zm6 0v2h2V3zM2 9h5v6H2zm7 0h5v6H9z'/%3E%3C/svg%3E"); }
+.ferien .board .tile {
+  min-height: clamp(50px, 8.5vh, 113px); padding: 4px; border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--category) 35%, var(--bg));
+  box-shadow: 0 3px color-mix(in srgb, var(--category) 22%, var(--bg));
+  background: color-mix(in srgb, var(--category) 13%, #10203f);
+  font-size: clamp(25px, min(3vw, 5.3vh), 56px); color: var(--category); line-height: 1.1;
+}
+.ferien .board .tile:is(:hover, :focus-visible):enabled { background: var(--category); color: var(--bg); filter: none; }
+.ferien .board .tile.used {
+  border-color: #34445e; background: #0e1a31; color: var(--muted); box-shadow: none; font-size: 19px;
+}
+.ferien .tile small { font-weight: 500; color: var(--muted); }
+.ferien footer { margin-top: 1vh; align-items: center; }
+.ferien #progress { display: flex; align-items: center; gap: 12px; font-size: clamp(14px, 1.2vw, 20px); }
+.ferien #progress::before {
+  content: ""; width: 14vw; height: 8px; border-radius: 8px;
+  background: linear-gradient(to right, #6be4d3 var(--played), #344764 var(--played));
+}
+.ferien #dialog { width: min(94vw, 1400px); padding: clamp(16px, 2.6vw, 44px); }
+.ferien .dialog-top .eyebrow { font-size: clamp(14px, 1.5vw, 24px); color: #6be4d3; }
+.ferien #dialog-title { font-size: clamp(22px, min(3vw, 4.9vh), 54px); line-height: 1.22; text-wrap: pretty; }
+.ferien #choice-help { margin: 0 0 12px; font-size: clamp(16px, 1.5vw, 25px); color: var(--muted); }
+.ferien #choices button {
+  display: flex; align-items: center; text-align: left; gap: .7em; line-height: 1.2;
+  font-size: clamp(19px, min(2.2vw, 3.8vh), 38px); padding: .66em;
+}
+.ferien #choices button::before {
+  content: attr(data-vote); display: grid; place-items: center; flex: none;
+  width: 1.65em; height: 1.65em; border-radius: 7px; color: #6be4d3; background: var(--bg);
+}
+.ferien #choices button[aria-pressed=true]::before { color: var(--gold); }
+.ferien #pick-team, .ferien #grade-label, .ferien .feedback-celebration, .ferien #feedback-next-label { display: none; }
+.ferien #player-response { margin-bottom: 0; }
+.ferien #submit-response { min-width: 44%; min-height: 60px; font-size: clamp(20px, 1.8vw, 32px); }
+.ferien #dialog[data-view=feedback] { max-width: 1060px; }
+.ferien #dialog[data-view=feedback] h2 { margin: 6px 0 0; font-size: clamp(34px, 5.8vh, 66px); }
+.ferien .feedback-score { font-size: clamp(22px, 2vw, 32px); margin: 4px 0 16px; }
+.ferien #feedback-review h3 { font-size: clamp(15px, 1.25vw, 22px); margin-bottom: 4px; }
+.ferien .feedback-answer { font-size: clamp(24px, 2.6vw, 42px); line-height: 1.2; margin-bottom: 12px; }
+.ferien .feedback-explanation { font-size: clamp(19px, 1.9vw, 32px); line-height: 1.32; }
+.ferien .feedback-next { padding: 0; border: 0; background: transparent; margin-top: 16px; }
+.ferien #feedback-next-team { font-size: clamp(18px, 1.65vw, 26px); color: var(--muted); }
+.ferien #feedback-continue { font-size: clamp(20px, 1.8vw, 30px); margin-top: 12px; min-height: 56px; }
+
+/* Neben der Erklärung bleibt die ganze Gegenprobe auch am 720p-Beamer sichtbar. */
+.ferien #dialog[data-view=feedback]:has(#feedback-table table) {
+  max-width: 1440px;
+  padding-block: clamp(14px, 2.4vh, 30px);
+}
+.ferien #feedback-review:has(table) {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  gap: clamp(18px, 2.5vw, 40px);
+  align-items: center;
+}
+.ferien #feedback-review:has(table) .feedback-explanation { font-size: clamp(18px, 1.65vw, 27px); }
+.ferien #feedback-table table { margin: 0; font-size: clamp(18px, 1.65vw, 27px); line-height: 1.28; }
+.ferien #feedback-table caption { color: var(--gold); font-weight: 750; text-align: left; padding-bottom: .5em; }
+.ferien #feedback-table :is(th, td) { padding: .43em .55em; }
+.ferien #feedback-table thead th { background: #10213c; font-size: .9em; }
+.ferien #feedback-table tr > :last-child { text-align: center; }
+.ferien #feedback-table .statement-true > * { background: #12443f; color: #b6ffdf; font-weight: 750; }
+@media (max-width: 960px) {
+  .ferien #feedback-review:has(table) { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}
+@media (max-width: 550px) {
+  .ferien #dialog[data-view=feedback]:has(#feedback-table table) { padding: 10px; }
+  .ferien #dialog[data-view=feedback]:has(#feedback-table table) h2 { font-size: 34px; }
+  .ferien #feedback-review:has(table) { padding: 10px; border-left-width: 3px; }
+  .ferien #feedback-table table { font-size: 16px; }
+  .ferien #feedback-table thead th { font-size: clamp(12px, 3.55vw, 15px); overflow-wrap: normal; }
+  .ferien #feedback-table :is(th, td) { padding: .38em .25em; }
+  .ferien #feedback-review:has(table) + .feedback-next { margin-top: 8px; }
+}
+@media (max-width: 1050px) {
+  .ferien header { gap: 8px; }
+  .ferien nav button { padding: 8px; }
+  .ferien .team { padding: .45em; }
+  .ferien .category { flex-direction: column; gap: .24em; }
+}
+@media (max-width: 860px) {
+  .ferien header { flex-wrap: wrap; }
+  .ferien nav { width: 100%; justify-content: flex-start; }
+  .ferien .team { flex-direction: column; }
+}
+@media (max-width: 700px) {
+  .ferien header { flex-direction: row; align-items: center; }
+  .ferien header::before { min-width: 100%; height: 54px; }
+  .ferien nav button { flex-grow: 1; }
+  .ferien .teams { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .ferien .team { font-size: 14px; }
+  .ferien .board { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .ferien .category { grid-column: 1 / -1; grid-row: calc(2 * var(--column) - 1); flex-direction: row; min-height: 34px; }
+  .ferien .board .tile { grid-row: calc(2 * var(--column)); grid-column: var(--row); margin-bottom: 6px; font-size: 20px; }
+  .ferien .tile.used small { display: none; }
+  .ferien #choices { grid-template-columns: 1fr; gap: 6px; }
+  .ferien #choices button { min-height: 52px; padding: 8px; font-size: 18px; }
+  .ferien #dialog-title { font-size: 21px; margin: 12px 0; }
+  .ferien #choice-help { line-height: 1.25; }
+  .ferien #submit-response { width: 100%; }
+  .ferien .overlay { padding: 5px; }
+  .ferien footer { align-items: start; }
+}

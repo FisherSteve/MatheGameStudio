@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,8 +8,9 @@
 <body>
   <main>
     <header>
-      <button id="back" class="link" hidden>← Zum Studio</button>
+      <button id="back" class="link" hidden aria-label="← Zum Studio" title="Zum Studio">←<span> Zum Studio</span></button>
       <span class="brand">Mathe Game Studio</span>
+      <studio-clock></studio-clock>
       <button id="pause" hidden>Ⅱ　Pause</button>
       <button id="rules">Spielregeln</button>
       <button id="fullscreen" hidden>Vollbild</button>

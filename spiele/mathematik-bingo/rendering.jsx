@@ -46,11 +46,11 @@ function FunctionGraph({ item, small = false, params, separateInstruction = fals
   const labelSize = separateInstruction ? 20 : 14;
   const gridColor = separateInstruction ? '#cbd5e1' : '#e2e8f0';
   const text = (x, y, label, anchor = 'middle', size = 19) => <text x={x} y={y} textAnchor={anchor} fontSize={size} fontWeight="600" fill="#0f172a">{label}</text>;
-  return <svg width={width} height={visibleHeight} style={{width:small ? '100%' : undefined,height:'auto'}} viewBox={`0 0 ${width} ${visibleHeight}`} role="img" aria-label="Funktionsgraph mit beschrifteten Achsen und Skalen" className="inline-block max-w-full rounded-xl bg-white/95 text-slate-800 shadow-sm">
+  return <svg width={width} height={visibleHeight} style={{width:small ? '100%' : undefined,height:'auto'}} viewBox={`0 0 ${width} ${visibleHeight}`} role="img" aria-label="Funktionsgraph mit beschrifteten Achsen und Skalen" className="bingo-graph inline-block max-w-full rounded-xl bg-white/95 text-slate-800 shadow-sm">
     {!small && !separateInstruction && text(width/2, 28, graphInstruction(item), 'middle', 22)}
     {text(width/2, separateInstruction ? 40 : 57, `Markierte Punkte: ${g.points.map(([x,y]) => `(${x}|${y})`).join('; ')}`, 'middle', separateInstruction ? 24 : small ? 22 : 19)}
-    {g.xTicks.map(v => <line key={`gx${v}`} x1={sx(v)} x2={sx(v)} y1={g.top} y2={g.bottom} stroke={gridColor} strokeWidth="1" />)}
-    {g.yTicks.map(v => <line key={`gy${v}`} x1={g.left} x2={g.right} y1={sy(v)} y2={sy(v)} stroke={gridColor} strokeWidth="1" />)}
+    {g.xTicks.map(v => <line key={`gx${v}`} className="graph-grid" x1={sx(v)} x2={sx(v)} y1={g.top} y2={g.bottom} stroke={gridColor} strokeWidth="1" />)}
+    {g.yTicks.map(v => <line key={`gy${v}`} className="graph-grid" x1={g.left} x2={g.right} y1={sy(v)} y2={sy(v)} stroke={gridColor} strokeWidth="1" />)}
     <line x1={g.left} x2={g.right} y1={sy(0)} y2={sy(0)} stroke={axes.color} strokeWidth="2" />
     <line x1={sx(0)} x2={sx(0)} y1={g.top} y2={g.bottom} stroke={axes.color} strokeWidth="2" />
     {g.xTicks.map(v => <line key={`tx${v}`} x1={sx(v)} x2={sx(v)} y1={sy(0)-4} y2={sy(0)+4} stroke={axes.color} />)}
@@ -66,7 +66,7 @@ function FunctionGraph({ item, small = false, params, separateInstruction = fals
 
 function GeometryFigure({ item, small = false }) {
   const m = geometryFigureModel(item);
-  return <svg width={520} height={360} style={{width:small ? '100%' : undefined,height:'auto'}} viewBox="0 0 520 360" role="img" aria-label={`${item.shapeLabel}, schematische Zeichnung`} className="inline-block max-w-full rounded-xl bg-white/95 text-slate-800 shadow-sm">
+  return <svg width={520} height={360} style={{width:small ? '100%' : undefined,height:'auto'}} viewBox="0 0 520 360" role="img" aria-label={`${item.shapeLabel}, schematische Zeichnung`} className="bingo-sketch inline-block max-w-full rounded-xl bg-white/95 text-slate-800 shadow-sm">
     {m.polygons.map((p,i)=><polygon key={`p${i}`} points={p.map(q=>q.join(',')).join(' ')} fill="#eef6ff" stroke="#334155" strokeWidth="3" strokeLinejoin="round" />)}
     {m.circles.map(([x,y,r],i)=><circle key={`c${i}`} cx={x} cy={y} r={r} fill="#eef6ff" stroke="#334155" strokeWidth="3" />)}
     {m.lines.map(([a,b],i)=><line key={`l${i}`} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#4f46e5" strokeWidth="2" />)}
@@ -113,7 +113,7 @@ function PythagorasFigure({ item, small = false }) {
   const textSize = small ? 11 : 25;
   const labelText = (x, y, content, anchor = 'middle') => <text x={x} y={y} textAnchor={anchor} fontSize={textSize} fontWeight="900" fill="#0f172a">{content}</text>;
   return (
-    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="inline-block max-w-full rounded-xl bg-white/95 text-slate-800 shadow-sm">
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="bingo-sketch inline-block max-w-full rounded-xl bg-white/95 text-slate-800 shadow-sm">
       <text x={width / 2} y={small ? 14 : 32} textAnchor="middle" fontSize={small ? 10 : 21} fontWeight="900" fill="#475569">rechtwinklig · schematisch · Längen in cm</text>
       <polygon points={`${width * 0.22},${height * 0.76} ${width * 0.78},${height * 0.76} ${width * 0.22},${height * 0.24}`} fill="#eef6ff" stroke="#334155" strokeWidth={small ? 2 : 4} strokeLinejoin="round" />
       <path d={`M ${width * 0.22} ${height * 0.68} L ${width * 0.30} ${height * 0.68} L ${width * 0.30} ${height * 0.76}`} fill="none" stroke="#64748b" strokeWidth={small ? 1.4 : 3} />

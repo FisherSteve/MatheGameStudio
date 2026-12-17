@@ -1,0 +1,530 @@
+{
+  "schemaVersion": 1,
+  "gameType": "jeopardy",
+  "id": "ferienmodus-klasse-9-v2",
+  "title": "Ferienmodus 2.0 · Klasse 9",
+  "teams": [
+    "Team Zimt",
+    "Team Keks",
+    "Team Eis",
+    "Team Punsch",
+    "Team Schnee"
+  ],
+  "rules": {
+    "subtractOnWrong": true,
+    "allowNegativeScores": false,
+    "takeover": false
+  },
+  "categories": [
+    {
+      "title": "Im Netz",
+      "questions": [
+        {
+          "id": "feed-100",
+          "points": 100,
+          "question": "„Kann ich mir den kurz ausleihen?“ Im August gibst du ihn weg. Im Dezember bekommst du ihn zurück. Er ist nur noch halb so lang. Was war’s?",
+          "answer": "Ein Bleistift",
+          "explanation": "Beim Anspitzen wird der Bleistift immer kürzer. Jetzt wissen wir, wie das mit dem „kurz“ gemeint war.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Ein Füller",
+              "Ein Bleistift",
+              "Ein Zirkel",
+              "Ein Textmarker"
+            ],
+            "correct": [
+              1
+            ]
+          }
+        },
+        {
+          "id": "feed-200",
+          "points": 200,
+          "question": "In einer Serie sucht die ganze Schule den Dieb des Schulpokals. Welcher Kommentar verrät schon die Auflösung?",
+          "answer": "„Es war das Klassenkaninchen.“",
+          "explanation": "Das nennt man einen Spoiler. Jetzt wisst ihr schon vor Folge eins, warum im Schaukasten eine Möhre liegt.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "„Folge drei ist die beste.“",
+              "„Ich hab alle verdächtigt.“",
+              "„Die Musik macht mich fertig.“",
+              "„Es war das Klassenkaninchen.“"
+            ],
+            "correct": [
+              3
+            ]
+          }
+        },
+        {
+          "id": "feed-300",
+          "points": 300,
+          "question": "Im Klassenchat verspricht ein Link den neuen Vertretungsplan. Stattdessen singt Rick Astley „Never Gonna Give You Up“. Wie heißt dieser Internetstreich?",
+          "answer": "Ein Rickroll",
+          "explanation": "Beim Rickroll führt ein Link überraschend zum Musikvideo von Rick Astley. Ob morgen die erste Stunde ausfällt, weißt du immer noch nicht.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Ein Speedrun",
+              "Ein Livestream",
+              "Ein Rickroll",
+              "Ein Unboxing"
+            ],
+            "correct": [
+              2
+            ]
+          }
+        },
+        {
+          "id": "feed-400",
+          "points": 400,
+          "question": "2019 brach das Foto eines Lebensmittels den Instagram-Rekord für Likes. Das Model hätte auch auf einem Frühstückstisch liegen können. Was war zu sehen?",
+          "answer": "Ein Hühnerei",
+          "explanation": "Ein ganz normales Ei vor hellem Hintergrund. Sein Spruch dazu könnte sein „Meine Mutter legt keinen Wert auf Likes. Sie legt mich.“",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Eine Banane",
+              "Eine Avocado",
+              "Ein Hühnerei",
+              "Eine Kartoffel"
+            ],
+            "correct": [
+              2
+            ]
+          }
+        },
+        {
+          "id": "feed-500",
+          "points": 500,
+          "question": "Ein Video läuft rückwärts. Eine Katze springt auf den Tisch und stellt dann eine umgekippte Tasse wieder auf. Was hat die Katze in Wirklichkeit zuerst getan?",
+          "answer": "Sie warf die Tasse um.",
+          "explanation": "In echt warf die Katze erst die Tasse um und sprang dann vom Tisch. Rückwärts sieht es aus, als hätte sie aufgeräumt.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Sie warf die Tasse um.",
+              "Sie sprang vom Tisch.",
+              "Sie sprang auf den Tisch.",
+              "Sie stellte die Tasse auf."
+            ],
+            "correct": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Mies erklärt",
+      "questions": [
+        {
+          "id": "mies-100",
+          "points": 100,
+          "question": "Jeden Morgen brichst du eine weitere Tür auf und vernichtest die Beweise aus Schokolade. Was hast du da?",
+          "answer": "Ein Adventskalender",
+          "explanation": "Ein Schoko-Adventskalender hat für jeden Tag eine Tür. Die Rückwand aufzuhebeln ist die inoffizielle Abkürzung.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Ein Lebkuchenhaus",
+              "Eine Pralinenschachtel",
+              "Ein Schokobrunnen",
+              "Ein Adventskalender"
+            ],
+            "correct": [
+              3
+            ]
+          }
+        },
+        {
+          "id": "mies-200",
+          "points": 200,
+          "question": "Eine Firma zerschneidet ein Foto. Du zahlst dafür, die Teile wieder ineinanderzustecken. Am Ende fehlt ein Stück Himmel. Was hast du gekauft?",
+          "answer": "Ein Puzzle",
+          "explanation": "Die Firma liefert die Einzelteile. Das letzte Stück hat das Sofa.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Ein Puzzle",
+              "Ein Malbuch",
+              "Ein Fotoalbum",
+              "Ein Stickerheft"
+            ],
+            "correct": [
+              0
+            ]
+          }
+        },
+        {
+          "id": "mies-300",
+          "points": 300,
+          "question": "Gruppenarbeit im Raumschiff. Manche tun nur so, als würden sie helfen. Ihr stimmt ab, wer rausfliegt. Wie heißt das Spiel?",
+          "answer": "Among Us",
+          "explanation": "In Among Us sucht die Crew die heimlichen Saboteure. „Ich hab doch die Überschrift gemacht“ zählt im All leider auch nicht.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Rocket League",
+              "Among Us",
+              "Fall Guys",
+              "Stumble Guys"
+            ],
+            "correct": [
+              1
+            ]
+          }
+        },
+        {
+          "id": "mies-400",
+          "points": 400,
+          "question": "Ihr zahlt Eintritt, durchsucht fremde Schubladen und knackt Codes. Das Ziel ist, möglichst schnell wieder aus dem Zimmer zu kommen. Wo seid ihr?",
+          "answer": "Im Escape Room",
+          "explanation": "Im Escape Room sucht ihr Hinweise und knackt Rätsel. Ausgerechnet hier ist „Wir sind schon nach 40 Minuten gegangen“ ein Kompliment.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Im Gruselkabinett",
+              "Im Escape Room",
+              "Im Detektivmuseum",
+              "Im Spiegellabyrinth"
+            ],
+            "correct": [
+              1
+            ]
+          }
+        },
+        {
+          "id": "mies-500",
+          "points": 500,
+          "question": "Ein Stein rutscht übers Eis. Zwei Leute schrubben direkt vor ihm, als käme gleich Besuch. Wie heißt diese olympische Sportart?",
+          "answer": "Curling",
+          "explanation": "Beim Curling beeinflusst das Wischen, wie weit der Stein gleitet und wie stark er seine Richtung ändert.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Eisschnelllauf",
+              "Skeleton",
+              "Biathlon",
+              "Curling"
+            ],
+            "correct": [
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Tierisch echt",
+      "questions": [
+        {
+          "id": "tier-100",
+          "points": 100,
+          "question": "Im Zoo von Edinburgh wurde ein Tier zum Generalmajor befördert. Es watschelt im schwarz-weißen Anzug zur Arbeit. Welches Tier ist es?",
+          "answer": "Ein Königspinguin",
+          "explanation": "Der Königspinguin Sir Nils Olav III. ist das Maskottchen der norwegischen Königsgarde. 2023 wurde er zum Generalmajor befördert.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Ein Königspinguin",
+              "Ein Eisbär",
+              "Ein Seelöwe",
+              "Ein Pelikan"
+            ],
+            "correct": [
+              0
+            ]
+          }
+        },
+        {
+          "id": "tier-200",
+          "points": 200,
+          "question": "An einer Uni lernten Tiere, Mini-Autos zu lenken. Die Fahrer sahen aus wie große Mäuse. Wer saß da am Steuer?",
+          "answer": "Ratten",
+          "explanation": "Die Ratten lenkten selbst und bekamen einen Müsliring als Belohnung. Die erste Karosserie war eine Müslidose.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Meerschweinchen",
+              "Hamster",
+              "Ratten",
+              "Eichhörnchen"
+            ],
+            "correct": [
+              2
+            ]
+          }
+        },
+        {
+          "id": "tier-300",
+          "points": 300,
+          "question": "Ein Papagei sieht auf einem Tablet Fotos von anderen Papageien. Er tippt mit dem Schnabel auf eines der Bilder. Was passiert in diesem Versuch?",
+          "answer": "Ein Videoanruf startet.",
+          "explanation": "In dem Versuch konnten Papageien einander per Video anrufen. Manche hatten bald Lieblingskontakte.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Ein Lied erklingt.",
+              "Ein Futterautomat öffnet sich.",
+              "Ein Gedächtnisspiel beginnt.",
+              "Ein Videoanruf startet."
+            ],
+            "correct": [
+              3
+            ]
+          }
+        },
+        {
+          "id": "tier-400",
+          "points": 400,
+          "question": "Ein Seeotter sammelt beim Tauchen Futter. Er hat zwei Taschen aus Haut, damit die Pfoten frei bleiben. Wo sitzen die Taschen?",
+          "answer": "Unter den Vorderbeinen",
+          "explanation": "Unter jedem Vorderbein sitzt eine Hautfalte. Darin kann der Otter seine Beute mitnehmen wie einen Snack in der Jackentasche.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "In den Wangen",
+              "Unter dem Schwanz",
+              "Unter den Vorderbeinen",
+              "Hinter den Ohren"
+            ],
+            "correct": [
+              2
+            ]
+          }
+        },
+        {
+          "id": "tier-500",
+          "points": 500,
+          "question": "Hummeln konnten direkt zum Futter laufen. Einige machten lieber einen Umweg zu einem kleinen Spielplatz. Was tat eine Hummel dort 117-mal?",
+          "answer": "Sie rollte Holzkugeln.",
+          "explanation": "Die Hummeln rollten kleine Kugeln aus Holz herum, obwohl es dafür kein Futter gab. Vielleicht hatten sie einfach Spaß.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Sie zog an einem Glöckchen.",
+              "Sie rollte Holzkugeln.",
+              "Sie stapelte Blätter.",
+              "Sie schaukelte auf Halmen."
+            ],
+            "correct": [
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Klassenchat",
+      "questions": [
+        {
+          "id": "chat-100",
+          "points": 100,
+          "question": "„Bringt vier KERZEN für den Adventskranz mit!“ Die Autokorrektur ändert nur den ersten Buchstaben von KERZEN. Welches Wort steht jetzt im Chat?",
+          "answer": "HERZEN",
+          "explanation": "Aus K wird H. Die vier Herzen sind süß, aber wo ist jetzt der Docht?",
+          "response": {
+            "type": "choice",
+            "options": [
+              "KATZEN",
+              "KEKSE",
+              "MÜTZEN",
+              "HERZEN"
+            ],
+            "correct": [
+              3
+            ]
+          }
+        },
+        {
+          "id": "chat-200",
+          "points": 200,
+          "question": "Ihr wollt Oma zum Essen rufen. Bei welcher Nachricht ist klar, dass Oma mit am Tisch sitzt und nicht auf dem Teller landet?",
+          "answer": "Wir essen gleich, Oma!",
+          "explanation": "Das Komma vor „Oma“ zeigt, dass ihr sie ansprecht. Ohne das Komma wäre Oma das Abendessen.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Wir essen gleich, Oma!",
+              "Wir essen, gleich Oma!",
+              "Wir, essen gleich Oma!",
+              "Wir essen gleich Oma!"
+            ],
+            "correct": [
+              0
+            ]
+          }
+        },
+        {
+          "id": "chat-300",
+          "points": 300,
+          "question": "„Lauter Alpakas mit Engelsflügeln tanzen Tango. Alarm!“ Lies von jedem Wort nur den ersten Buchstaben. Welches Wort kommt heraus?",
+          "answer": "LAMETTA",
+          "explanation": "L · A · M · E · T · T · A. Wer auch immer das gefilmt hat, bitte in den Klassenchat schicken.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "LAMETTA",
+              "LATERNE",
+              "LAKRITZ",
+              "LAWINEN"
+            ],
+            "correct": [
+              0
+            ]
+          }
+        },
+        {
+          "id": "chat-400",
+          "points": 400,
+          "question": "Alle vier schreiben je eine Nachricht. Kim schreibt vor Lou, Bo direkt nach Lou. Als Letztes fragt Sam „Was sollen wir machen?“ Wer schrieb die zweite Nachricht?",
+          "answer": "Lou",
+          "explanation": "Die Reihenfolge ist Kim, Lou, Bo, Sam. Sam hat die Gruppenarbeit rechtzeitig zum Ende entdeckt.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Bo",
+              "Kim",
+              "Lou",
+              "Sam"
+            ],
+            "correct": [
+              2
+            ]
+          }
+        },
+        {
+          "id": "chat-500",
+          "points": 500,
+          "question": "Genau eine der vier Personen hat den letzten Keks genommen. Nur eine Aussage stimmt. Wer hat den Keks?\nLou – „Bo war’s.“\nBo – „Sam war’s.“\nSam – „Ich war’s nicht.“\nKim – „Ich war’s nicht.“",
+          "answer": "Kim",
+          "explanation": "Bo sagt, Sam war’s. Sam bestreitet es. Genau eine dieser beiden Aussagen stimmt. Weil insgesamt nur eine der vier Aussagen stimmt, müssen Lou und Kim lügen. Kims „Ich war’s nicht“ ist also falsch. Kim war’s.",
+          "solutionTable": {
+            "caption": "Wenn Kim den Keks genommen hat",
+            "headers": ["Person", "Aussage", "Wahrheitsgehalt"],
+            "rows": [
+              ["Lou", "„Bo war’s.“", "❌"],
+              ["Bo", "„Sam war’s.“", "❌"],
+              ["Sam", "„Ich war’s nicht.“", "✅"],
+              ["Kim", "„Ich war’s nicht.“", "❌"]
+            ]
+          },
+          "response": {
+            "type": "choice",
+            "options": [
+              "Bo",
+              "Kim",
+              "Lou",
+              "Sam"
+            ],
+            "correct": [
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Frohes Fest?!",
+      "questions": [
+        {
+          "id": "fest-100",
+          "points": 100,
+          "question": "Der Weihnachtsmann hat in Kanada eine eigene Postleitzahl. Lies jede Null wie den Buchstaben O. Bei welcher Postleitzahl hörst du ihn lachen?",
+          "answer": "H0H 0H0",
+          "explanation": "H0H 0H0 klingt wie „Ho ho ho“. So steht es tatsächlich in der Adresse der kanadischen Post.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "H0H 0H0",
+              "X0X 0X0",
+              "B2R 2R2",
+              "S4N 7A0"
+            ],
+            "correct": [
+              0
+            ]
+          }
+        },
+        {
+          "id": "fest-200",
+          "points": 200,
+          "question": "In Minnesota gehen „Taylor Drift“ und „Beyonsleigh“ auf Wintertour. Wo sie vorbeikommen, sind die Straßen wieder frei. Was sind die beiden?",
+          "answer": "Schneepflüge",
+          "explanation": "Die Leute in Minnesota dürfen Namen für Schneepflüge vorschlagen und darüber abstimmen. Auch „Dolly Plowton“ hat es geschafft.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Eislaufteams",
+              "Schneepflüge",
+              "Skipisten",
+              "Seilbahnen"
+            ],
+            "correct": [
+              1
+            ]
+          }
+        },
+        {
+          "id": "fest-300",
+          "points": 300,
+          "question": "Kurz vor Weihnachten 1965 geben zwei Astronauten im All ein Konzert mit Mundharmonika und Glöckchen. Welches Lied hört die Bodenstation?",
+          "answer": "Jingle Bells",
+          "explanation": "Die Astronauten spielten „Jingle Bells“ live über Funk. Es war eine ziemlich weite Reise für einen einzigen Auftritt.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Stille Nacht",
+              "White Christmas",
+              "Jingle Bells",
+              "O Tannenbaum"
+            ],
+            "correct": [
+              2
+            ]
+          }
+        },
+        {
+          "id": "fest-400",
+          "points": 400,
+          "question": "Die Schneefrau Olympia war rund 37 Meter hoch. Ihre falschen Wimpern schnallt man sich sonst paarweise für die Abfahrt an. Woraus bestanden sie?",
+          "answer": "Aus Skiern",
+          "explanation": "Die Schneefrau im US-Bundesstaat Maine trug tatsächlich Skier als Wimpern. Die Mascara dazu gibt’s vermutlich im Baumarkt.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Aus Besen",
+              "Aus Eishockeyschlägern",
+              "Aus Angelruten",
+              "Aus Skiern"
+            ],
+            "correct": [
+              3
+            ]
+          }
+        },
+        {
+          "id": "fest-500",
+          "points": 500,
+          "question": "Mila, Ben, Jo und Sam wichteln. Jeder Name wird einmal gezogen. Niemand zieht sich selbst. Mila zieht Ben. Ben zieht Jo. Wen zieht Sam?",
+          "answer": "Mila",
+          "explanation": "Übrig sind die Namen Mila und Sam. Sam darf sich selbst nicht ziehen. Also bekommt Mila das Geschenk von Sam.",
+          "response": {
+            "type": "choice",
+            "options": [
+              "Jo",
+              "Mila",
+              "Ben",
+              "Sam"
+            ],
+            "correct": [
+              1
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

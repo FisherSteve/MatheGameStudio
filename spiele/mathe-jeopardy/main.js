@@ -1,10 +1,11 @@
+import '../../src/ui/wall-clock.js';
 import './style.css';
 import '../../src/ui/touch-input.js';
 import { setTurnTeams } from '../../src/ui/turn-picker.js';
 import './presets.css';
 import { mountJeopardy } from './app.js';
 import { jeopardyPresets } from './presets.js';
-import { validate } from './engine.js';
+import { questions, validate } from './engine.js';
 import { jeopardyAdapter } from './preset-adapter.js';
 import { readStoredPreset } from '../../src/presets/storage.js';
 
@@ -54,6 +55,18 @@ try {
     }
   }
   const data = validate(custom ? JSON.parse(custom.textContent) : stored ? jeopardyAdapter.toNative(stored) : preset);
+  // Ältere lokale 2.0-Importe nur für die Anzeige ergänzen. Eigene Fassungen bleiben erhalten.
+  if (stored && data.id === 'ferienmodus-klasse-9-v2') {
+    const standard = jeopardyPresets.find(item => item.id === 'ferienmodus-klasse-9');
+    const cards = questions(data);
+    for (const original of questions(standard).filter(q => q.solutionTable)) {
+      const card = cards.find(q => q.id === original.id);
+      if (card && !card.solutionTable && card.question === original.question && card.answer === original.answer &&
+          JSON.stringify(card.response) === JSON.stringify(original.response)) {
+        card.solutionTable = original.solutionTable;
+      }
+    }
+  }
   if (!custom && !stored) showPresetPicker(preset, localFile);
   mountJeopardy(data, { presetId: stored?.id, onTurn: setTurnTeams });
   if (problem) {

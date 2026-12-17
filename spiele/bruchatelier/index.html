@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-theme="dark">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,14 +20,17 @@
     </svg>
     <header class="masthead">
       <div class="frame">
-        <h1>
-          <svg viewBox="0 0 42 42" aria-hidden="true">
-            <path fill="#10766d" d="M19 1a19 19 0 0 0 0 38Z"/>
-            <path fill="#f3af42" d="M22 18V0a18 18 0 0 1 18 18Z"/>
-            <path fill="#64c8b3" d="M22 21h18a18 18 0 0 1-18 18Z"/>
-          </svg>
-          Bruchatelier
-        </h1>
+        <div class="atelier-title">
+          <h1>
+            <svg viewBox="0 0 42 42" aria-hidden="true">
+              <path fill="#10766d" d="M19 1a19 19 0 0 0 0 38Z"/>
+              <path fill="#f3af42" d="M22 18V0a18 18 0 0 1 18 18Z"/>
+              <path fill="#64c8b3" d="M22 21h18a18 18 0 0 1-18 18Z"/>
+            </svg>
+            Bruchatelier
+          </h1>
+          <studio-clock></studio-clock>
+        </div>
         <div class="modes" role="group" aria-label="Spielmodus">
           <button id="free" aria-pressed="true">Freies Bauen</button>
           <button id="practice" aria-pressed="false">Legen und ergänzen</button>

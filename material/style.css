@@ -78,8 +78,8 @@
   padding: clamp(14px, 2.4vw, 24px);
 }
 
-.material-preview-header [aria-pressed="true"] {
-  color: var(--ui-on-brand);
+.material-preview-header .ui-button[aria-pressed="true"] {
+  color: var(--ui-on-action, var(--ui-on-brand));
   background: var(--ui-action);
 }
 
@@ -118,6 +118,12 @@
 .print-page[data-orientation="landscape"] {
   inline-size: 297mm;
   min-block-size: 210mm;
+}
+
+@media screen {
+  [data-theme="dark"] .material-preview:not(:empty) { background: var(--ui-paper); }
+  /* Die Blätter behalten dunkle Druckfarbe auf einem gedämpften Papierton. */
+  [data-theme="dark"] .material-preview .print-page { background: #d9e1dc; }
 }
 
 @supports (zoom: calc(1px / 1px)) {

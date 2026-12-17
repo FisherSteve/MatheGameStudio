@@ -26,9 +26,16 @@ Tippe auf einen Spielnamen, um direkt zu starten. Mit **Zurück** im Browser kom
 | Mit zwei Teams bis zum Finale spielen. Das erste Fragenpaket ist für Klasse 8. | [Quizduell Olymp](https://fishersteve.github.io/MatheGameStudio/spiele/quizduell-olymp/index.html?paket=quizduell-mathematik-ende-klasse-8-nrw) |
 | Eine geheime Figur mit Ja-Nein-Fragen finden. „Hat die Figur vier gleich lange Seiten?“ | [Wer bin ich?](https://fishersteve.github.io/MatheGameStudio/spiele/wer-bin-ich/index.html) |
 | An gleich langen Streifen zeigen, warum zwei Viertel genauso viel sind wie ein Halb. | [Bruchatelier](https://fishersteve.github.io/MatheGameStudio/spiele/bruchatelier/index.html) |
+| Gemeinsam knobeln. In jede Zeile, jede Spalte und jedes Farbgebiet gehört genau ein Tier. Die Tiere dürfen sich auch über Eck nicht berühren. | [Paws & Patches](https://fishersteve.github.io/MatheGameStudio/spiele/paws-patches/index.html) |
+
+**Eine Quizrunde vor den Ferien?** Öffne den [Ferienmodus 2.0 für Klasse 9](https://fishersteve.github.io/MatheGameStudio/spiele/mathe-jeopardy/index.html?paket=ferienmodus-klasse-9). Die ganze Klasse tippt per Handzeichen mit. Das Team am Zug gibt seine Antwort ab.
+
+**Schon Bingo-Karten ausgedruckt?** Wähle im Spiel **Ich habe schon Karten**. Bei einem neuen freien Kartensatz kannst du die Einstellungen vom Deckblatt übernehmen und nur den kurzen Startcode eintippen. Alternativ reicht der Spielcode allein.
 
 ## Praktische Helfer
 
+- **[Kreisdiagramme](https://fishersteve.github.io/MatheGameStudio/werkzeuge/kreisdiagramme/index.html)** – Wie viel vom Kreis brauchen 3 von 12 Kindern, die mit dem Fahrrad kommen? Wähle **Selbst rechnen**. Die Klasse kommt vom Bruch 3/12 über 0,25 und 25 % zum Winkel von 90°.
+- **[Spielvorlagen](https://fishersteve.github.io/MatheGameStudio/vorlagen/index.html)** – Suche eine passende Aufgabe oder ein Fragenpaket und wähle **Im Spiel öffnen**. Eigene Fragen kannst du für [Jeopardy](https://fishersteve.github.io/MatheGameStudio/spiele/mathe-jeopardy/erstellen/index.html) oder [Quizduell](https://fishersteve.github.io/MatheGameStudio/spiele/quizduell-olymp/erstellen/index.html) vorbereiten.
 - **[Materialcenter](https://fishersteve.github.io/MatheGameStudio/material/index.html)** – Drucke Bingo-Karten oder ein Bruch-Memory für die nächste Stunde aus.
 - **[Glücksrad](https://fishersteve.github.io/MatheGameStudio/werkzeuge/gluecksrad/index.html)** – Lose eine Zahl oder einen Begriff aus. Mit **Ohne Zurücklegen** kommt jedes Los nur einmal dran.
 - **[Secret Student](https://fishersteve.github.io/MatheGameStudio/werkzeuge/secret-student/index.html)** – Vereinbart ein gemeinsames Ziel. Erreicht die geheim ausgewählte Person das Ziel, verdient die Klasse einen Stern.
@@ -37,6 +44,8 @@ Tippe auf einen Spielnamen, um direkt zu starten. Mit **Zurück** im Browser kom
 
 ## Gut zu wissen
 
+**Was kann ich am Smartboard einstellen?** Das Studio startet dunkel. Oben auf der Startseite kannst du **Hell**, **Dunkel** oder **System** wählen. Die kleine Uhr zeigt die Uhrzeit des Geräts an. Sie läuft auch dann weiter, wenn das Spiel pausiert.
+
 **Geht das auch ohne Namen?** Ja. Bei **Alle sitzen!** reichen feste Sitznummern. Beim **Glücksrad** kannst du einfach Zahlen ziehen. Die Online-Version hat keinen Zugriff auf den Klassenordner deines Windows-Studios.
 
-**Wie finde ich das Studio wieder?** Speichere die [Startseite](https://fishersteve.github.io/MatheGameStudio/) als Lesezeichen. So kommst du auch nach einem Update über denselben Link zu allen Spielen.
+**Wie finde ich das Studio wieder?** Speichere die [Startseite](https://fishersteve.github.io/MatheGameStudio/) als Lesezeichen. Ist noch ein Spiel von gestern geöffnet, beende zuerst die Runde und lade die Seite neu. Die Kacheln führen zu den aktuellen Fassungen. Die früheren Spiele sind unten als **Originalversion** gekennzeichnet.

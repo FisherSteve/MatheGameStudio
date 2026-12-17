@@ -109,9 +109,17 @@ export function mountJeopardy(sourceData, { presetId, onTurn } = {}) {
   const all = E.questions(data);
   const curriculum = data.id === 'kernlehrplan-mathematik-rs-nrw' &&
     all.every(q => q.response?.type === 'choice' && q.response.correct.length === 1);
+  const holiday = ['ferienmodus-klasse-9', 'ferienmodus-klasse-9-v2'].includes(data.id) && all.every(q =>
+    q.response?.type === 'choice' && q.response.options.length === 4 && q.response.correct.length === 1);
+  const autoQuiz = curriculum || holiday;
   document.documentElement.classList.toggle('klp', curriculum);
-  $('moderation').hidden = curriculum;
+  document.documentElement.classList.toggle('ferien', holiday);
+  $('moderation').hidden = autoQuiz;
   $('quiz-help').hidden = !curriculum;
+  $('ferien-help').hidden = !holiday;
+  if (holiday) {
+    document.querySelector('header .eyebrow').textContent = 'Jeopardy · Letzte Stunde';
+  }
   if (curriculum) {
     document.querySelector('header .eyebrow').textContent = 'Jeopardy · Realschule NRW · Sekundarstufe I';
   }
@@ -206,7 +214,8 @@ export function mountJeopardy(sourceData, { presetId, onTurn } = {}) {
   renderTimerSettings();
   function node(tag, text, cls) { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; }
   function button(text, action, cls) { const b = node('button', text, cls); b.type = 'button'; b.addEventListener('click', action); return b; }
-  const colors = ['#2ec4b6', '#ff9b78', '#bda0ee', '#7ae582', '#ffd166'];
+  const colors = holiday ? ['#6be4d3', '#ff9e92', '#c4afff', '#89ceff', '#ffd371']
+    : ['#2ec4b6', '#ff9b78', '#bda0ee', '#7ae582', '#ffd166'];
   $('board').style.setProperty('--category-count', data.categories.length);
   const tiles = {};
   data.categories.forEach((c, i) => {
@@ -242,8 +251,8 @@ export function mountJeopardy(sourceData, { presetId, onTurn } = {}) {
       const b = tiles[q.id]; b.disabled = used || inputLocked; b.classList.toggle('used', used); b.textContent = used ? '✓' : String(q.points);
       if (used) b.appendChild(node('small', 'Gespielt'));
     });
-    $('progress').textContent = state.history.length + ' / ' + all.length + ' gespielt' + (state.history.length < all.length && !curriculum ? ' · Am Zug: ' + state.names[E.turn(state)] : '');
-    if (curriculum) $('progress').style.setProperty('--played', (100 * state.history.length / all.length) + '%');
+    $('progress').textContent = state.history.length + ' / ' + all.length + ' gespielt' + (state.history.length < all.length && !autoQuiz ? ' · Am Zug: ' + state.names[E.turn(state)] : '');
+    if (autoQuiz) $('progress').style.setProperty('--played', (100 * state.history.length / all.length) + '%');
     $('undo').disabled = !state.history.length;
     Array.from($('teams').children).forEach((t, i) => { t.classList.toggle('active', state.history.length < all.length && i === E.turn(state)); });
     const turnText = state.history.length === all.length ? 'Alle Karten gespielt!' : state.names[E.turn(state)] + ' ist dran';
@@ -293,6 +302,8 @@ export function mountJeopardy(sourceData, { presetId, onTurn } = {}) {
     if (wasFeedback) {
       if (inputLocked) return;
       pendingFeedback = null; save();
+      $('feedback-table').replaceChildren();
+      $('feedback-table').hidden = true;
     }
     stopMusic();
     stopTimer();
@@ -305,6 +316,32 @@ export function mountJeopardy(sourceData, { presetId, onTurn } = {}) {
     else focus.focus();
     reportTurn(change);
   }
+  function makeTable({ headers, rows, caption }, solution = false) {
+    const table = node('table'), head = table.createTHead().insertRow(), body = table.createTBody();
+    table.createCaption().textContent = solution ? caption || 'Zur Lösung' : 'Angaben zur Aufgabe';
+    for (const title of headers) {
+      const th = node('th', title);
+      th.scope = 'col';
+      head.append(th);
+    }
+    for (const values of rows) {
+      const tr = body.insertRow();
+      values.forEach((value, i) => {
+        const rowHeader = solution && i === 0;
+        const cell = node(rowHeader ? 'th' : 'td', value);
+        if (rowHeader) cell.scope = 'row';
+        if (solution && (value === '✅' || value === '❌')) {
+          const icon = node('span', value);
+          icon.setAttribute('role', 'img');
+          icon.setAttribute('aria-label', value === '✅' ? 'Wahr' : 'Falsch');
+          cell.replaceChildren(icon);
+          if (value === '✅') tr.classList.add('statement-true');
+        }
+        tr.append(cell);
+      });
+    }
+    return table;
+  }
   function openQuestion(q) {
     if (view || inputLocked || state.history.some(e => e.id === q.id)) return;
     current = q; revealed = false; questionResolved = false; inputValue=''; choices=[];
@@ -312,15 +349,8 @@ export function mountJeopardy(sourceData, { presetId, onTurn } = {}) {
     $('meta').textContent = state.names[selected]+' ist dran · '+data.categories.find(c => c.questions.includes(q)).title + ' · ' + q.points + ' Punkte';
     $('answer').textContent = q.answer; $('explanation').textContent = q.explanation; $('teacher-note').textContent = q.teacherNote || '';
     $('notes').hidden = true; $('notes-toggle').setAttribute('aria-expanded', 'false');
-    $('question-table').textContent = '';
-    if (q.table) {
-      const table = node('table'), head = node('thead'), row = node('tr'), body = node('tbody');
-      table.appendChild(node('caption', 'Angaben zur Aufgabe'));
-      q.table.headers.forEach(h => { const th = node('th', h); th.scope = 'col'; row.appendChild(th); });
-      head.appendChild(row); table.appendChild(head);
-      q.table.rows.forEach(r => { const tr = node('tr'); r.forEach(v => tr.appendChild(node('td', v))); body.appendChild(tr); });
-      table.appendChild(body); $('question-table').appendChild(table);
-    }
+    $('question-table').replaceChildren();
+    if (q.table) $('question-table').append(makeTable(q.table));
     renderQuestion(); show('question', q.question, q.response&&q.response.type==='number'?'number-input':undefined);
     beginTimer(q.points);
     // Bei einer Pause (z. B. Lehrkräftehinweise) dieselbe Position fortsetzen.
@@ -339,9 +369,25 @@ export function mountJeopardy(sourceData, { presetId, onTurn } = {}) {
     $('grading').hidden=type!=='manual'&&!revealed;
     if(type==='number') { $('number-input').value=inputValue; $('number-unit').textContent=current.response.unit?'('+current.response.unit+')':''; }
     if(type==='choice') {
-      $('choice-help').textContent=current.response.correct.length===1?'Wählt eine Antwort.':'Wählt alle passenden Antworten.';
+      $('choice-help').textContent = holiday ? 'Zeigt auf drei euren Tipp mit 1–4 Fingern. Das Team am Zug gibt eine Antwort ab.'
+        : current.response.correct.length === 1 ? 'Wählt eine Antwort.' : 'Wählt alle passenden Antworten.';
       $('choices').textContent='';
-      choiceOrders.get(current.id).forEach((i,position)=>{const b=button(current.response.options[i],()=>{choices=current.response.correct.length===1?[i]:choices.includes(i)?choices.filter(x=>x!==i):choices.concat(i);renderQuestion();$('choices').children[position].focus();});b.dataset.optionIndex=i;b.setAttribute('aria-pressed',String(choices.includes(i)));$('choices').appendChild(b);});
+      choiceOrders.get(current.id).forEach((i, position) => {
+        const label = current.response.options[i];
+        const b = button(label, () => {
+          choices = current.response.correct.length === 1 ? [i]
+            : choices.includes(i) ? choices.filter(x => x !== i) : choices.concat(i);
+          renderQuestion();
+          $('choices').children[position].focus();
+        });
+        if (holiday) {
+          b.dataset.vote = position + 1;
+          b.setAttribute('aria-label', (position + 1) + ' · ' + label);
+        }
+        b.dataset.optionIndex = i;
+        b.setAttribute('aria-pressed', String(choices.includes(i)));
+        $('choices').appendChild(b);
+      });
     }
     $('submit-response').disabled=type==='number'?E.canonicalNumber(inputValue)===null:!choices.length;
     $('correct').textContent = state.names[selected] + ' · Richtig';
@@ -393,12 +439,16 @@ export function mountJeopardy(sourceData, { presetId, onTurn } = {}) {
     const before = E.scores(data, Object.assign({}, state, {history:state.history.slice(0,-1)}))[result.team];
     const delta = E.scores(data,state)[result.team] - before;
     $('feedback-score').textContent = (delta > 0 ? '+' : delta < 0 ? '−' : '') + Math.abs(delta) + ' Punkte für ' + team;
-    const review = curriculum || !result.correct;
+    const review = autoQuiz || !result.correct;
     $('feedback-review').hidden = !review;
     $('feedback-answer').textContent = review ? q.answer : '';
     $('feedback-choice').hidden = !choiceNote;
     $('feedback-choice-note').textContent = choiceNote;
     $('feedback-explanation').textContent = review ? q.explanation : '';
+    const detail = $('feedback-table');
+    detail.replaceChildren();
+    detail.hidden = !review || !q.solutionTable;
+    if (!detail.hidden) detail.append(makeTable(q.solutionTable, true));
     if (curriculum && q.explanation.includes('\nKLP · ')) {
       const start = q.explanation.indexOf('\nKLP · ');
       $('feedback-explanation').replaceChildren(q.explanation.slice(0, start),
@@ -460,7 +510,7 @@ export function mountJeopardy(sourceData, { presetId, onTurn } = {}) {
     $('allow-negative-scores').checked=state.scoring.allowNegativeScores;
     $('subtract-on-wrong').disabled=state.history.length>0;
     $('allow-negative-scores').disabled=state.history.length>0||!state.scoring.subtractOnWrong;
-    $('scoring-help').textContent=state.history.length?'Die Wertung bleibt im laufenden Spiel fest. Für Änderungen zuerst zurücksetzen.':'Optional: Bei falschen Antworten den Kartenwert abziehen. Ohne Freigabe negativer Werte stoppt der Punktestand bei 0.';
+    $('scoring-help').textContent=state.history.length?'Die Wertung bleibt im laufenden Spiel fest. Für Änderungen zuerst zurücksetzen.':'Bei aktivem Punktabzug kostet eine falsche Antwort den Kartenwert. Ohne negative Punktestände endet der Abzug bei 0.';
   }
   ['subtract-on-wrong','allow-negative-scores'].forEach(id=>on($(id), 'change',()=>{
     if(state.history.length) {renderScoring();return;}
@@ -470,7 +520,7 @@ export function mountJeopardy(sourceData, { presetId, onTurn } = {}) {
   }));
   on($('close'), 'click', () => close());
   on($('settings'), 'click', menu);
-  on($('teacher-tools-enabled'), 'change',()=>{teacherTools=!curriculum && $('teacher-tools-enabled').checked;});
+  on($('teacher-tools-enabled'), 'change',()=>{teacherTools=!autoQuiz && $('teacher-tools-enabled').checked;});
   on($('add-team'), 'click',()=>{if(state.history.length||state.names.length>=6)return;state.names.push('Team '+(state.names.length+1));save();render();menu();$('add-team').focus();});
   on($('remove-team'), 'click',()=>{if(state.history.length||state.names.length<=2)return;state.names.pop();save();render();menu();$('remove-team').focus();});
   on($('reveal'), 'click', reveal); on($('notes-toggle'), 'click', notes);

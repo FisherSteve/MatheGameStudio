@@ -3,7 +3,7 @@ import React from './vendor/react.js'
 import { GAME_MODES } from './content.js'
 import { Icon } from './controls.jsx'
 import { exportBlankBingoPdf } from './pdf.js'
-import { availableNumbers, boardNumber, selfFillOptions, selfFillPresets } from './self-fill.js'
+import { availableNumbers, boardNumber, checkSelfFillLine, selfFillOptions, selfFillPresets } from './self-fill.js'
 import './self-fill.css'
 
 const modes = [...new Set(selfFillPresets.map(item => item.mode))]
@@ -101,6 +101,13 @@ export function SelfFillSetup({ draft, setDraft, onShow }) {
   </div>
 }
 
+function numberGrid(numbers, count = numbers.length) {
+  return {
+    '--columns': Math.min(count, Math.ceil(Math.sqrt(numbers.length))),
+    '--digits': Math.max(3, ...numbers.map(n => n.length)),
+  }
+}
+
 export function SelfFillBoard({ round, history, onStart, onBack }) {
   const { numbers, mode, params: { grid } } = round
   const cells = grid * grid
@@ -108,7 +115,6 @@ export function SelfFillBoard({ round, history, onStart, onBack }) {
   const drawn = new Set(history.map(task => boardNumber(task, mode)))
   const shown = checking ? numbers.filter(n => drawn.has(n)) : numbers
   const misses = [...drawn].filter(n => !numbers.includes(n))
-  const columns = Math.min(shown.length, Math.ceil(Math.sqrt(numbers.length)))
   const notation = mode === 'percentages' ? 'Übernimm auch % und € genau wie gezeigt.'
     : mode === 'fractions' ? 'Schreibe die Brüche genau so ab.' : ''
   return <div className="fill-board">
@@ -116,13 +122,77 @@ export function SelfFillBoard({ round, history, onStart, onBack }) {
       ? 'Trage alle ' + cells + ' Zahlen ein.' : 'Wähle ' + cells + ' aus ' + numbers.length + ' Zahlen.'}</h2>
     <p>{checking ? 'Vergleicht die markierten Felder eurer Bingo-Reihe mit diesen Ergebnissen.'
       : 'Verteile die Zahlen frei. Jeden Eintrag nur einmal. ' + notation}</p>
-    {shown.length ? <ul className={checking ? 'checked-numbers' : 'choice-numbers'}
-      style={{ '--columns': columns, '--digits': Math.max(3, ...numbers.map(n => n.length)) }}>
+    {shown.length ? <ul className={checking ? 'checked-numbers' : 'choice-numbers'} style={numberGrid(numbers, shown.length)}>
       {shown.map(n => <li key={n}>{n}</li>)}
     </ul> : <strong>Noch keine Tafelzahl gezogen.</strong>}
     {misses.length > 0 && <p>Ohne Treffer auf den Karten <b>{misses.join(' · ')}</b></p>}
     <button className="next-action" onClick={checking ? onBack : onStart}>
       <Icon name="play" />{checking ? 'Weiterrechnen' : 'Runde starten'}
     </button>
+  </div>
+}
+
+export function SelfFillLineCheck({ round, history, onBack }) {
+  const { numbers, params: { grid } } = round
+  const [picked, setPicked] = React.useState([])
+  const [result, setResult] = React.useState(null)
+  const title = React.useRef(null)
+  const complete = picked.length === grid
+  const celebrating = result === 'celebrating'
+
+  // Ein zweiter Tipp an derselben Stelle darf die Bestätigung nicht sofort schließen.
+  React.useEffect(() => {
+    if (!celebrating) return
+    title.current.focus({ preventScroll: true })
+    const timer = window.setTimeout(() => setResult('won'), 400)
+    return () => window.clearTimeout(timer)
+  }, [celebrating])
+
+  function choose(next) {
+    setResult(null)
+    setPicked(next)
+  }
+
+  function checkLine() {
+    setResult(checkSelfFillLine(round, history, picked) ? 'celebrating' : 'miss')
+  }
+
+  const won = celebrating || result === 'won'
+  return <div className="fill-board fill-line">
+    {won ? <div className="fill-celebration" role="status">
+      <div className="fill-confetti" aria-hidden="true">
+        {Array.from({ length: 28 }, (_, i) => <i key={i} style={{
+          left: (i * 37 % 98) + '%', animationDelay: (i % 7) * 55 + 'ms',
+        }} />)}
+      </div>
+      <h2 ref={title} tabIndex={-1}><Icon name="trophy" />Bingo!</h2>
+      <div className="fill-winning-line">{picked.map(n => <span key={n}>{n}</span>)}</div>
+      <p>Alle {grid} Zahlen wurden gezogen. Prüft die Anordnung auf der Karte.</p>
+    </div> : <>
+      <h2>Wähle die {grid} vorgelesenen Zahlen.</h2>
+      <p role="status" aria-atomic="true">
+        {result === 'miss' ? <><b>Noch kein Bingo.</b> Mindestens eine Zahl wurde noch nicht gezogen.</>
+          : <>{picked.length} von {grid} gewählt · Zum Abwählen erneut antippen.</>}
+      </p>
+      <ul className="fill-pick" aria-label="Tafelzahlen" style={numberGrid(numbers)}>
+        {numbers.map((n, i) => {
+          const selected = picked.includes(n)
+          return <li key={n}>
+            <button autoFocus={i === 0} aria-label={n} aria-pressed={selected} disabled={complete && !selected}
+              onClick={() => choose(selected ? picked.filter(value => value !== n) : [...picked, n])}>
+              {n}
+            </button>
+          </li>
+        })}
+      </ul>
+    </>}
+    <div className="fill-line-actions">
+      {won
+        ? <button className="next-action" disabled={celebrating} onClick={() => choose([])}>Weitere Reihe prüfen</button>
+        : <button className="next-action" disabled={!complete} onClick={checkLine}>
+            <Icon name="check" />Reihe prüfen
+          </button>}
+      <button className="s6-secondary" disabled={celebrating} onClick={onBack}><Icon name="play" />Weiterrechnen</button>
+    </div>
   </div>
 }

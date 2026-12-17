@@ -72,9 +72,13 @@ function importSet(cardSet) {
   return presetFromSet(cardSet, `satz-${cardSet.fingerprint}`, title)
 }
 
+export function isBingoGameCode(value) {
+  return typeof value === 'string' && /^(B4|MB3)/i.test(value.replace(/[\s-]/g, ''))
+}
+
 function importLegacy(value) {
   if (typeof value === 'string') {
-    if (/^(B4|MB3)/i.test(value.replace(/[\s-]/g, ''))) return importSet(parseGameCode(value))
+    if (isBingoGameCode(value)) return importSet(parseGameCode(value))
     return null
   }
   if (!isRecord(value)) return null

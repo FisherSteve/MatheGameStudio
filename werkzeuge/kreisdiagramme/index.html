@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kreisdiagramme · Mathe Game Studio</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <a id="back" class="icon" aria-label="Zur Studio-Übersicht" title="Zur Studio-Übersicht" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        </a>
+        <svg class="logo" aria-hidden="true" viewBox="0 0 40 40">
+          <path fill="#00887d" d="M18 3a17 17 0 1 0 17 19H18Z"/>
+          <path fill="#ffa830" d="M21 1v18h18A18 18 0 0 0 21 1"/>
+          <path fill="#86c8f9" d="M18 25 8 35a17 17 0 0 0 26-10Z"/>
+        </svg>
+        <div>
+          <h1>Kreisdiagramme</h1>
+          <studio-clock></studio-clock>
+        </div>
+      </div>
+      <div class="modes" role="group" aria-label="Modus">
+        <button id="show" aria-pressed="true">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>
+          Zeigen
+        </button>
+        <button id="practice" aria-pressed="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 21 1-5L17 3q2-2 4 0t0 4L8 20ZM14 6l4 4"/></svg>
+          Selbst rechnen
+        </button>
+        <button id="draw" aria-pressed="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 18 12 7l11 11ZM6 18v-2m3 2v-3m3 3v-6m3 6v-3m3 3v-2"/></svg>
+          Zeichnen
+        </button>
+      </div>
+      <div class="actions">
+        <button type="button" class="icon" data-turn-picker aria-haspopup="dialog" aria-label="Wer ist dran?" title="Wer ist dran?">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="8" cy="7" r="3.5"/><path d="M1.5 20v-1a6.5 6.5 0 0 1 13 0v1M15 7a3.3 3.3 0 1 1 5 2.8c-1.6.9-1.8 1.4-1.8 3m0 3.3v.15"/></svg>
+          <span>Wer ist dran?</span>
+        </button>
+        <button id="help" class="icon" aria-label="Hilfe" title="Hilfe">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.2Q12 12.5 12 14m0 3v.1"/></svg>
+        </button>
+        <button id="fullscreen" class="icon" aria-label="Vollbild" title="Vollbild">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+        </button>
+      </div>
+    </header>
+    <p id="screen-error" role="status"></p>
+
+    <main>
+      <section id="board" aria-label="Kreisdiagramm">
+        <div class="dataset">
+          <select id="example" aria-label="Datensatz"></select>
+          <button id="edit" aria-haspopup="dialog" aria-label="Daten bearbeiten" title="Daten bearbeiten">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 21 1-5L17 3q2-2 4 0t0 4L8 20ZM14 6l4 4"/></svg>
+            <span>Daten bearbeiten</span>
+          </button>
+          <div class="total">Gesamt <strong id="total"></strong></div>
+        </div>
+        <div class="plot">
+          <div id="reading" hidden>
+            <span>Winkel</span>
+            <strong id="current"></strong>
+          </div>
+          <div id="canvas">
+            <svg id="pie" viewBox="-300 -300 600 600" aria-hidden="true"></svg>
+            <button type="button" id="grip" role="slider" aria-label="Winkel ziehen" aria-describedby="draw-hint"
+              aria-valuemin="0" aria-valuemax="360" aria-valuenow="0" hidden>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6"/></svg>
+            </button>
+          </div>
+          <div id="blank" hidden>
+            <strong id="given"></strong>
+            <span id="blank-note"></span>
+          </div>
+        </div>
+        <div id="drawing" hidden>
+          <strong id="draw-title"></strong>
+          <div class="adjust">
+            <button data-change="-10">−10°</button>
+            <button data-change="-1">−1°</button>
+            <button data-change="0" aria-label="Winkel auf 0 Grad zurücksetzen">0°</button>
+            <button data-change="1">+1°</button>
+            <button data-change="10">+10°</button>
+          </div>
+          <div class="draw-actions">
+            <label><input id="instrument" type="checkbox" checked>Geodreieck</label>
+            <label><input id="live" type="checkbox" checked>Gradzahl</label>
+            <button id="confirm-angle" class="ui-button" aria-label="Zeichnung prüfen"><span>Zeichnung</span> prüfen</button>
+          </div>
+          <div class="draw-message">
+            <p id="draw-error" role="alert"></p>
+            <p id="draw-scale"></p>
+            <p id="draw-hint"></p>
+          </div>
+        </div>
+        <div id="draw-result" hidden></div>
+        <div class="mobile-jump">
+          <strong id="selection"></strong>
+          <button id="to-work">Rechenweg ↓</button>
+        </div>
+        <div class="tools">
+          <div class="rotation" role="group" aria-label="Diagramm drehen">
+            <button data-rotate="-15" aria-label="15 Grad nach links drehen">−15°</button>
+            <button data-rotate="0" title="Basis nach oben setzen" aria-label="Basis nach oben setzen">Basis <span id="base"></span></button>
+            <button data-rotate="15" aria-label="15 Grad nach rechts drehen">+15°</button>
+          </div>
+          <label><input id="arc" type="checkbox" checked>Winkelbogen</label>
+          <label><input id="ticks" type="checkbox">Skala</label>
+        </div>
+        <fieldset id="options">
+          <legend>Beschriftung im Kreis</legend>
+        </fieldset>
+        <p id="fallback" hidden>Weitere Angaben findest du in der farbigen Tabelle.</p>
+      </section>
+
+      <div id="details">
+        <section class="panel" id="data" aria-label="Häufigkeitstabelle">
+          <div class="heading">
+            <h2>Häufigkeiten</h2>
+            <span id="pick">Wähle eine Kategorie.</span>
+            <label id="manual-option" hidden><input type="checkbox" id="manual">Selbst zeichnen</label>
+            <button id="restart" hidden>Neu üben</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th scope="col">Kategorie</th><th scope="col">Anzahl</th><th scope="col">Bruch</th>
+                <th scope="col">Dezimal</th><th scope="col">Prozent</th><th scope="col">Winkel</th></tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <p id="rounding" hidden></p>
+        </section>
+
+        <section class="panel" id="work" aria-labelledby="heading">
+          <div class="heading">
+            <h2 id="heading" tabindex="-1"><span class="dot"></span><span id="name"></span></h2>
+            <span id="position"></span>
+          </div>
+          <p id="rest-sum" hidden></p>
+          <div id="work-result">
+            <p id="feedback" role="status" tabindex="-1"></p>
+            <button id="next" class="ui-button" hidden>Nächste Kategorie →</button>
+          </div>
+          <div id="draw-task" hidden>
+            <p id="draw-precision" hidden></p>
+            <div id="draw-instructions">
+              <p>Ziehe den Griff im Uhrzeigersinn oder nutze die Gradtasten.</p>
+              <p>Über 180° dreht sich das Geodreieck um. Addiere die zweite Messung zu 180°.</p>
+            </div>
+            <button id="auto-draw">Automatisch einzeichnen</button>
+          </div>
+          <div id="solution"></div>
+          <form id="exercise" hidden>
+            <label id="question" for="answer"></label>
+            <p id="hint"></p>
+            <div class="answer-line">
+              <input id="answer" inputmode="none" autocomplete="off" spellcheck="false" aria-describedby="hint error" maxlength="24">
+              <span id="unit"></span>
+              <button class="ui-button">Prüfen</button>
+              <button type="button" id="reveal">Aufdecken</button>
+            </div>
+            <p id="error" role="alert"></p>
+            <div id="keypad"></div>
+          </form>
+          <button id="to-chart">Zum Diagramm ↑</button>
+        </section>
+      </div>
+    </main>
+
+    <dialog id="editor" class="ui-dialog" aria-labelledby="edit-title">
+      <form id="edit-form">
+        <h2 id="edit-title">Daten bearbeiten</h2>
+        <p>Trage bis zu zwölf Kategorien und ihre absoluten Häufigkeiten ein. Verwende keine Namen von Personen.</p>
+        <p id="replace" class="ui-note" hidden>„Übernehmen“ ersetzt deinen bisherigen eigenen Datensatz und beginnt die Übung dafür neu.</p>
+        <label>Titel<input id="title" maxlength="40" autocomplete="off"></label>
+        <div class="columns"><span>Kategorie</span><span>Anzahl</span></div>
+        <div id="entries"></div>
+        <button id="add" type="button">+ Kategorie</button>
+        <p id="edit-error" role="alert"></p>
+        <div class="actions">
+          <button type="button" id="cancel">Abbrechen</button>
+          <button class="ui-button">Übernehmen</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="guide" class="ui-dialog" aria-labelledby="guide-title">
+      <h2 id="guide-title">Vom Datensatz zum Kreis</h2>
+      <p>Wähle ein Beispiel oder ändere unter <strong>Daten bearbeiten</strong> die Kategorien und Anzahlen. „Übernehmen“ ersetzt deine eigenen Daten und startet die Rechnung neu. Die Daten bleiben nur auf dieser Seite.</p>
+      <p><strong>Zeigen</strong> öffnet das ganze Diagramm. Tippe auf einen Sektor oder wähle seine Tabellenzeile, um den Rechenweg zu sehen. Bei engen Sektoren hilft die Tabelle als Legende.</p>
+      <p><strong>Selbst rechnen</strong> beginnt mit einem leeren Kreis. Gib einen Bruch mit / ein. Berechne dann Dezimalzahl, Prozentanteil und Mittelpunktswinkel. „Aufdecken“ zeigt nur den aktuellen Schritt. Die Sektoren entstehen im Uhrzeigersinn in der Reihenfolge der gelösten Kategorien.</p>
+      <p><strong>Selbst zeichnen</strong> ergänzt die Rechnung um einen Zeichenschritt. Im Modus <strong>Zeichnen</strong> ist die Tabelle bereits ausgefüllt. Das Geodreieck liegt am letzten Schenkel an. Ziehe den Griff oder nutze die Tasten. Die Pfeiltasten ändern um 1°, Bild auf und ab um 10°, Pos1 und Ende setzen 0° und 360°. Enter prüft am Griff. Die Gradzahl lässt sich zum Ablesen verdecken.</p>
+      <p>Die orange Zahl zeigt deinen Winkel. Zeichne auf ganze Grad gerundet. Unter <strong>Zeichnen</strong> füllt sich der letzte Sektor automatisch, sobald der vorletzte stimmt. Bei <strong>Selbst rechnen</strong> ziehst du die bisherigen Winkel von 360° ab. Kategorien mit Anzahl 0 behalten 0°.</p>
+      <p>Rechne mit dem genauen Bruch. Runde Dezimalzahlen auf vier und Prozentwerte auf zwei Nachkommastellen, Winkel auf ganze Grad. Bei einer 5 an der nächsten Stelle rundest du auf. Gerundete Prozentwerte können zusammen von 100 % abweichen. Wenn durch Rundung ein schmaler Sektor verschwinden könnte, zeigt die Grafik die genauen Anteile.</p>
+      <p>Die Basis beginnt oben. Die Skala markiert alle 5°, lange Striche alle 30°. Mit Tab erreichst du alle Tasten und Kategorien. Enter prüft die Antwort, F2 öffnet bei eigenen Daten die Bildschirmtasten. Escape schließt Dialoge.</p>
+      <form method="dialog"><button class="ui-button">Verstanden</button></form>
+    </dialog>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

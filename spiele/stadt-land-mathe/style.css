@@ -1,3 +1,11 @@
+  .view-actions { display: flex; align-items: center; gap: .85rem; }
+  @media (max-width: 27rem) {
+    header .topbar { column-gap: .4rem; }
+    .view-actions { gap: .45rem; }
+  }
+  @media (max-width: 24rem) {
+    header .brand .mark { display: none; }
+  }
   :root {
     color-scheme: light;
     --ink: #173a32;
@@ -348,4 +356,55 @@
   }
   @media (min-width: 760px) and (min-height: 480px) and (max-height: 650px) {
     .fullscreen-layout .play-grid { --fullscreen-stage-height: max(20rem, 58svh) }
+  }
+
+  @media screen {
+    :root[data-theme="dark"] {
+      --ink: var(--ui-ink);
+      --muted: var(--ui-muted);
+      --background: var(--ui-paper);
+      --soft: var(--ui-soft);
+      --line: var(--ui-line);
+      --yellow-light: #514226;
+    }
+
+    :root[data-theme="dark"] :is(.source a, .top-action, .secondary:enabled,
+        .review-rounds button, .graph-answer, .graph-instructions strong, .board thead th) {
+      color: var(--ui-action);
+    }
+    :root[data-theme="dark"] :is(.top-action, .secondary:enabled, .grades button, .review-rounds button,
+        select, .time-input, .operation-pair input, .natural-config) {
+      border-color: var(--ui-field-line);
+    }
+    :root[data-theme="dark"] :is(.grades, .review-rounds) button:hover {
+      border-color: var(--ui-action);
+      background: var(--soft);
+    }
+    :root[data-theme="dark"] .steps li[aria-current],
+    :root[data-theme="dark"] :is(.grades, .review-rounds) button[aria-pressed="true"] {
+      border-color: var(--ui-action);
+      background: var(--ui-action);
+      color: var(--deep);
+    }
+    :root[data-theme="dark"] select {
+      background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+        linear-gradient(135deg, currentColor 50%, transparent 50%);
+    }
+    :root[data-theme="dark"] :is(.field-error, .natural-status.invalid, .graph-instructions.stopped strong) {
+      color: #ffba97;
+    }
+
+    /* Die Miniatur folgt dem Bildschirmmodus. Das PDF bleibt auf weißem Papier. */
+    :root[data-theme="dark"] .pdf-page { background: var(--background); }
+    :root[data-theme="dark"] :is(.mini-name, .mini-bottom, .mini-grid small, .board .placeholder) { color: var(--muted); }
+    :root[data-theme="dark"] .mini-grid :is(th, td) { border-color: #69847b; }
+    :root[data-theme="dark"] .mini-grid thead th { background: var(--soft); }
+    :root[data-theme="dark"] .mini-grid .row-head,
+    :root[data-theme="dark"] .mini-grid tr:nth-child(even) td { background: var(--paper); }
+
+    :root[data-theme="dark"] .graph-surface.concealed span { background: var(--paper); }
+    :root[data-theme="dark"] .board .row-head { background: var(--soft); }
+    :root[data-theme="dark"] .board tbody tr:nth-child(even) { background: #223631; }
+    :root[data-theme="dark"] .board tr.current :is(th, td) { background: var(--yellow-light); }
+    :root[data-theme="dark"] .board.copy-board thead th:not(:first-child) { color: var(--yellow); }
   }

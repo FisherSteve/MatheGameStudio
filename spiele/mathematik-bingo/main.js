@@ -1,3 +1,5 @@
+import '../../src/ui/appearance.js';
+import '../../src/ui/wall-clock.js'
 import React from './vendor/react.js'
 import { createRoot } from './vendor/react-dom.js'
 import '../../src/ui/foundation.css'

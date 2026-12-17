@@ -7,7 +7,7 @@
     "Team 2"
   ],
   "rules": {
-    "subtractOnWrong": false,
+    "subtractOnWrong": true,
     "takeover": false
   },
   "categories": [

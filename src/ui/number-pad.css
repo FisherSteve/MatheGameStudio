@@ -27,3 +27,17 @@
 @media (hover: hover) {
   .studio-pad > button[type="button"]:hover:not(:active) { background: #d7edeb; }
 }
+@media screen {
+  :root:is(.dark, [data-theme="dark"]) .studio-pad > button[type="button"] {
+    color: #f0f7f3;
+    background: #2b433d;
+    border-color: #8ca69c;
+  }
+  :root:is(.dark, [data-theme="dark"]) .studio-pad > button[aria-label] {
+    color: #9ce7c7;
+    background: #17352f;
+  }
+  :root:is(.dark, [data-theme="dark"]) .studio-pad > button[type="button"]:hover:not(:active) { background: #39574f; }
+  :root:is(.dark, [data-theme="dark"]) .studio-pad > button[type="button"]:active { color: #102e24; background: #9ce7c7; }
+  :root:is(.dark, [data-theme="dark"]) .studio-pad > button:focus-visible { outline-color: #ffd275; }
+}

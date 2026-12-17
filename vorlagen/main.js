@@ -1,3 +1,4 @@
+import { withAppearance } from '../src/ui/appearance.js';
 import '../src/ui/foundation.css';
 import '../src/ui/touch-input.js';
 import './style.css';
@@ -101,7 +102,7 @@ function select(preset, source) {
   remove.hidden = source !== 'stored';
   open.hidden = draft;
   if (draft) open.removeAttribute('href');
-  else open.href = `../spiele/${preset.gameId}/index.html?vorlage=${encodeURIComponent(preset.id)}`;
+  else open.href = withAppearance(`../spiele/${preset.gameId}/index.html?vorlage=${encodeURIComponent(preset.id)}`);
 }
 
 function selectedPreset() {

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-theme="dark">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,17 +8,20 @@
   <body>
     <header id="top">
       <div class="page row">
-        <h1 tabindex="-1">
-          <svg aria-hidden="true" viewBox="0 0 48 48">
-            <g stroke="currentColor" stroke-width="2.6" stroke-linejoin="round">
-              <circle cx="24" cy="26" r="20" fill="#ffcc5e"/>
-              <path d="M24 26 6.68 16A20 20 0 0 1 24 6ZM24 26v20A20 20 0 0 1 6.68 36ZM24 26l17.32-10a20 20 0 0 1 0 20Z" fill="#50cfbc"/>
-              <circle cx="24" cy="26" r="5" fill="#fff"/>
-              <path d="M17 2H31L24 15Z" fill="#ff755d"/>
-            </g>
-          </svg>
-          Glücksrad
-        </h1>
+        <div class="wheel-title">
+          <h1 tabindex="-1">
+            <svg aria-hidden="true" viewBox="0 0 48 48">
+              <g stroke="currentColor" stroke-width="2.6" stroke-linejoin="round">
+                <circle cx="24" cy="26" r="20" fill="#ffcc5e"/>
+                <path d="M24 26 6.68 16A20 20 0 0 1 24 6ZM24 26v20A20 20 0 0 1 6.68 36ZM24 26l17.32-10a20 20 0 0 1 0 20Z" fill="#50cfbc"/>
+                <circle cx="24" cy="26" r="5" fill="#fff"/>
+                <path d="M17 2H31L24 15Z" fill="#ff755d"/>
+              </g>
+            </svg>
+            Glücksrad
+          </h1>
+          <studio-clock></studio-clock>
+        </div>
         <div class="nav">
           <a id="back" class="quiet" hidden>
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 5 3 12l7 7M3 12h18"/></svg>
@@ -109,7 +112,10 @@
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg>
             Ende
           </button>
-          <p id="mode"></p>
+          <div class="wheel-caption">
+            <p id="mode"></p>
+            <studio-clock></studio-clock>
+          </div>
           <label class="motion">
             <span>Bewegung</span>
             <select id="motion" aria-label="Bewegung">

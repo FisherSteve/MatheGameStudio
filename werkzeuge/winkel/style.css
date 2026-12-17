@@ -31,8 +31,8 @@ button, .icon, .options label {
   min-width: 48px;
   padding: .3em .65em;
   gap: .5em;
-  background: white;
-  border: 1px solid #c5d5d9;
+  background: var(--ui-surface);
+  border: 1px solid var(--angle-border, #c5d5d9);
   border-radius: var(--ui-control-radius);
   color: var(--ui-ink);
   font: inherit;
@@ -44,8 +44,8 @@ button.ui-button { min-height: max(3.35rem, var(--control)); }
 button:active { box-shadow: inset 0 0 0 2px var(--ui-action); }
 @media (hover: hover) {
   button:not(.ui-button):not([aria-pressed=true]):hover, .icon:hover, .options label:hover {
-    background: #eaf3f3;
-    border-color: #9fbdbc;
+    background: var(--angle-hover, #eaf3f3);
+    border-color: var(--angle-hover-line, #9fbdbc);
   }
 }
 svg:not(#figure) {
@@ -71,7 +71,7 @@ svg:not(#figure) {
   height: var(--header);
   padding-inline: var(--pad);
   justify-content: space-between;
-  background: white;
+  background: var(--ui-surface);
   border-bottom: 1px solid var(--ui-line);
 }
 .brand, .actions { gap: .45em; }
@@ -249,7 +249,7 @@ main { display: flex; align-items: flex-start; }
   justify-content: center;
   flex-wrap: wrap;
   gap: .55em;
-  background: white;
+  background: var(--ui-surface);
   margin-top: var(--unit);
   padding: var(--unit) .6em;
   margin-bottom: calc(-1 * var(--unit));
@@ -264,7 +264,7 @@ main { display: flex; align-items: flex-start; }
   width: clamp(22.8rem, 30vw, 34rem);
   min-height: calc(100dvh - var(--header));
   padding: .5em var(--pad);
-  background: white;
+  background: var(--ui-surface);
   border-left: 1px solid var(--ui-line);
 }
 #tools section { padding-block: var(--unit); }
@@ -344,6 +344,57 @@ form { gap: .55em; }
 .ui-dialog { width: min(36rem, 94vw); }
 .ui-dialog p { margin: .85em 0; line-height: 1.45; }
 .ui-dialog button { width: 100%; }
+
+@media screen {
+  :root[data-theme="dark"] {
+    --angle-border: var(--ui-field-line);
+    --angle-hover: #35554e;
+    --angle-hover-line: var(--ui-action);
+    --orange: #ffb973;
+    --dial-face: #101d1c;
+  }
+  [data-theme="dark"] .modes { background: var(--ui-paper); }
+  [data-theme="dark"] .modes [aria-pressed=true] {
+    background: var(--ui-action);
+    color: var(--ui-on-action);
+  }
+  [data-theme="dark"] .steps button,
+  [data-theme="dark"] .presets [aria-pressed=true],
+  [data-theme="dark"] #toggle[aria-expanded=true] {
+    background: var(--ui-soft);
+    color: var(--ui-action);
+  }
+  [data-theme="dark"] :is(#direction, #board.entering #next, .topbar [data-turn-picker]) {
+    color: var(--ui-action);
+  }
+  [data-theme="dark"] .number input { background: var(--ui-paper); }
+  [data-theme="dark"] .options input:not(:checked) { background: var(--ui-field-line); }
+  [data-theme="dark"] .options input::after { background: var(--ui-paper); }
+
+  /* Die Teilstriche liegen außerhalb der Winkelöffnung. Bezugsstrahlen und
+     Gradzahl müssen auf der freien wie auf der markierten Fläche lesbar sein. */
+  [data-theme="dark"] #board {
+    background-image: radial-gradient(circle, #304641 1px, transparent 1.2px);
+  }
+  [data-theme="dark"] .paper { fill: #203839; stroke: #527372; }
+  [data-theme="dark"] .rim { fill: var(--dial-face); stroke: #82a6a6; }
+  [data-theme="dark"] #scale .minor { stroke: #84a5a7; }
+  [data-theme="dark"] #scale .middle { stroke: #bbd5d4; }
+  [data-theme="dark"] #scale .major { stroke: var(--ui-ink); }
+  [data-theme="dark"] #figure text { fill: var(--ui-ink); }
+  [data-theme="dark"] #sector { fill: #8f5c2d; fill-opacity: 1; }
+  [data-theme="dark"] #references { stroke: #b6d6d5; }
+  [data-theme="dark"] #figure #measure { fill: #ffefd5; stroke: #361f13; }
+  [data-theme="dark"] .hub { stroke: var(--dial-face); }
+  [data-theme="dark"] .legend span::before { background: var(--dial-face); }
+  [data-theme="dark"] .grip:not(.locked)::before {
+    background: var(--dial-face);
+    box-shadow: 0 0 0 3px var(--dial-face), 0 3px 7px #0005;
+  }
+  [data-theme="dark"] .grip:not(.locked):is(:hover, :active)::before {
+    box-shadow: 0 0 0 3px var(--dial-face), 0 0 0 8px #9ce7c74d;
+  }
+}
 
 @media (min-width: 901px) {
   #board { position: sticky; top: 0; }

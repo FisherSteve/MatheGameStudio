@@ -63,6 +63,7 @@ h2, legend { font-weight: 760; font-size: clamp(1.2rem, 1.65vw, 1.55rem); }
 .row, .nav, h1, .stepper { display: flex; align-items: center; gap: .6rem; }
 .row { justify-content: space-between; flex-wrap: wrap; }
 #top { background: white; border-bottom: 1px solid #dfe4dd; }
+.wheel-title studio-clock { color: var(--ui-muted); }
 #top .row { padding-block: clamp(.6rem, 1.6vh, 1.3rem); }
 h1 { font-size: clamp(1.5rem, 2.25vw, 2.2rem); font-weight: 810; gap: .72rem; }
 h1 svg { width: min(1.45em, 3rem); }
@@ -276,7 +277,8 @@ input:is([type="radio"],[type="checkbox"]) {
 .motion { display: flex; gap: .7rem; align-items: center; }
 .motion select { padding-right: .25rem; }
 .motion option { background: white; color: var(--ui-ink); }
-#mode { flex: 1; margin-left: 1rem; font-weight: 650; font-size: clamp(1.08rem, 2vmin, 2.5rem); }
+.wheel-caption { display: flex; align-items: center; flex: 1; gap: .75rem; margin-left: 1rem; }
+#mode { font-weight: 650; font-size: clamp(1.08rem, 2vmin, 2.5rem); }
 #sound[aria-pressed="false"] #audible, #sound[aria-pressed="true"] #muted { display: none; }
 .board {
   display: grid;
@@ -374,7 +376,7 @@ input:is([type="radio"],[type="checkbox"]) {
   .bar, #stage .bar select { font-size: clamp(1.15rem, 1.85vmin, 2.8rem); }
 }
 @media (max-width: 57rem) {
-  #mode { order: 2; flex-basis: 100%; margin-left: 0; text-align: center; }
+  .wheel-caption { order: 2; flex-basis: 100%; justify-content: center; margin-left: 0; }
   #end { margin-right: auto; }
   #sources { grid-template-columns: 1fr 1fr; }
   .setup { grid-template-columns: minmax(21rem, 1fr) minmax(0, 1fr); gap: .85rem; }
@@ -438,7 +440,7 @@ input:is([type="radio"],[type="checkbox"]) {
   .board:has(#value.long) #board-wheel { width: min(100%, 32dvh); }
 }
 @media (max-height: 36rem) and (orientation: landscape) {
-  #mode { flex-basis: auto; order: 0; }
+  .wheel-caption { flex-basis: auto; order: 0; }
   .bar { gap: .4rem; padding-block: .35rem; }
   .bar span { font-size: .9rem; }
   .motion span { display: none; }
@@ -447,6 +449,62 @@ input:is([type="radio"],[type="checkbox"]) {
   #explanation { margin-top: .15rem; }
   #stage .actions button { min-height: var(--touch); }
   .actions { padding-block: .5rem; }
+}
+@media screen {
+  :root[data-theme="dark"] #top {
+    background: var(--ui-surface);
+    border-color: var(--ui-line);
+  }
+  :root[data-theme="dark"] .secondary,
+  :root[data-theme="dark"] .stepper,
+  :root[data-theme="dark"] .mode:not(:has(:checked)),
+  :root[data-theme="dark"] #sources [aria-pressed="false"] { border-color: var(--ui-field-line); }
+  :root[data-theme="dark"] .secondary,
+  :root[data-theme="dark"] .motion option { background: var(--ui-surface); }
+  :root[data-theme="dark"] .secondary:enabled:hover,
+  :root[data-theme="dark"] .mode:hover,
+  :root[data-theme="dark"] #rows label:hover { background: var(--ui-soft); }
+  :root[data-theme="dark"] #sources [aria-pressed="true"],
+  :root[data-theme="dark"] .mode:has(:checked) { color: var(--ui-action); }
+  :root[data-theme="dark"] #upper,
+  :root[data-theme="dark"] #entries { background: var(--ui-paper); }
+  :root[data-theme="dark"] #entries:read-only { color: var(--ui-muted); }
+  :root[data-theme="dark"] #import span {
+    color: var(--ui-muted);
+    background: var(--ui-soft);
+  }
+  :root[data-theme="dark"] #rows > div + div { border-color: var(--ui-line); }
+  /* Der Fokusrahmen liegt bereits um die ganze Zeile. */
+  :root[data-theme="dark"] :is(.mode, #rows label):has(:focus-visible) input { outline: none; }
+  :root[data-theme="dark"] .ui-dialog::backdrop { background: rgb(3 12 13 / 75%); }
+  :root[data-theme="dark"] :is(.quiet, .secondary, .stepper button, .start, .motion select):disabled {
+    opacity: 1;
+    color: var(--ui-field-line);
+    background: transparent;
+    border-color: var(--ui-line);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  :root[data-theme="dark"] #motion:disabled { color: var(--ui-muted); }
+
+  :root[data-theme="dark"] #odds {
+    color: var(--ui-action);
+    background: var(--ui-soft);
+  }
+  :root[data-theme="dark"] .preview::before {
+    background-image: radial-gradient(circle, #9ce7c73b 1.1px, transparent 1.5px);
+  }
+  :root[data-theme="dark"] #wheel { color: var(--ui-action); }
+  :root[data-theme="dark"] #rotor [data-ticket] { stroke: var(--rim); }
+  /* Bei einem einzigen Los füllt die Treffermarkierung das ganze Rad. */
+  :root[data-theme="dark"] #rotor circle.selected { fill: var(--rim); stroke: var(--gold); }
+  :root[data-theme="dark"] #rotor circle.selected ~ text { fill: var(--gold); }
+  /* Ein dunkler Fokusring bleibt auf allen sechs hellen Losfarben sichtbar. */
+  :root[data-theme="dark"] #hub:focus-visible { outline-color: var(--rim); }
+  :root[data-theme="dark"] #result:focus-visible { outline-offset: 0; }
+}
+@media screen and (max-width: 34rem) and (max-height: 39rem) {
+  :root[data-theme="dark"] :is(.board, .actions) { padding-block: .4rem; }
 }
 @media print {
   body { display: none; }

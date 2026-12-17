@@ -90,6 +90,23 @@
 .preset-data pre { max-height: 230px; overflow: auto; margin: 0; padding: 10px; background: #eef4f7; border-radius: 8px; }
 .preset-import button { justify-self: start; }
 
+@media screen {
+  [data-theme="dark"] .preset-layout :is(select, input, textarea),
+  [data-theme="dark"] .preset-catalog button {
+    background: var(--ui-paper);
+    color: var(--ui-ink);
+    border-color: var(--ui-field-line);
+  }
+  [data-theme="dark"] .preset-catalog button[aria-pressed="true"] {
+    border-color: var(--ui-action);
+    background: var(--ui-soft);
+    box-shadow: inset 4px 0 var(--ui-action);
+  }
+  [data-theme="dark"] :is(.preset-meta, .preset-catalog small) { color: var(--ui-muted); }
+  [data-theme="dark"] .preset-error { color: var(--ui-warning-ink); background: var(--ui-warning-bg); }
+  [data-theme="dark"] .preset-data pre { background: var(--ui-paper); }
+}
+
 @media (max-width: 700px) {
   .preset-layout { grid-template-columns: 1fr; }
   .preset-catalog { max-height: 44vh; }

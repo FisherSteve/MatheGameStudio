@@ -1,3 +1,4 @@
+import { withAppearance } from '../src/ui/appearance.js';
 import '../src/ui/foundation.css';
 import '../src/ui/touch-input.js';
 import './style.css';
@@ -8,6 +9,8 @@ import { mountMemoryMaterial } from './memory.js';
 import { readPrintOptions, setPrintFormat } from './print.js';
 
 const byId = id => document.getElementById(id);
+const scorecard = document.querySelector('.material-scorecard-link');
+scorecard.href = withAppearance(scorecard.href);
 const type = byId('material-type');
 const form = byId('material-form');
 const settings = byId('material-options');

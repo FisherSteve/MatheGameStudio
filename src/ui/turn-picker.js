@@ -4,6 +4,7 @@ import styles from './turn-dialog.css?inline';
 import { createTeamEditor } from './turn-teams.js';
 import teamStyles from './turn-teams.css?inline';
 
+export let drawNextTurn;
 export const setTurnTeams = classFolder ? installPicker(classFolder) : undefined;
 
 function installPicker(folder) {
@@ -360,6 +361,7 @@ function installPicker(folder) {
     ui.heading.textContent = command === 'roster' ? 'Teams einteilen' : 'Wer ist dran?';
     ui.main.hidden = true;
     ui.warning.textContent = '';
+    dialog.classList.toggle('dark', document.documentElement.matches('.dark, [data-theme="dark"]'));
     dialog.showModal();
     run(command);
   }
@@ -421,7 +423,15 @@ function installPicker(folder) {
   window.addEventListener('pagehide', close);
   document.addEventListener('visibilitychange', () => { if (document.hidden) mask(); });
   folder.subscribe(() => { mask(); refresh(); }, true);
-  if (!setup) { refresh(); return; }
+  if (!setup) {
+    // Eine laufende Ziehung wieder öffnen, am Rundenende die Lehrkraft entscheiden lassen.
+    drawNextTurn = () => {
+      if (!state || busy || dialog.open || document.hidden) return;
+      openPicker(state.current || !state.remaining ? 'state' : 'draw');
+    };
+    refresh();
+    return;
+  }
   return (names, index, finished, { storageKey, number, ready, restart, undo }) => {
     if (!turnKey) loadOptions(storageKey);
     boardReady = ready && !finished;

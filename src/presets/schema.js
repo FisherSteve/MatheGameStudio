@@ -9,6 +9,7 @@ export const games = Object.freeze({
   'wer-bin-ich': 'Wer bin ich?',
   'bruchatelier': 'Bruchatelier',
   'alle-sitzen': 'Alle sitzen!',
+  'paws-patches': 'Paws & Patches',
 });
 
 const fields = ['format', 'schemaVersion', 'gameId', 'id', 'title', 'content', 'generator', 'configuration'];

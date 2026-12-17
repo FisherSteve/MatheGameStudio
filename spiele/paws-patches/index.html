@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paws &amp; Patches · Mathe Game Studio</title>
+</head>
+<body>
+  <div class="game">
+    <header class="top">
+      <a id="studio" hidden data-icon="back">Studio</a>
+      <div id="notice" role="status"></div>
+      <studio-clock></studio-clock>
+      <button id="tutorialButton" data-icon="book" aria-haspopup="dialog" aria-label="Tutorial" title="Tutorial"><span>Tutorial</span></button>
+      <button id="numberPicker" data-icon="people" aria-haspopup="dialog">Wer ist dran?</button>
+      <button type="button" data-turn-picker data-icon="people" aria-haspopup="dialog">Wer ist dran?</button>
+      <button id="settings" class="square" data-icon="settings" title="Einstellungen" aria-haspopup="dialog" aria-label="Einstellungen"></button>
+      <button id="fullscreen" class="square" data-icon="expand" title="Vollbild" aria-label="Vollbild"></button>
+    </header>
+    <main>
+      <div class="frame">
+        <div id="board" role="group" aria-label="Spielfeld" aria-describedby="gesture"></div>
+        <div id="busy" role="status">Rätsel wird erstellt …</div>
+      </div>
+      <div class="brand">
+        <button id="mascot" aria-label="Tier auswählen" title="Tier auswählen" aria-haspopup="dialog">
+          <span class="animal"></span><i data-icon="star"></i><i data-icon="star"></i>
+        </button>
+        <h1 aria-label="Paws &amp; Patches">Paws <em>&amp;</em><br><span>Patches</span></h1>
+      </div>
+      <div class="stats">
+        <button id="level" aria-haspopup="dialog" data-icon="bars"><span id="levelLabel"></span><i data-icon="down"></i></button>
+        <div class="status">
+          <span id="hearts" role="status" hidden></span>
+          <span id="elapsed" hidden></span>
+        </div>
+        <span id="countLabel" data-icon="paw" role="status"><span id="count"></span></span>
+      </div>
+      <section id="controls" aria-label="Spielzüge">
+        <div class="tools" role="group" aria-label="Werkzeug">
+          <button data-tool="cycle" data-icon="cycle" aria-pressed="true">Tippen</button>
+          <button data-tool="mark" data-icon="mark" aria-pressed="false">Kreuz</button>
+          <button data-tool="animal" aria-pressed="false"><span class="animal"></span><span id="toolName">Katze</span></button>
+        </div>
+        <p id="gesture"></p>
+        <div class="moves">
+          <button id="undo" data-icon="undo" disabled>Rückgängig</button>
+          <button id="redo" data-icon="redo" disabled>Wiederholen</button>
+          <button id="restart" data-icon="restart">Neustart</button>
+          <button id="hint" data-icon="hint">Hinweis</button>
+        </div>
+      </section>
+      <section id="rules" aria-label="Spielregeln">
+        <p><i class="diagram lines"></i>Je ein Tier pro Zeile und Spalte</p>
+        <p><i class="diagram patch"></i>Je ein Tier pro Farbgebiet</p>
+        <p><i class="diagram touch"></i>Kein Kontakt, auch nicht über Eck</p>
+      </section>
+      <div class="bottom">
+        <button id="new" data-icon="next" class="primary">Neues Rätsel</button>
+        <button id="share" data-icon="code" title="Rätselcode öffnen" aria-haspopup="dialog"></button>
+      </div>
+      <section class="message" id="tip" hidden aria-live="polite">
+        <h2 id="tipTitle" tabindex="-1"></h2>
+        <p id="tipText"></p>
+        <button class="primary" id="applyHint">Hinweis anwenden</button>
+        <button id="dismissHint">Schließen</button>
+      </section>
+      <section class="message" id="end" hidden>
+        <h2 tabindex="-1" id="outcome"></h2>
+        <p id="summary"></p>
+        <button id="continue">Weiterknobeln</button>
+        <button id="retry" class="primary" data-icon="restart" hidden>Noch einmal</button>
+        <button id="again" class="primary" data-icon="next">Nächstes Rätsel</button>
+        <button id="harder" data-icon="bars"></button>
+        <a id="return" hidden data-icon="back">Zurück zum Studio</a>
+      </section>
+    </main>
+
+    <dialog id="tutorial" aria-labelledby="guideTitle">
+      <header>
+        <h2 id="guideTitle" data-icon="book">Tutorial</h2>
+        <span id="guideStep"></span>
+        <button id="guideClose" class="square" data-icon="mark" data-close aria-label="Tutorial schließen"></button>
+      </header>
+      <div class="guideContent">
+        <div class="guideIntro">
+          <h3 id="guideHeading" tabindex="-1"></h3>
+          <p id="guideText"></p>
+        </div>
+        <div class="example">
+          <div id="practice" role="group" aria-label="Übungsbrett mit vier Zeilen und vier Spalten"></div>
+        </div>
+        <section>
+          <div id="guideRules" role="group" aria-label="Regel am Brett zeigen">
+            <button><i class="diagram lines"></i>Genau ein Tier pro Zeile und Spalte</button>
+            <button><i class="diagram patch"></i>Genau ein Tier pro Farbgebiet</button>
+            <button><i class="diagram touch"></i>Kein Kontakt, auch nicht über Eck</button>
+          </div>
+          <div id="guideTools" hidden>
+            <p data-icon="cycle">Einmal tippen setzt oder löscht ein Kreuz. Doppeltippen oder zweimal Enter setzt ein Tier.</p>
+            <p data-icon="lock">Richtige Tiere bleiben stehen. Ein Schloss zeigt, welche vorgegeben waren.</p>
+            <p data-icon="heart">Ein rotes X bleibt stehen. Hier kann kein Tier sitzen. Bei 3 oder 5 Leben kostet der Fehlversuch ein Herz.</p>
+            <p data-icon="hint">„Hinweis“ erklärt den nächsten Zug. Du entscheidest, ob du ihn anwendest.</p>
+          </div>
+          <p id="guideFeedback" role="status"></p>
+        </section>
+      </div>
+      <footer>
+        <button id="guideBack" data-icon="back">Zurück</button>
+        <button id="guideNext" class="primary"></button>
+      </footer>
+    </dialog>
+
+    <dialog id="options" aria-labelledby="prefHeading">
+      <header><h2 id="prefHeading">Einstellungen</h2><button class="square" data-close data-icon="mark" aria-label="Schließen"></button></header>
+      <div id="choices" role="group" aria-label="Tier auswählen"></div>
+      <label class="row limit">Leben pro Rätsel
+        <select id="lives"><option value="3">3 Leben</option><option value="5">5 Leben</option><option value="0">Unbegrenzt</option></select>
+      </label>
+      <p id="lifeHelp"></p>
+      <div class="options">
+        <label><input id="dark" type="checkbox"> Dunkler Modus</label>
+        <label><input id="symbols" type="checkbox"> Gebietszeichen</label>
+        <label><input id="auto" type="checkbox" aria-labelledby="autoLabel" aria-describedby="autoLevel">
+          <span><span id="autoLabel">Automatische Kreuze</span><small id="autoLevel"></small></span>
+        </label>
+        <label><input id="mistakes" type="checkbox"> Fehler markieren</label>
+        <label><input id="timer" type="checkbox"> Zeit anzeigen</label>
+        <label><input id="classroom" type="checkbox"> Unterrichtsmodus</label>
+      </div>
+      <fieldset id="switches">
+        <legend>Zufällig wechseln</legend>
+        <div class="options">
+          <label><input id="onError" type="checkbox"> Nach einem Fehler</label>
+          <label><input id="onHint" type="checkbox"> Nach einem Hinweis</label>
+        </div>
+        <p>Nur ein falsch gesetztes Tier zählt als Fehler. Kreuze und Wischen sind frei. Nach einem Hinweis wechselt ihr beim Schließen oder Anwenden.</p>
+      </fieldset>
+      <p id="storageStatus"></p>
+      <div class="row"><button id="reset">Zurücksetzen</button><button id="reveal" data-icon="eye">Lösung zeigen</button><button id="done" class="primary" data-close>Fertig</button></div>
+    </dialog>
+    <dialog id="puzzles" aria-labelledby="puzzleTitle">
+      <header><h2 id="puzzleTitle">Neues Rätsel</h2><button class="square" data-close data-icon="mark" aria-label="Schließen"></button></header>
+      <p>Wähle die Schwierigkeit. Die Brettgröße wird ausgelost.</p>
+      <div id="levels"></div>
+      <form id="codeForm">
+        <label for="code">Rätselcode</label>
+        <div class="row">
+          <input type="text" id="code" maxlength="12" autocomplete="off" spellcheck="false">
+          <button type="button" id="copy" class="square" data-icon="copy" aria-label="Code kopieren" title="Code kopieren"></button>
+          <button class="primary">Öffnen</button>
+        </div>
+        <p id="feedback" role="status"></p>
+      </form>
+    </dialog>
+    <dialog id="confirm" aria-labelledby="ask">
+      <h2 id="ask"></h2><p id="details"></p>
+      <div class="row"><button autofocus data-close>Abbrechen</button><button id="accept" class="primary"></button></div>
+    </dialog>
+    <dialog id="numbers" aria-labelledby="drawTitle">
+      <header><h2 id="drawTitle">Wer ist dran?</h2><button class="square" data-close data-icon="mark" aria-label="Schließen"></button></header>
+      <div id="setup">
+        <p>Ohne Klassenliste zieht ihr Sitznummern. Tippe auf abwesende Nummern, um sie auszuschließen.</p>
+        <label class="row">Anzahl der Plätze <select id="seats"></select></label>
+        <div id="roster"></div>
+      </div>
+      <p id="remaining"></p>
+      <strong id="drawn" role="status"></strong>
+      <div class="row">
+        <button id="adjust">Anwesenheit prüfen</button>
+        <button id="pass">Weitergeben</button>
+        <button id="draw" class="primary">Zufällig ziehen</button>
+        <button id="play" class="primary">Spielen</button>
+      </div>
+    </dialog>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

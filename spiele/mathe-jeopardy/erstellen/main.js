@@ -1,5 +1,6 @@
 import jeopardyHtml from 'virtual:jeopardy-html'
 import '../../../src/ui/foundation.css'
+import '../../../src/ui/appearance.js'
 import '../../../src/ui/touch-input.js'
 import '../../../src/ui/game-creator.css'
 import { mountGameCreator } from '../../../src/ui/game-creator.js'

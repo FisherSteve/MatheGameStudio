@@ -37,10 +37,11 @@ export function validate(d) {
           if(!Array.isArray(r.correct)||!r.correct.length||!r.correct.every(i=>Number.isInteger(i)&&i>=0&&Array.isArray(r.options)&&i<r.options.length)||new Set(r.correct).size!==r.correct.length) errors.push(path+': correct braucht eindeutige gültige Optionsindizes.');
         }
       }
-      if (q.table !== undefined) {
-        const t = q.table;
+      for (const t of [q.table, q.solutionTable]) {
+        if (t === undefined) continue;
         if (!t || !Array.isArray(t.headers) || t.headers.length < 1 || t.headers.length > 6 || !t.headers.every(v => typeof v === 'string') || !Array.isArray(t.rows) || t.rows.length < 1 || t.rows.length > 12 || !t.rows.every(r => Array.isArray(r) && r.length === t.headers.length && r.every(v => typeof v === 'string'))) errors.push(path + ': Tabelle ungültig.');
       }
+      if (q.solutionTable?.caption !== undefined) str(q.solutionTable.caption, path + '.solutionTable.caption', 150);
     });
   });
   if (errors.length) throw new Error(errors.join('\n'));

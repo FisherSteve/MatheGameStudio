@@ -1,4 +1,6 @@
 import { geometryFigureModel, graphAxisModel, graphInstruction, graphLayout } from '../spiele/mathematik-bingo/figures.js';
+import { paperStartCode } from '../spiele/mathematik-bingo/codes.js';
+import { describeBingoSettings } from '../spiele/mathematik-bingo/paper-settings.js';
 import { buildDrawQueue, getSolutionLabel } from '../spiele/mathematik-bingo/game.js';
 import { splitMixedFraction } from '../spiele/mathematik-bingo/math.js';
 import { createPage } from './print.js';
@@ -104,16 +106,35 @@ function cover(set, cards, label, options) {
   const body = element('div', '', 'material-bingo-cover');
   const { rules, threshold } = set.recommendedRules;
   const patterns = Object.entries(ruleLabels).filter(([key]) => rules[key]).map(([, title]) => title);
-  const description = cards.length === set.cards.length ? `${cards.length} Karten` : `${cards.length} von ${set.cards.length} Karten`;
+  const subset = cards.length !== set.cards.length;
+  const count = set.cards.length === 1 ? 'eine Karte' : `alle ${set.cards.length} Karten`;
   body.append(
-    element('h3', label),
-    element('p', `${description} · Raster ${set.params.grid}×${set.params.grid} · Abgleich ${set.comparisonCode}`),
-    element('p', 'Aufgabenergebnisse auf der eigenen Karte markieren. Bei Erreichen der vereinbarten Siegschwelle „Bingo“ rufen.'),
-    element('p', `Mögliche Gewinnmuster: ${patterns.join(', ')}. Siegschwelle: ${threshold} Muster.`),
-    element('h3', set.paperCode ? 'Spielcode vom Deckblatt' : 'Freier Satz'),
-    element('p', set.paperCode || 'Die gespeicherte Satzdatei (.bingo.json) enthält Karten, Regeln und aktive Kartennummern. Zum späteren Laden digital mitgeben.'),
-    element('p', 'Der Kartenabgleich dient dem Vergleichen gedruckter Karten.')
+    element('h3', label || 'Freie Einstellungen'),
+    element('p', describeBingoSettings(set)),
+    element('p', `Markiert die Ergebnisse auf eurer Karte. Ruft „Bingo“, sobald ihr ${threshold === 1 ? 'ein Muster' : threshold + ' Muster'} habt.`),
+    element('p', `Gewinnmuster · ${patterns.join(' · ')}`),
+    element('h3', 'Diesen Satz im Spiel öffnen')
   );
+  if (set.paperCode) {
+    const start = paperStartCode(set);
+    body.append(
+      element('p', 'Wähle „Vorhandenen Satz laden“ und gib unter „Nur Spielcode“ diesen Code ein.'),
+      element('p', set.paperCode, 'material-bingo-paper-code' + (set.paperCode.length > 40 ? ' is-long' : ''))
+    );
+    if (start) {
+      const alternative = element('p', 'Oder wähle „Einstellungen und Startcode“. Übertrage die Angaben von oben und ergänze den Startcode.');
+      alternative.append(element('strong', start, 'material-bingo-start-code'));
+      body.append(alternative, element('p', 'Tippe auf „Karten prüfen“. Übernimm den Satz erst, wenn der Kartenabgleich stimmt.'));
+    }
+    body.append(element('p', `Kartenabgleich ${set.comparisonCode} · Das Spiel lädt ${count} mit den Standardregeln.`));
+  }
+  if (subset) {
+    const numbers = cards.length <= 20 ? ` (Nr. ${cards.map(card => card.id).join(', ')})` : '';
+    body.append(element('p', `Dieser Ausdruck enthält ${cards.length} von ${set.cards.length} Karten${numbers}. Aktiviere nur die ausgeteilten Karten.`));
+  }
+  body.append(element('p', set.paperCode
+    ? 'Die Satzdatei (.bingo.json) übernimmt auch eigene Regeln und die Auswahl der aktiven Karten.'
+    : `Öffne unter „Vorhandenen Satz laden“ die mitgegebene Satzdatei (.bingo.json). Prüfe den Kartenabgleich ${set.comparisonCode}.`));
   return createPage(options, 'Mathematik-Bingo · Deckblatt', body);
 }
 

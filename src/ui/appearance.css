@@ -1,0 +1,20 @@
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ui-paper: #101b19;
+    --ui-surface: #1c2b28;
+    --ui-ink: #f0f7f3;
+    --ui-muted: #bdd1ca;
+    --ui-line: #405751;
+    --ui-field-line: #8ca69c;
+    --ui-soft: #2b433d;
+    --ui-action: #9ce7c7;
+    --ui-focus: #ffd275;
+    --ui-warning-bg: #55342d;
+    --ui-warning-ink: #ffe2ce;
+    --ui-on-action: #102e24;
+    --ui-action-hover: #c4f4db;
+    --ui-timer-ink: var(--ui-ink);
+  }
+  [data-theme="dark"] .ui-field::placeholder { color: var(--ui-muted); }
+}

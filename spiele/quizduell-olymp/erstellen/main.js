@@ -1,5 +1,6 @@
 import quizduellHtml from 'virtual:quizduell-html'
 import '../../../src/ui/foundation.css'
+import '../../../src/ui/appearance.js'
 import '../../../src/ui/touch-input.js'
 import '../../../src/ui/game-creator.css'
 import { insertGamePreset, mountGameCreator, readPresetText } from '../../../src/ui/game-creator.js'

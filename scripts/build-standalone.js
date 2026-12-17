@@ -61,9 +61,8 @@ async function renderSingleFile(directory, bundleName, entryFile = 'main.js') {
   return { html, files: [templatePath, ...script.moduleIds.filter(isAbsolute)] }
 }
 
-async function buildSingleFile(directory, filename, bundleName, entryFile) {
-  const { html } = await renderSingleFile(directory, bundleName, entryFile)
-  const outputFile = fileURLToPath(new URL('../dist/standalone/' + filename, import.meta.url))
+async function writeSingleFile(output, html) {
+  const outputFile = resolve(root, output)
   await mkdir(dirname(outputFile), { recursive: true })
   const temporary = outputFile + '.' + randomUUID() + '.tmp'
   try {
@@ -73,26 +72,6 @@ async function buildSingleFile(directory, filename, bundleName, entryFile) {
     await rm(temporary, { force: true })
   }
   return outputFile
-}
-
-export function buildStandalone() {
-  return buildSingleFile('../piloten/stadt-land-mathe/', 'stadt-land-mathe-pilot.html', 'StadtLandMathePilot')
-}
-
-export function buildStadtStandalone() {
-  return buildSingleFile('../spiele/stadt-land-mathe/', 'stadt-land-mathe.html', 'StadtLandMathe')
-}
-
-export function buildBingoStandalone() {
-  return buildSingleFile('../spiele/mathematik-bingo/', 'mathematik-bingo.html', 'MathematikBingo')
-}
-
-export function buildJeopardyStandalone() {
-  return buildSingleFile(jeopardyDirectory, 'mathe-jeopardy.html', 'MatheJeopardy')
-}
-
-export function buildKernlehrplanStandalone() {
-  return buildSingleFile(jeopardyDirectory, 'kernlehrplan/index.html', 'Kernlehrplan', 'kernlehrplan.js')
 }
 
 export function quizCreatorTemplates() {
@@ -116,47 +95,53 @@ export function quizCreatorTemplates() {
   }
 }
 
-export function buildQuizduellStandalone() {
-  return buildSingleFile(quizduellDirectory, 'quizduell-olymp.html', 'QuizduellOlymp')
+// Der Menüstart und der Gesamtexport verwenden dieselben festen Ziele.
+// Ein übergebener Pfad wählt nur einen Eintrag aus und wird nie zum Schreibziel.
+const builders = new Map()
+
+function standalone(directory, filename, bundleName, entryFile) {
+  const output = 'dist/standalone/' + filename
+  const create = async () => {
+    const { html } = await renderSingleFile(directory, bundleName, entryFile)
+    return writeSingleFile(output, html)
+  }
+  builders.set(output, create)
+  return create
 }
 
-export function buildWerBinIchStandalone() {
-  return buildSingleFile('../spiele/wer-bin-ich/', 'wer-bin-ich.html', 'WerBinIch')
-}
+export const buildStandalone = standalone('../piloten/stadt-land-mathe/', 'stadt-land-mathe-pilot.html', 'StadtLandMathePilot')
+export const buildStadtStandalone = standalone('../spiele/stadt-land-mathe/', 'stadt-land-mathe.html', 'StadtLandMathe')
+export const buildBingoStandalone = standalone('../spiele/mathematik-bingo/', 'mathematik-bingo.html', 'MathematikBingo')
+export const buildJeopardyStandalone = standalone(jeopardyDirectory, 'mathe-jeopardy.html', 'MatheJeopardy')
+export const buildKernlehrplanStandalone = standalone(jeopardyDirectory, 'kernlehrplan/index.html', 'Kernlehrplan', 'kernlehrplan.js')
+export const buildQuizduellStandalone = standalone(quizduellDirectory, 'quizduell-olymp.html', 'QuizduellOlymp')
+export const buildWerBinIchStandalone = standalone('../spiele/wer-bin-ich/', 'wer-bin-ich.html', 'WerBinIch')
+export const buildSecretStudentStandalone = standalone('../werkzeuge/secret-student/', 'secret-student.html', 'SecretStudent')
+export const buildBruchatelierStandalone = standalone('../spiele/bruchatelier/', 'bruchatelier.html', 'Bruchatelier')
+export const buildAlleSitzenStandalone = standalone('../spiele/alle-sitzen/', 'alle-sitzen.html', 'AlleSitzen')
+export const buildPawsStandalone = standalone('../spiele/paws-patches/', 'paws-patches.html', 'PawsPatches')
+export const buildGluecksradStandalone = standalone('../werkzeuge/gluecksrad/', 'gluecksrad.html', 'Gluecksrad')
+export const buildWinkelStandalone = standalone('../werkzeuge/winkel/', 'winkel.html', 'Winkel')
+export const buildKreisdiagrammeStandalone = standalone('../werkzeuge/kreisdiagramme/', 'kreisdiagramme.html', 'Kreisdiagramme')
 
-export function buildSecretStudentStandalone() {
-  return buildSingleFile('../werkzeuge/secret-student/', 'secret-student.html', 'SecretStudent')
+const holidayOutput = 'output/Jeopardy-Ferienmodus-Klasse-9-v2.html'
+async function buildHolidayStandalone() {
+  const { insertPreset, readPresetInput } = await import('../spiele/mathe-jeopardy/erstellen/preset.js')
+  const source = new URL(jeopardyDirectory + 'presets/ferienmodus-klasse-9-v2.json', import.meta.url)
+  const preset = readPresetInput(await readFile(source, 'utf8'))
+  const { html } = await renderSingleFile(jeopardyDirectory, 'MatheJeopardy')
+  return writeSingleFile(holidayOutput, insertPreset(html, preset))
 }
-
-export function buildBruchatelierStandalone() {
-  return buildSingleFile('../spiele/bruchatelier/', 'bruchatelier.html', 'Bruchatelier')
-}
-
-export function buildAlleSitzenStandalone() {
-  return buildSingleFile('../spiele/alle-sitzen/', 'alle-sitzen.html', 'AlleSitzen')
-}
-
-export function buildGluecksradStandalone() {
-  return buildSingleFile('../werkzeuge/gluecksrad/', 'gluecksrad.html', 'Gluecksrad')
-}
-
-export function buildWinkelStandalone() {
-  return buildSingleFile('../werkzeuge/winkel/', 'winkel.html', 'Winkel')
-}
+builders.set(holidayOutput, buildHolidayStandalone)
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
-  if (existsSync(new URL('../piloten/stadt-land-mathe/index.html', import.meta.url))) {
-    console.log('Einzeldatei erstellt unter ' + await buildStandalone())
+  const target = process.argv[2]?.replaceAll('\\', '/')
+  if (process.argv.length > 3 || (target !== undefined && !builders.has(target))) {
+    throw new Error('Unbekannter Einzelstart. Prüfe den Dateinamen im Testmenü.')
   }
-  console.log('Einzeldatei erstellt unter ' + await buildStadtStandalone())
-  console.log('Einzeldatei erstellt unter ' + await buildBingoStandalone())
-  console.log('Einzeldatei erstellt unter ' + await buildJeopardyStandalone())
-  console.log('Einzeldatei erstellt unter ' + await buildKernlehrplanStandalone())
-  console.log('Einzeldatei erstellt unter ' + await buildQuizduellStandalone())
-  console.log('Einzeldatei erstellt unter ' + await buildWerBinIchStandalone())
-  console.log('Einzeldatei erstellt unter ' + await buildSecretStudentStandalone())
-  console.log('Einzeldatei erstellt unter ' + await buildGluecksradStandalone())
-  console.log('Einzeldatei erstellt unter ' + await buildWinkelStandalone())
-  console.log('Einzeldatei erstellt unter ' + await buildBruchatelierStandalone())
-  console.log('Einzeldatei erstellt unter ' + await buildAlleSitzenStandalone())
+  for (const [file, create] of builders) {
+    if (target && file !== target) continue
+    if (!target && create === buildStandalone && !existsSync(resolve(root, 'piloten/stadt-land-mathe/index.html'))) continue
+    console.log('Einzeldatei erstellt unter ' + await create())
+  }
 }

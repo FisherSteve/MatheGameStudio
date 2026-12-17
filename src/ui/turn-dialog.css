@@ -70,3 +70,21 @@ input { accent-color: var(--action); width: 1.45em; height: 1.45em; font-size: i
   #list { max-height: 30dvh; }
 }
 @media print { dialog, dialog::backdrop { display: none !important; } }
+
+/* Der Dialog folgt beim Öffnen dem Spiel, auch im Vollbild. */
+dialog.dark {
+  color-scheme: dark;
+  --ink: #f9f5ff;
+  --muted: #d2cbe2;
+  --border: #635b77;
+  --action: #c6a9ff;
+  --mint: #393052;
+  background: #29263a;
+}
+dialog.dark :is(button, #close) { background: #302c41; }
+dialog.dark button.primary { background: #6b43bd; border-color: #9272d9; }
+dialog.dark :is(button, label):focus-visible { outline-color: #ffe391; }
+dialog.dark label:has(input:focus-visible) { outline-color: #ffe391; }
+dialog.dark #warning:not(:empty) { color: #ffe2ce; background: #55342d; }
+dialog.dark #team-editor select { background: #302c41; }
+dialog.dark #team-editor select:focus-visible { outline-color: #ffe391; }

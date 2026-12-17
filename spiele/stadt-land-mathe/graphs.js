@@ -1,8 +1,26 @@
 import { lineSlopeTriangle } from './content.js'
 
-function drawBarDiagram(context, width, height, graph, showSolution) {
+const lightPalette = {
+  background: '#fff', ink: '#172d23', labelHalo: 'white',
+  bar: '#2c775b', winner: '#174b37', guide: '#d1dad5', barAxis: '#385447',
+  heading: '#e5eee9', total: '#f0f5f2', border: '#547063',
+  ray: '#163f36', given: '#12674f', solution: '#834118', givenFill: '#cceadc', sector: '#f0f3f1',
+  grid: '#c9d8d1', axis: '#27443d', label: '#223f37', curve: '#157452',
+  point: '#25578d', slope: '#895707', slopeLabel: '#754700', symmetry: '#96640c',
+}
+
+const darkPalette = {
+  background: '#142320', ink: '#eef9f4', labelHalo: '#142320',
+  bar: '#6cd5b0', winner: '#ffda78', guide: '#67867c', barAxis: '#cadfd5',
+  heading: '#315246', total: '#223b33', border: '#91b7a6',
+  ray: '#e9f4ef', given: '#83edc3', solution: '#ffbb84', givenFill: '#285849', sector: '#364641',
+  grid: '#5b7c73', axis: '#c0dace', label: '#e8f4f0', curve: '#5aefad',
+  point: '#91c8ff', slope: '#ffcb54', slopeLabel: '#ffdb83', symmetry: '#ffd16a',
+}
+
+function drawBarDiagram(context, width, height, graph, showSolution, palette) {
   context.save();
-  context.fillStyle = '#fff';
+  context.fillStyle = palette.background;
   context.fillRect(0, 0, width, height);
   const left = 62;
   const right = width - 25;
@@ -12,7 +30,7 @@ function drawBarDiagram(context, width, height, graph, showSolution) {
   const step = (bottom - top) / (highest + 1);
   const slot = (right - left) / graph.series.length;
 
-  context.fillStyle = '#172d23';
+  context.fillStyle = palette.ink;
   context.textAlign = 'center';
   context.font = '700 27px system-ui, sans-serif';
   context.fillText('Schulwege in einer Klasse', width / 2, 39);
@@ -25,7 +43,7 @@ function drawBarDiagram(context, width, height, graph, showSolution) {
   context.font = '17px system-ui, sans-serif';
   for (let mark = 0; mark <= highest; mark++) {
     const y = bottom - mark * step;
-    context.strokeStyle = '#d1dad5';
+    context.strokeStyle = palette.guide;
     context.lineWidth = 1;
     context.beginPath();
     context.moveTo(left - 5, y);
@@ -38,16 +56,16 @@ function drawBarDiagram(context, width, height, graph, showSolution) {
     const center = left + (index + 0.5) * slot;
     const y = bottom - value * step;
     const barWidth = slot * 0.54;
-    context.fillStyle = showSolution && graph.winner === index ? '#174b37' : '#2c775b';
+    context.fillStyle = showSolution && graph.winner === index ? palette.winner : palette.bar;
     context.fillRect(center - barWidth / 2, y, barWidth, bottom - y);
-    context.fillStyle = '#172d23';
+    context.fillStyle = palette.ink;
     context.textAlign = 'center';
     context.font = '600 18px system-ui, sans-serif';
     context.fillText(label === 'zu Fuß' ? 'Zu Fuß' : label, center, bottom + 21);
     if (showSolution) context.fillText(String(value), center, y - 14);
   });
 
-  context.strokeStyle = '#385447';
+  context.strokeStyle = palette.barAxis;
   context.lineWidth = 2;
   context.beginPath();
   context.moveTo(left, top);
@@ -57,11 +75,11 @@ function drawBarDiagram(context, width, height, graph, showSolution) {
   context.restore();
 }
 
-function drawContingencyTable(context, width, height, graph, showSolution) {
+function drawContingencyTable(context, width, height, graph, showSolution, palette) {
   context.save();
-  context.fillStyle = '#fff';
+  context.fillStyle = palette.background;
   context.fillRect(0, 0, width, height);
-  context.fillStyle = '#172d23';
+  context.fillStyle = palette.ink;
   context.textAlign = 'center';
   context.font = '700 27px system-ui, sans-serif';
   context.fillText('Schulweg und Verein', width / 2, 64);
@@ -89,22 +107,22 @@ function drawContingencyTable(context, width, height, graph, showSolution) {
     const size = columnIndex === 0 ? labelWidth : valueWidth;
     const total = rowIndex === 3 || columnIndex === 3;
     const label = rowIndex === 0 || columnIndex === 0;
-    context.fillStyle = label ? '#e5eee9' : total ? '#f0f5f2' : '#fff';
+    context.fillStyle = label ? palette.heading : total ? palette.total : palette.background;
     context.fillRect(x, y, size, rowHeight);
-    context.strokeStyle = '#547063';
+    context.strokeStyle = palette.border;
     context.lineWidth = 1.15;
     context.strokeRect(x, y, size, rowHeight);
-    context.fillStyle = '#172d23';
+    context.fillStyle = palette.ink;
     context.font = label ? '600 17px system-ui, sans-serif' : '700 25px system-ui, sans-serif';
     context.fillText(value, x + size / 2, y + rowHeight / 2);
   }));
   context.restore();
 }
 
-function drawAngleDiagram(context, width, height, graph, showSolution = false) {
-  const ink = '#163f36';
-  const givenColor = '#12674f';
-  const solutionColor = '#834118';
+function drawAngleDiagram(context, width, height, graph, showSolution, palette) {
+  const ink = palette.ray;
+  const givenColor = palette.given;
+  const solutionColor = palette.solution;
   const radians = value => value * Math.PI / 180;
   const polar = (origin, angle, radius) => ({
     x: origin.x + radius * Math.cos(angle), y: origin.y + radius * Math.sin(angle)
@@ -124,7 +142,7 @@ function drawAngleDiagram(context, width, height, graph, showSolution = false) {
     context.moveTo(vertex.x, vertex.y);
     context.arc(vertex.x, vertex.y, arcRadius, start, end);
     context.closePath();
-    context.fillStyle = given ? '#cceadc' : '#f0f3f1';
+    context.fillStyle = given ? palette.givenFill : palette.sector;
     context.fill();
     context.beginPath();
     context.arc(vertex.x, vertex.y, arcRadius, start, end);
@@ -150,7 +168,7 @@ function drawAngleDiagram(context, width, height, graph, showSolution = false) {
   }
 
   context.save();
-  context.fillStyle = '#fff';
+  context.fillStyle = palette.background;
   context.fillRect(0, 0, width, height);
   context.textAlign = 'center';
   context.textBaseline = 'middle';
@@ -203,8 +221,8 @@ function drawAngleDiagram(context, width, height, graph, showSolution = false) {
   context.restore();
 }
 
-function drawLineGraph(context, width, height, graph, showSolution = false) {
-  const { x, y, step } = drawCoordinateGrid(context, width, height);
+function drawLineGraph(context, width, height, graph, showSolution, palette) {
+  const { x, y, step } = drawCoordinateGrid(context, width, height, palette);
   const { slope, intercept, rise, run, targetX } = graph;
   const evaluate = input => slope * input + intercept;
 
@@ -213,7 +231,7 @@ function drawLineGraph(context, width, height, graph, showSolution = false) {
   context.rect(x(-5), y(5), 10 * step, 10 * step);
   context.clip();
   context.beginPath();
-  context.strokeStyle = '#157452';
+  context.strokeStyle = palette.curve;
   context.lineWidth = 4.3;
   context.moveTo(x(-5), y(evaluate(-5)));
   context.lineTo(x(5), y(evaluate(5)));
@@ -228,7 +246,7 @@ function drawLineGraph(context, width, height, graph, showSolution = false) {
   context.save();
 
   context.beginPath();
-  context.strokeStyle = '#25578d';
+  context.strokeStyle = palette.point;
   context.lineWidth = 2.4;
   context.setLineDash([6, 5]);
   context.moveTo(x(targetX), y(0));
@@ -240,15 +258,15 @@ function drawLineGraph(context, width, height, graph, showSolution = false) {
   if (triangle) {
     const { leftX, leftY, rightX, rightY } = triangle;
     context.beginPath();
-    context.strokeStyle = '#895707';
+    context.strokeStyle = palette.slope;
     context.lineWidth = 3;
     context.moveTo(x(leftX), y(leftY));
     context.lineTo(x(rightX), y(leftY));
     context.lineTo(x(rightX), y(rightY));
     context.stroke();
     annotations.push(
-      { text: `Δx = ${run}`, px: x((leftX + rightX) / 2), py: y(leftY) + (rise > 0 ? 17 : -9), align: 'center', color: '#754700' },
-      { text: `Δy = ${rise > 0 ? '+' : '−'}${Math.abs(rise)}`, px: x(rightX) + 9, py: y((leftY + rightY) / 2) + 5, align: 'left', color: '#754700' }
+      { text: `Δx = ${run}`, px: x((leftX + rightX) / 2), py: y(leftY) + (rise > 0 ? 17 : -9), align: 'center', color: palette.slopeLabel },
+      { text: `Δy = ${rise > 0 ? '+' : '−'}${Math.abs(rise)}`, px: x(rightX) + 9, py: y((leftY + rightY) / 2) + 5, align: 'left', color: palette.slopeLabel }
     );
   }
 
@@ -258,14 +276,14 @@ function drawLineGraph(context, width, height, graph, showSolution = false) {
     { x: targetX, y: atTarget, text: 'f(' + String(targetX).replace('-', '−') + ')', px: x(targetX) + 11, py: y(atTarget) + (slope > 0 ? 16 : -9), align: 'left' }
   ];
   context.lineWidth = 2.2;
-  context.strokeStyle = 'white';
-  context.fillStyle = '#25578d';
+  context.strokeStyle = palette.labelHalo;
+  context.fillStyle = palette.point;
   for (const marker of markers) {
     context.beginPath();
     context.arc(x(marker.x), y(marker.y), 6, 0, 2 * Math.PI);
     context.fill();
     context.stroke();
-    annotations.push({ ...marker, color: '#25578d' });
+    annotations.push({ ...marker, color: palette.point });
   }
 
   context.font = '650 16px Segoe UI, sans-serif';
@@ -280,15 +298,15 @@ function drawLineGraph(context, width, height, graph, showSolution = false) {
   context.restore();
 }
 
-function drawCoordinateGrid(context, width, height) {
+function drawCoordinateGrid(context, width, height, palette) {
   const step = 42;
   const x = value => width / 2 + value * step;
   const y = value => height / 2 - value * step;
 
-  context.fillStyle = "#fff";
+  context.fillStyle = palette.background;
   context.fillRect(0, 0, width, height);
   context.beginPath();
-  context.strokeStyle = "#c9d8d1";
+  context.strokeStyle = palette.grid;
   context.lineWidth = 1.35;
   for (let tick = -5; tick <= 5; tick++) {
     context.moveTo(x(tick), y(5));
@@ -298,7 +316,7 @@ function drawCoordinateGrid(context, width, height) {
   }
   context.stroke();
   context.beginPath();
-  context.strokeStyle = "#27443d";
+  context.strokeStyle = palette.axis;
   context.lineWidth = 2.4;
   context.moveTo(x(-5.25), y(0));
   context.lineTo(x(5.35), y(0));
@@ -313,8 +331,8 @@ function drawCoordinateGrid(context, width, height) {
   context.stroke();
   context.font = "650 19px Segoe UI, sans-serif";
   context.lineJoin = "round";
-  context.fillStyle = "#223f37";
-  context.strokeStyle = "white";
+  context.fillStyle = palette.label;
+  context.strokeStyle = palette.labelHalo;
   context.lineWidth = 4;
   function axisLabel(label, px, py) {
     context.strokeText(label, px, py);
@@ -336,28 +354,28 @@ function drawCoordinateGrid(context, width, height) {
   return {x, y, step};
 }
 
-function drawGraphContent(context, width, height, graph, showSolution) {
+function drawGraphContent(context, width, height, graph, showSolution, palette) {
   if (graph.type === "bar") {
-    drawBarDiagram(context, width, height, graph, showSolution);
+    drawBarDiagram(context, width, height, graph, showSolution, palette);
     return;
   }
   if (graph.type === "contingency") {
-    drawContingencyTable(context, width, height, graph, showSolution);
+    drawContingencyTable(context, width, height, graph, showSolution, palette);
     return;
   }
   if (graph.type === "angles") {
-    drawAngleDiagram(context, width, height, graph, showSolution);
+    drawAngleDiagram(context, width, height, graph, showSolution, palette);
     return;
   }
   if (graph.type === "line") {
-    drawLineGraph(context, width, height, graph, showSolution);
+    drawLineGraph(context, width, height, graph, showSolution, palette);
     return;
   }
-  const { x, y, step } = drawCoordinateGrid(context, width, height);
+  const { x, y, step } = drawCoordinateGrid(context, width, height, palette);
   if (showSolution) {
     context.save();
     context.beginPath();
-    context.strokeStyle = "#96640c";
+    context.strokeStyle = palette.symmetry;
     context.lineWidth = 2.8;
     context.setLineDash([6, 6]);
     context.moveTo(x(graph.h), y(5));
@@ -370,7 +388,7 @@ function drawGraphContent(context, width, height, graph, showSolution) {
   context.rect(x(-5), y(5), 10 * step, 10 * step);
   context.clip();
   context.beginPath();
-  context.strokeStyle = "#157452";
+  context.strokeStyle = palette.curve;
   context.lineWidth = 4.3;
   for (let pixel = 0; pixel <= 10 * step; pixel++) {
     const value = -5 + pixel / step;
@@ -383,8 +401,8 @@ function drawGraphContent(context, width, height, graph, showSolution) {
   if (showSolution) {
     const { a, h, d } = graph;
     const markers = [[h - d, 0], [h + d, 0], [0, a * (h ** 2 - d ** 2)], [h, -a * d ** 2]];
-    context.fillStyle = "#157452";
-    context.strokeStyle = "white";
+    context.fillStyle = palette.curve;
+    context.strokeStyle = palette.labelHalo;
     context.lineWidth = 2;
     for (const [px, py] of markers) {
       context.beginPath();
@@ -395,14 +413,14 @@ function drawGraphContent(context, width, height, graph, showSolution) {
   }
 }
 
-export function drawGraph(canvas, graph, showSolution = false) {
+export function drawGraph(canvas, graph, showSolution = false, dark = false) {
   const context = canvas.getContext("2d");
   if (!context) return;
 
   context.save();
   try {
     context.setTransform(2, 0, 0, 2, 0, 0);
-    drawGraphContent(context, canvas.width / 2, canvas.height / 2, graph, showSolution);
+    drawGraphContent(context, canvas.width / 2, canvas.height / 2, graph, showSolution, dark ? darkPalette : lightPalette);
   } finally {
     context.restore();
   }

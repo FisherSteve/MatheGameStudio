@@ -1,4 +1,4 @@
-import { EZ_PRESETS } from './content.js';
+import { EZ_PRESETS, GAME_MODES } from './content.js';
 import { generateCards, getRulesError } from './game.js';
 import { canonicalParamsForMode, GEOMETRY_ALL_SHAPES_MASK, GEOMETRY_ALL_SOLIDS_MASK } from './math.js';
 
@@ -226,6 +226,15 @@ function validateCardSeed(cardSeed) {
   return bytes;
 }
 
+function decodeCardSeed(text) {
+  const bytes = decodeCodeBytes(text);
+  if (bytes.length > 128) throw new Error('Der Kartenseed im Code ist zu lang.');
+  let seed;
+  try { seed = decodeURIComponent(escape(String.fromCharCode(...bytes))); } catch { throw new Error('Der Kartenseed ist kein gültiger UTF-8-Text.'); }
+  validateCardSeed(seed);
+  return seed;
+}
+
 export function projectParams(mode, params) {
   const schema = CODE_SCHEMA[mode];
   if (!schema) throw new Error('Unbekannter Modus im Satzcode.');
@@ -425,9 +434,9 @@ function encodePaperCode(slot) {
 }
 
 function parsePaperCode(normalized) {
-  if (normalized.length !== 12 || !/^B4[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{10}$/.test(normalized)) throw new Error('Der Spielcode besteht aus 12 Buchstaben und Ziffern. Bitte mit der Karte vergleichen; Zeichen werden nicht ersetzt.');
+  if (normalized.length !== 12 || !/^B4[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{10}$/.test(normalized)) throw new Error('Spielcode nicht erkannt. Bitte den Anfang und die Länge mit dem Deckblatt vergleichen. Vorlagencodes haben 12 Zeichen, freie Spielcodes sind länger.');
   const header = normalized.slice(0, 5);
-  if (codeChecksum(header) !== normalized.slice(5)) throw new Error('Spielcode nicht erkannt. Bitte alle Zeichen mit der Karte vergleichen. Der bisherige Satz bleibt erhalten.');
+  if (codeChecksum(header) !== normalized.slice(5)) throw new Error('Spielcode nicht erkannt. Bitte alle Zeichen mit dem Deckblatt vergleichen. Der bisherige Satz bleibt erhalten.');
   if (normalized[2] !== PAPER_BUNDLE || CODE_GENERATOR !== PAPER_GENERATOR || CODE_CATALOG !== PAPER_CATALOG) throw new Error('Diese Spielcode-Version passt nicht zu dieser App. Bitte die passende App-Version verwenden. Der bisherige Satz bleibt erhalten.');
   const slot = CODE_ALPHABET.indexOf(normalized[3]) * 32 + CODE_ALPHABET.indexOf(normalized[4]);
   const record = PAPER_MANIFEST_G4[slot];
@@ -438,28 +447,131 @@ function parsePaperCode(normalized) {
   return { ...prepared, code: encodePaperCode(slot), displayCode: encodePaperCode(slot), paperCode: encodePaperCode(slot), codeKind: 'preset' };
 }
 
+// Frozen G4 wire format. A changed preset retains its original seed even
+// after switching topics. Encode the literal seed, never a live catalog index.
+const SEED_FAMILIES = ['MUL', 'FRAC', 'PRIME', 'TERM', 'EQ', 'VERTEX', 'POWROOT', 'PERCENT', 'LINFUNC', 'GEO2D', 'GEO3D', 'PYTH', 'SCHLAU'];
+
+export function isFreePaperCode(text) {
+  return /^B4[FVX]/.test(text);
+}
+
+// Only automatically generated seeds and preset seeds have a short, unambiguous
+// spelling. Never fold case or truncate an arbitrary user-supplied seed.
+export function paperStartCode(set) {
+  if (GAME_MODES[set.mode].hidden) return '';
+  const code = set.paperCode.replaceAll('-', '');
+  if (code.startsWith('B4F')) return groupCode(set.cardSeed);
+  if (code.startsWith('B4V')) return code.slice(-6, -2);
+  return '';
+}
+
+// A seed by itself has no integrity check. This result is a preview only.
+// The teacher must compare the printed card identifier before accepting it.
+export function previewPaperSettings(mode, settings, input) {
+  if (typeof input !== 'string' || input.length > 64 || !/^[a-zA-Z2-9\s-]+$/.test(input)) {
+    throw new Error('Bitte nur die Buchstaben und Ziffern aus dem Feld „Startcode“ auf dem Deckblatt eingeben.');
+  }
+  const text = input.replace(/[\s-]/g, '').toUpperCase();
+  if (!/^(?:[2-9A-HJ-NP-Z]{4}){1,2}$/.test(text)) {
+    throw new Error('Bitte die 4 oder 8 Zeichen aus dem Feld „Startcode“ auf dem Deckblatt eingeben.');
+  }
+  const params = projectParams(mode, settings);
+  if (Object.entries(params).some(([key, value]) => settings[key] !== value)) {
+    throw new Error('Bitte alle Einstellungen mit dem Deckblatt vergleichen und die Wertebereiche beachten.');
+  }
+  const cardSeed = text.length === 8 ? text : presetSeedFromCode(text.slice(0, 2));
+  const set = createCardSet({ mode, params, cardSeed });
+  if (paperStartCode(set).replaceAll('-', '') !== text) {
+    throw new Error('Einstellungen und Startcode passen nicht zusammen. Bitte mit dem Deckblatt vergleichen.');
+  }
+  return set;
+}
+
+function presetSeedFromCode(pair) {
+  const family = SEED_FAMILIES[CODE_ALPHABET.indexOf(pair[0])];
+  if (!family) throw new Error('Startcode nicht erkannt. Bitte die Zeichen auf dem Deckblatt prüfen.');
+  return `EZ-${family}-${String(CODE_ALPHABET.indexOf(pair[1])).padStart(2, '0')}`;
+}
+
+// One check symbol over the entire string including the card check below.
+// Multiplication by x in GF(32) detects single errors and adjacent swaps.
+function checkSymbol(body) {
+  let check = 0;
+  for (const ch of body) {
+    check ^= CODE_ALPHABET.indexOf(ch);
+    check = (check << 1) ^ (check & 16 ? 0x25 : 0);
+  }
+  return CODE_ALPHABET[check];
+}
+
+function freePaperCode(mode, payload, seed, encodedSeed, fingerprint) {
+  const content = MODE_CODE[mode] + payload;
+  const match = /^EZ-([A-Z0-9]+)-(\d\d)$/.exec(seed);
+  const family = match ? SEED_FAMILIES.indexOf(match[1]) : -1;
+  let body;
+  if (/^[2-9A-HJ-NP-Z]{8}$/.test(seed)) {
+    body = 'B4F' + content + seed;
+  } else if (family >= 0 && Number(match[2]) < 32) {
+    body = 'B4V' + content + CODE_ALPHABET[family] + CODE_ALPHABET[Number(match[2])];
+  } else {
+    // Both the UTF-8 seed and smartArithmetic's G4 payload vary in length.
+    body = 'B4X' + content + encodedSeed + CODE_ALPHABET[payload.length];
+  }
+  const checked = body + codeChecksum(body + '.' + fingerprint).slice(0, 3);
+  return groupCode(checked + checkSymbol(checked));
+}
+
+function parseFreePaperCode(text) {
+  const invalid = new Error('Spielcode nicht erkannt. Bitte die Gruppen mit dem Deckblatt vergleichen. Der bisherige Satz bleibt erhalten.');
+  if (CODE_GENERATOR !== 'G4') throw new Error('Für diesen Spielcode wird die Bingo-Version mit Generator G4 benötigt.');
+  if (text.length < 13 || text.length > 224 || !/^[2-9A-HJ-NP-Z]+$/.test(text) || checkSymbol(text.slice(0, -1)) !== text.at(-1)) throw invalid;
+  const mode = CODE_MODE[text[3]];
+  if (!mode) throw invalid;
+  const body = text.slice(4, -4);
+  let payload, cardSeed;
+  if (text[2] === 'F') {
+    payload = body.slice(0, -8);
+    cardSeed = body.slice(-8);
+  } else if (text[2] === 'V') {
+    payload = body.slice(0, -2);
+    cardSeed = presetSeedFromCode(body.slice(-2));
+  } else {
+    const length = CODE_ALPHABET.indexOf(body.at(-1));
+    payload = body.slice(0, length);
+    cardSeed = decodeCardSeed(body.slice(length, -1));
+  }
+  const params = unpackCodeParams(mode, payload);
+  const set = createCardSet({ mode, params, cardSeed });
+  if (set.paperCode !== groupCode(text)) throw new Error('Die erzeugten Karten passen nicht zum Spielcode. Bitte Deckblatt und App-Version prüfen. Der bisherige Satz bleibt erhalten.');
+  return set;
+}
+
 export function createCardSet({ mode, params, cardSeed }, generated) {
   const seedBytes = validateCardSeed(cardSeed);
   const stableParams = canonicalParamsForMode(mode, params);
   const cards = generated || generateCards({ mode, params: stableParams, cardSeed });
   const fingerprint = cardSetFingerprint({ mode, params: stableParams, cards });
   const fingerprintCode = encodeCodeBytes(hexCodeBytes(fingerprint));
-  const freeParts = ['MB3', CODE_GENERATOR, 'F', MODE_CODE[mode], packCodeParams(mode, stableParams), encodeCodeBytes(seedBytes), fingerprintCode];
-  const longCode = finishSetCode(freeParts);
+  const payload = packCodeParams(mode, stableParams);
+  const encodedSeed = encodeCodeBytes(seedBytes);
+  const longCode = finishSetCode(['MB3', CODE_GENERATOR, 'F', MODE_CODE[mode], payload, encodedSeed, fingerprintCode]);
   const preset = findMatchingPreset(mode, stableParams, cardSeed);
   const slot = preset ? PAPER_MANIFEST_G4.findIndex(record => record.id === preset.id && record.fingerprint === fingerprint) : -1;
-  const paperCode = slot >= 0 && CODE_GENERATOR === PAPER_GENERATOR && CODE_CATALOG === PAPER_CATALOG ? encodePaperCode(slot) : '';
+  const presetCode = slot >= 0 && CODE_GENERATOR === PAPER_GENERATOR && CODE_CATALOG === PAPER_CATALOG ? encodePaperCode(slot) : '';
+  const paperCode = preset || CODE_GENERATOR !== 'G4' ? presetCode : freePaperCode(mode, payload, cardSeed, encodedSeed, fingerprint);
   const code = paperCode || longCode;
-  return { mode, params: stableParams, cardSeed, cards, code, displayCode: code, paperCode, comparisonCode: groupCode(fingerprintCode.slice(0, 8)), longCode, fingerprint, setId: `${CODE_GENERATOR}-${groupCode(fingerprintCode)}`, generatorVersion: CODE_GENERATOR, codeKind: paperCode ? 'preset' : 'free', recommendedRules: { rules: { ...CODE_DEFAULT_RULES.rules }, threshold: CODE_DEFAULT_RULES.threshold } };
+  return { mode, params: stableParams, cardSeed, cards, code, displayCode: code, paperCode, comparisonCode: groupCode(fingerprintCode.slice(0, 8)), longCode, fingerprint, setId: `${CODE_GENERATOR}-${groupCode(fingerprintCode)}`, generatorVersion: CODE_GENERATOR, codeKind: presetCode ? 'preset' : 'free', recommendedRules: { rules: { ...CODE_DEFAULT_RULES.rules }, threshold: CODE_DEFAULT_RULES.threshold } };
 }
 
 export function parseGameCode(code) {
-  if (typeof code !== 'string' || code.length > 4096 || !/^[a-zA-Z0-9.\s-]+$/.test(code)) throw new Error('Bitte den Spielcode von der Karte eingeben. Andere Zeichen werden nicht automatisch ersetzt.');
+  if (typeof code !== 'string' || code.length > 4096 || !/^[a-zA-Z0-9.\s-]+$/.test(code)) throw new Error('Bitte den Spielcode vom Deckblatt eingeben. Andere Zeichen werden nicht automatisch ersetzt.');
   const normalized = code.replace(/[\s-]/g, '').toUpperCase();
+  if (/^(?:[2-9A-HJ-NP-Z]{4}){1,2}$/.test(normalized)) throw new Error('Für einen Startcode wähle „Einstellungen und Startcode“. Der Kartenabgleich dient nur zum Vergleichen. Hier bitte den Spielcode vom Deckblatt eingeben.');
+  if (isFreePaperCode(normalized)) return parseFreePaperCode(normalized);
   if (normalized.startsWith('B4')) return parsePaperCode(normalized);
   if (normalized.length > 1024) throw new Error('Der Satzcode ist zu lang.');
   const parts = normalized.split('.');
-  if (parts[0] !== 'MB3') throw new Error('Unbekanntes Codeformat. Alte Alpha-Codes werden nicht unterstützt; bitte einen neuen Satz erstellen.');
+  if (parts[0] !== 'MB3') throw new Error('Spielcode nicht erkannt. Bitte den Anfang mit dem Deckblatt vergleichen. Unterstützt werden B4 und MB3.');
   if (parts[1] !== CODE_GENERATOR) throw new Error(`Dieser Satz benötigt die Generatorversion ${parts[1] || '(fehlt)'}. Unterstützt wird ${CODE_GENERATOR}; der bisherige Satz bleibt erhalten.`);
   const isFree = parts[2] === 'F';
   if (!isFree && parts[2] !== CODE_CATALOG) throw new Error('Unbekannte Vorlagenversion. Dieser Satz ist mit der App nicht kompatibel.');
@@ -473,12 +585,7 @@ export function parseGameCode(code) {
   if (isFree) {
     const mode = CODE_MODE[parts[3]];
     const params = unpackCodeParams(mode, parts[4]);
-    const seedBytes = decodeCodeBytes(parts[5]);
-    if (seedBytes.length > 128) throw new Error('Der Kartenseed im Code ist zu lang.');
-    let cardSeed;
-    try { cardSeed = decodeURIComponent(escape(String.fromCharCode(...seedBytes))); } catch { throw new Error('Der Kartenseed ist kein gültiger UTF-8-Text.'); }
-    validateCardSeed(cardSeed);
-    config = { mode, params, cardSeed };
+    config = { mode, params, cardSeed: decodeCardSeed(parts[5]) };
   } else {
     const preset = EZ_PRESETS.find(item => item.id.replace(/-/g, '').toUpperCase() === parts[3]);
     if (!preset) throw new Error('Diese Vorlage existiert nicht. Es wurde keine Ersatzvorlage geladen.');

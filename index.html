@@ -1,10 +1,50 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-theme="dark">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mathe Game Studio</title>
+    <script>
+      // Vor dem ersten Zeichnen anwenden, damit die Übersicht beim Zurückkehren nicht aufblitzt.
+      (() => {
+        const key = 'mathe-game-studio.home.theme';
+        const system = matchMedia('(prefers-color-scheme: dark)');
+        let choice = 'dark';
+        try {
+          const saved = localStorage.getItem(key);
+          if (saved === 'system' || saved === 'light') choice = saved;
+        } catch { /* Auch ohne Browserspeicher umschaltbar. */ }
+        function apply() {
+          document.documentElement.dataset.theme = choice === 'system' ? (system.matches ? 'dark' : 'light') : choice;
+        }
+        apply();
+        system.addEventListener('change', apply);
+        document.addEventListener('DOMContentLoaded', () => {
+          const group = document.querySelector('.studio-theme');
+          const links = [...document.querySelectorAll('.game-card:not(.game-card--jeopardy, .game-card--quizduell), [data-theme-link]')]
+            .map(link => [link, link.getAttribute('href')]);
+          function syncLinks() {
+            group.querySelector('input[value="' + choice + '"]').checked = true;
+            for (const [link, path] of links) {
+              const url = new URL(path, document.baseURI);
+              if (choice !== 'dark') url.searchParams.set('theme', choice);
+              link.setAttribute('href', choice === 'dark' ? path : url.href);
+            }
+          }
+          syncLinks();
+          group.addEventListener('change', event => {
+            choice = event.target.value;
+            apply();
+            syncLinks();
+            try {
+              localStorage.setItem(key, choice);
+            } catch { /* Die Auswahl bleibt auf dieser Seite aktiv. */ }
+          });
+        });
+      })();
+    </script>
     <link rel="stylesheet" href="./src/ui/foundation.css">
+    <link rel="stylesheet" href="./src/ui/appearance.css">
     <link rel="stylesheet" href="./src/app/studio.css">
   </head>
   <body>
@@ -12,7 +52,10 @@
       <div class="ui-page studio-intro">
         <div>
           <h1>Mathe Game Studio</h1>
-          <p>Mathematikspiele und Werkzeuge für den Unterricht</p>
+          <div class="studio-caption">
+            <p>Mathematikspiele und Werkzeuge für den Unterricht</p>
+            <studio-clock></studio-clock>
+          </div>
         </div>
         <div class="ui-controls studio-classes">
           <button id="class-open" type="button" class="ui-button" hidden aria-haspopup="dialog">
@@ -27,6 +70,29 @@
             </svg>
             Liste erstellen
           </button>
+          <div class="studio-theme" role="group" aria-label="Darstellung">
+            <label>
+              <input type="radio" name="theme" value="system">
+              <span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-4 0h8"/></svg>
+                System
+              </span>
+            </label>
+            <label>
+              <input type="radio" name="theme" value="light">
+              <span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+                Hell
+              </span>
+            </label>
+            <label>
+              <input type="radio" name="theme" value="dark" checked>
+              <span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.2 9.2 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/></svg>
+                Dunkel
+              </span>
+            </label>
+          </div>
         </div>
       </div>
     </header>
@@ -37,7 +103,9 @@
         <ul class="game-list">
           <li>
             <a class="game-card game-card--bingo" href="./spiele/mathematik-bingo/index.html" aria-labelledby="bingo">
-              <span class="game-icon" aria-hidden="true">▦</span>
+              <span class="game-icon" aria-hidden="true">
+                <img src="./src/app/logos/mathematik-bingo.webp" width="192" height="192" alt="" draggable="false">
+              </span>
               <div>
                 <h2 id="bingo">Mathematik-Bingo</h2>
                 <p>Aufgaben lösen und passende Ergebnisse auf der Bingo-Karte markieren.</p>
@@ -47,7 +115,9 @@
           </li>
           <li>
             <a class="game-card game-card--stadt" href="./spiele/stadt-land-mathe/index.html" aria-labelledby="stadt-land-mathe">
-              <span class="game-icon" aria-hidden="true">±</span>
+              <span class="game-icon" aria-hidden="true">
+                <img src="./src/app/logos/stadt-land-mathe.webp" width="192" height="192" alt="" draggable="false">
+              </span>
               <div>
                 <h2 id="stadt-land-mathe">Stadt-Land-Mathe</h2>
                 <p>Zu einer Vorgabe vier Rechenaufträge auf dem Punktebogen lösen.</p>
@@ -57,7 +127,9 @@
           </li>
           <li>
             <a class="game-card game-card--jeopardy" href="./spiele/mathe-jeopardy/index.html?paket=mathematik-klasse-5" aria-labelledby="jeopardy">
-              <span class="game-icon" aria-hidden="true">?</span>
+              <span class="game-icon" aria-hidden="true">
+                <img src="./src/app/logos/mathe-jeopardy.webp" width="192" height="192" alt="" draggable="false">
+              </span>
               <div>
                 <h2 id="jeopardy">Mathe-Jeopardy</h2>
                 <p>Fragen nach Thema und Punktwert wählen. Einstieg für Klasse 5.</p>
@@ -67,7 +139,9 @@
           </li>
           <li>
             <a class="game-card game-card--quizduell" href="./spiele/quizduell-olymp/index.html?paket=quizduell-mathematik-ende-klasse-8-nrw" aria-labelledby="quizduell">
-              <span class="game-icon" aria-hidden="true">⇄</span>
+              <span class="game-icon" aria-hidden="true">
+                <img src="./src/app/logos/quizduell-olymp.webp" width="192" height="192" alt="" draggable="false">
+              </span>
               <div>
                 <h2 id="quizduell">Quizduell Olymp</h2>
                 <p>Team und Olymp beantworten Fragen und spielen ein Finale. Einstieg für Klasse 8.</p>
@@ -77,7 +151,9 @@
           </li>
           <li>
             <a class="game-card game-card--wer-bin-ich" href="./spiele/wer-bin-ich/index.html" aria-labelledby="wer-bin-ich">
-              <span class="game-icon" aria-hidden="true">◇</span>
+              <span class="game-icon" aria-hidden="true">
+                <img src="./src/app/logos/wer-bin-ich.webp" width="192" height="192" alt="" draggable="false">
+              </span>
               <div>
                 <h2 id="wer-bin-ich">Wer bin ich?</h2>
                 <p>Mit Ja-Nein-Fragen die geheime Figur unter den Karten finden.</p>
@@ -88,7 +164,7 @@
           <li>
             <a class="game-card game-card--bruchatelier" href="./spiele/bruchatelier/index.html" aria-labelledby="bruchatelier">
               <span class="game-icon" aria-hidden="true">
-                <svg viewBox="0 0 32 32"><path fill="currentColor" d="M14 2a14 14 0 0 0 0 28ZM17 2v12h12A13 13 0 0 0 17 2Z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M18 18v11a12 12 0 0 0 11-11Z"/></svg>
+                <img src="./src/app/logos/bruchatelier.webp" width="192" height="192" alt="" draggable="false">
               </span>
               <div>
                 <h2 id="bruchatelier">Bruchatelier</h2>
@@ -100,13 +176,21 @@
           <li>
             <a class="game-card game-card--sitzen" href="./spiele/alle-sitzen/index.html" aria-labelledby="alle-sitzen">
               <span class="game-icon" aria-hidden="true">
-                <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="7" y="3" width="18" height="10" rx="3"/><path d="M9 13v5h14v-5M6 22 5 29m21-7 1 7M7 18h18a2 2 0 0 1 0 5H7a2 2 0 0 1 0-5Z"/>
-                </svg>
+                <img src="./src/app/logos/alle-sitzen.webp" width="192" height="192" alt="" draggable="false">
               </span>
               <div>
                 <h2 id="alle-sitzen">Alle sitzen!</h2>
                 <p>Kopfrechnen im Team. Wer richtig rechnet, darf sich setzen.</p>
+              </div>
+              <span class="game-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a class="game-card game-card--paws" href="./spiele/paws-patches/index.html" aria-labelledby="paws-patches">
+              <span class="game-icon" aria-hidden="true"></span>
+              <div>
+                <h2 id="paws-patches">Paws &amp; Patches</h2>
+                <p>Wo sitzen die Katzen? Finde für jedes Gebiet genau einen Platz.</p>
               </div>
               <span class="game-arrow" aria-hidden="true">→</span>
             </a>
@@ -119,7 +203,9 @@
         <ul class="game-list">
           <li>
             <a class="game-card game-card--secret-student" href="./werkzeuge/secret-student/index.html" aria-labelledby="secret-student">
-              <span class="game-icon" aria-hidden="true">★</span>
+              <span class="game-icon" aria-hidden="true">
+                <img src="./src/app/logos/secret-student.webp" width="192" height="192" alt="" draggable="false">
+              </span>
               <div>
                 <h3 id="secret-student">Secret Student</h3>
                 <p>Gemeinsame Klassensterne, Aufgaben für drei Unterrichtsbereiche und lokale Klassenlisten.</p>
@@ -130,10 +216,7 @@
           <li>
             <a class="game-card game-card--gluecksrad" href="./werkzeuge/gluecksrad/index.html" aria-labelledby="gluecksrad">
               <span class="game-icon" aria-hidden="true">
-                <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="16" cy="17" r="13"/><path d="M16 17V4M16 17l11-6M16 17l11 6M16 17v13M16 17 5 23M16 17 5 11"/>
-                  <path fill="currentColor" d="M12 2h8l-4 7Z"/><circle cx="16" cy="17" r="3" fill="currentColor"/>
-                </svg>
+                <img src="./src/app/logos/gluecksrad.webp" width="192" height="192" alt="" draggable="false">
               </span>
               <div>
                 <h3 id="gluecksrad">Glücksrad</h3>
@@ -145,13 +228,23 @@
           <li>
             <a class="game-card game-card--winkel" href="./werkzeuge/winkel/index.html" aria-labelledby="winkel">
               <span class="game-icon" aria-hidden="true">
-                <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 4 4 26h25M12 16a13 13 0 0 1 5 10"/><circle cx="4" cy="26" r="2" fill="currentColor"/>
-                </svg>
+                <img src="./src/app/logos/winkel.webp" width="192" height="192" alt="" draggable="false">
               </span>
               <div>
                 <h3 id="winkel">Winkel</h3>
                 <p>Winkel von 0° bis 360° zeigen, schätzen und selbst einstellen. Die Lage lässt sich frei drehen.</p>
+              </div>
+              <span class="game-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a class="game-card game-card--kreisdiagramme" href="./werkzeuge/kreisdiagramme/index.html" aria-labelledby="kreisdiagramme">
+              <span class="game-icon" aria-hidden="true">
+                <img src="./src/app/logos/kreisdiagramme.webp" width="192" height="192" alt="" draggable="false">
+              </span>
+              <div>
+                <h3 id="kreisdiagramme">Kreisdiagramme</h3>
+                <p>Wie viel vom Kreis sind 3 von 12 Stimmen? Anteile berechnen und in Winkel umwandeln.</p>
               </div>
               <span class="game-arrow" aria-hidden="true">→</span>
             </a>
@@ -161,12 +254,12 @@
 
       <footer class="studio-footer">
         <nav class="tool-links" aria-label="Weitere Angebote">
-          <a href="./vorlagen/index.html">Spielvorlagen</a>
-          <a href="./material/index.html">Materialcenter</a>
-          <a href="./spiele/quizsammlung/index.html">Alle Quizpakete</a>
-          <a href="./spiele/quizsammlung/Spiel-Erstellen.html">Eigenes Quiz erstellen</a>
-          <a href="./spiele/mathe-jeopardy/erstellen/index.html">Eigenes Jeopardy erstellen</a>
-          <a href="./spiele/quizduell-olymp/erstellen/index.html">Eigenes Quizduell erstellen</a>
+          <a data-theme-link href="./vorlagen/index.html">Spielvorlagen</a>
+          <a data-theme-link href="./material/index.html">Materialcenter</a>
+          <a data-theme-link href="./spiele/mathe-jeopardy/erstellen/index.html">Eigenes Jeopardy erstellen</a>
+          <a data-theme-link href="./spiele/quizduell-olymp/erstellen/index.html">Eigenes Quizduell erstellen</a>
+          <a href="./spiele/quizsammlung/index.html">Quizsammlung · Originalversion</a>
+          <a href="./spiele/quizsammlung/Spiel-Erstellen.html">Quiz erstellen · Originalversion</a>
           <a href="./spiele/bingo/index.html">Mathematik-Bingo · Originalversion</a>
           <a href="./legacy-spiele/stadt-land-mathe/index.html">Stadt-Land-Mathe · Originalversion</a>
           <a href="./spiele/quizsammlung/spiele/mathematik-klasse-5/index.html">Mathe-Jeopardy · Originalversion</a>

@@ -1,13 +1,14 @@
-import { bingoAdapter } from '../../spiele/mathematik-bingo/preset-adapter.js';
+import { bingoAdapter, isBingoGameCode } from '../../spiele/mathematik-bingo/preset-adapter.js';
 import { stadtAdapter } from '../../spiele/stadt-land-mathe/preset-adapter.js';
 import { jeopardyAdapter } from '../../spiele/mathe-jeopardy/preset-adapter.js';
 import { quizduellAdapter } from '../../spiele/quizduell-olymp/preset-adapter.js';
 import { werBinIchAdapter } from '../../spiele/wer-bin-ich/presets.js';
 import { bruchatelierAdapter } from '../../spiele/bruchatelier/presets.js';
 import { alleSitzenAdapter } from '../../spiele/alle-sitzen/presets.js';
+import { pawsAdapter } from '../../spiele/paws-patches/presets.js';
 import { assertPresetSize, isRecord, PRESET_FORMAT, validateEnvelope } from './schema.js';
 
-const adapters = new Map([bingoAdapter, stadtAdapter, jeopardyAdapter, quizduellAdapter, werBinIchAdapter, bruchatelierAdapter, alleSitzenAdapter]
+const adapters = new Map([bingoAdapter, stadtAdapter, jeopardyAdapter, quizduellAdapter, werBinIchAdapter, bruchatelierAdapter, alleSitzenAdapter, pawsAdapter]
   .map(adapter => [adapter.gameId, adapter]));
 
 export function getPresetAdapter(gameId) {
@@ -30,7 +31,7 @@ export function importPreset(text) {
   const raw = text.trim();
   if (!raw) throw new Error('Füge einen Bingo-Spielcode oder eine JSON-Vorlage ein oder wähle eine Datei.');
   let value;
-  if (/^(?:B4|MB3)/i.test(raw)) value = raw;
+  if (isBingoGameCode(raw)) value = raw;
   else {
     const json = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
     try { value = JSON.parse(json); }

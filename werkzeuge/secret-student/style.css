@@ -3,6 +3,11 @@
   background: #19382d;
   color: #fff;
 }
+.ss-header studio-clock {
+  float: right;
+  margin-block: .65rem;
+  margin-inline-start: .75rem;
+}
 .ss-header h1 {
   margin: 0;
   font-size: clamp(2.1rem, 5vw, 3.8rem);
@@ -93,6 +98,15 @@
   gap: var(--ui-space-2);
 }
 .ss-private { border-color: #90ad9f; }
+@media screen {
+  [data-theme="dark"] .ss-panel .ui-field { background: var(--ui-paper); }
+  [data-theme="dark"] .ss-private { border-color: var(--ui-field-line); }
+  [data-theme="dark"] .ss-reminder-note { background: var(--ui-soft); color: var(--ui-ink); }
+  [data-theme="dark"] .ss-stage .ss-clock:not(.ui-timer--urgent) {
+    background: #102a22;
+    color: var(--ss-stage-ink);
+  }
+}
 .ss-selected, .ss-class-stars, .ss-error {
   margin: 0;
   padding: var(--ui-space-2) var(--ui-space-3);

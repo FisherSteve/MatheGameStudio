@@ -1,5 +1,6 @@
 @import '../../src/ui/foundation.css';
 @import './kernlehrplan.css';
+@import './ferienmodus.css';
 
 :root{color-scheme:dark;--bg:#10141f;--panel:#1b2435;--text:#f5f7ff;--muted:#bec8da;--gold:#ffd166;--line:#4f607a}
 *{box-sizing:border-box} [hidden]{display:none!important}
@@ -11,6 +12,11 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 button:not(:disabled):active{transform:translateY(1px)}
 @media(hover:hover){button:not(:disabled):hover{filter:brightness(1.15)}}
 main{max-width:1900px;margin:auto;padding:clamp(12px,2vw,30px)}
+.board-caption { display: flex; align-items: center; gap: .35rem 1rem; flex-wrap: wrap; }
+.board-caption studio-clock, .dialog-top studio-clock { color: var(--muted); }
+#app[inert] studio-clock { visibility: hidden; }
+#dialog .dialog-top { flex-wrap: wrap; }
+#meta { flex: 1 1 9rem; overflow-wrap: anywhere; }
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}h1{font-size:clamp(24px,2.6vw,48px);line-height:1.12;margin:5px 0;overflow-wrap:anywhere}
 .eyebrow{font-size:clamp(12px,1vw,17px);font-weight:800;letter-spacing:.08em;color:var(--muted);margin:0}nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}
 .turn-banner{color:var(--gold);font-size:clamp(22px,2.2vw,36px);font-weight:800;margin:0 0 12px;padding-left:4px}

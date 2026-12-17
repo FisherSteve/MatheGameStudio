@@ -22,8 +22,19 @@ export function loadGameState(data, getStorage = () => window.localStorage, pres
           if (Number.isInteger(value) && value >= 5 && value <= 600) timerSettings.seconds[points] = value;
         }
       }
-      if (saved.signature === signature) {
+      // Auch beim bloßen Öffnen wird ein leeres Brett gespeichert. Nur die alte
+      // Voreinstellung darf abweichen, alle übrigen Paketdaten müssen gleich sein.
+      const oldDefault = saved.signature !== signature && !presetId &&
+        data.rules.subtractOnWrong && !data.rules.allowNegativeScores &&
+        saved.signature === JSON.stringify({ ...data, rules: { ...data.rules, subtractOnWrong: false } });
+      // Das Einblenden einer zusätzlichen Tabelle nach der Wertung ändert keine Züge.
+      const beforeTables = saved.signature !== signature && !oldDefault &&
+        saved.signature === JSON.stringify(data, (key, value) => key === 'solutionTable' ? undefined : value);
+      if (saved.signature === signature || oldDefault || beforeTables) {
         state = restore(data, saved.state);
+        if (oldDefault && !state.history.length && !state.scoring.allowNegativeScores) {
+          state.scoring.subtractOnWrong = true;
+        }
         notice = 'Gespeicherter Spielstand geladen.';
         const last = state.history.at(-1);
         if (last && saved.feedbackId === last.id) pendingFeedback = last.id;

@@ -7,16 +7,17 @@ import {
   GEOMETRY_ALL_SHAPES_MASK, GEOMETRY_ALL_SOLIDS_MASK, GEOMETRY_SHAPES, GEOMETRY_SOLIDS,
   SMART_LAW_FAMILIES, clampNumber, formatApproxCardCombinations, makeCardSeed, makeSeed, normalizeParams,
 } from './math.js'
-import { createCardSet, findMatchingPreset, paramsEqual, parseGameCode, parseSetFile, serializeSetFile } from './codes.js'
+import { createCardSet, findMatchingPreset, paperStartCode, paramsEqual, parseGameCode, parseSetFile, serializeSetFile } from './codes.js'
+import { PaperLoader } from './paper-loader.jsx'
 import {
   buildDrawQueue, countBingoPatterns, evaluateCard, formatRuleList, getBingoSortAge, getDrawnKeys,
   getRulesError, getSolutionLabel, parseCardList, physicalCardOrder, sortBingoRows, summarizeBingoRows,
   summarizeCards, validatePools,
 } from './game.js'
 import { readStoredScoreboard, writeStoredScoreboard } from './storage.js'
-import { exportBingoPdf } from './pdf.js'
+import { describeBingoSettings, exportBingoPdf } from './pdf.js'
 import { buildSelfFillRound } from './self-fill.js'
-import { SelfFillBoard, SelfFillSetup } from './self-fill-view.jsx'
+import { SelfFillBoard, SelfFillLineCheck, SelfFillSetup } from './self-fill-view.jsx'
 import { BingoExample, BingoMark, Countdown, Icon, TimeControls, intervalMs, validInterval } from './controls.jsx'
 import { ScoreboardTransfer } from './scoreboard-transfer.jsx'
 import { BingoCard, BoardTask, figureInstruction, renderCardEntry, renderTask } from './rendering.jsx'
@@ -52,12 +53,15 @@ function App() {
   const [roundSeedInput, setRoundSeedInput] = useState('');
   const [activeRoundSeed, setActiveRoundSeed] = useState('');
   const [gameCodeInput, setGameCodeInput] = useState('');
+  const [loadMethod, setLoadMethod] = useState('code');
+  const loadedSetRef = React.useRef(null);
+  const [codeError, setCodeError] = useState('');
   const [selectedPresetId, setSelectedPresetId] = useState('');
   const [cards, setCards] = useState([]);
   const [activeCardSet, setActiveCardSet] = useState(null);
   const [fillDraft, setFillDraft] = useState({ grid: 3, count: '30', presetId: 'mul-02' });
   const [selfFill, setSelfFill] = useState(null);
-  const [checkingNumbers, setCheckingNumbers] = useState(false);
+  const [fillCheck, setFillCheck] = useState(null);
   const lastManualDraw = React.useRef(-Infinity);
   const [loadNotice, setLoadNotice] = useState('');
   const [copyMessage, setCopyMessage] = useState('');
@@ -245,7 +249,7 @@ function App() {
   const timerMs = intervalMs(timerValue, timerUnit);
   const autoRunning = timerEnabled && canDraw && validInterval(timerMs);
   const playing = view === 'play' && !!activeGame;
-  const showingNumbers = selfFill && (!roundStarted || checkingNumbers);
+  const showingNumbers = selfFill && (!roundStarted || fillCheck);
 
   useEffect(() => {
     // Beim Start bleiben auch unlesbare Altwerte für eine Wiederherstellung erhalten.
@@ -444,7 +448,8 @@ function App() {
   }
 
   useEffect(() => {
-    setCheckingNumbers(false);
+    setFillCheck(null);
+    if (view !== 'load') setLoadMethod('code');
     if (initialView.current) {
       initialView.current = false;
       return;
@@ -454,7 +459,7 @@ function App() {
   }, [view]);
 
   function openPresentation() {
-    setCheckingNumbers(false);
+    setFillCheck(null);
     setView('play');
     setFullscreen(true);
     returnToPlay.current = true;
@@ -472,7 +477,7 @@ function App() {
   }
 
   useEffect(() => {
-    setCheckingNumbers(false);
+    setFillCheck(null);
     if (!fullscreen) {
       if (returnToPlay.current) fullButtonRef.current?.focus();
       returnToPlay.current = false;
@@ -491,7 +496,7 @@ function App() {
     if ((roundStarted || selfFill) && document.activeElement === document.body) {
       stageRef.current?.querySelector('button')?.focus({ preventScroll: true });
     }
-  }, [roundStarted, autoRunning, canDraw, !!currentDraw, checkingNumbers, selfFill]);
+  }, [roundStarted, autoRunning, canDraw, !!currentDraw, fillCheck, selfFill]);
 
   function handlePresentationKeys(event) {
     if (event.key === 'Escape') { event.preventDefault(); closePresentation(); return; }
@@ -534,11 +539,12 @@ function App() {
     copyRequestRef.current += 1; fileRequestRef.current += 1;
     setPendingSetFile(null); setFileMessage(''); resetRoundState();
     setCards([]); setActiveCardSet(null);
-    setGameCodeInput(''); setLoadNotice(''); setCopyMessage(''); setError('');
+    setLoadMethod('code');
+    setGameCodeInput(''); setCodeError(''); setLoadNotice(''); setCopyMessage(''); setError('');
   }
 
   function resetRoundState() {
-    setCheckingNumbers(false);
+    setFillCheck(null);
     lastManualDraw.current = -Infinity;
     setShowLastSolution(false);
     stopTimer();
@@ -556,6 +562,7 @@ function App() {
   }
 
   function commitCardSet(nextSet, generated = nextSet.cards) {
+    setLoadMethod('code');
     setSelfFill(null);
     copyRequestRef.current += 1;
     fileRequestRef.current += 1;
@@ -565,7 +572,8 @@ function App() {
     setRoundSeedInput('');
     setCards(generated);
     setActiveCardSet(nextSet);
-    setGameCodeInput(nextSet.code);
+    setGameCodeInput(nextSet.paperCode || nextSet.code);
+    setCodeError('');
     setActiveCardMode('all');
     setActiveCardOffset(0);
     setActiveCardManualInput('');
@@ -673,14 +681,23 @@ function App() {
     } catch (err) { setError(err.message || 'Fehler beim Erstellen der Bingo-Karten.'); }
   }
 
+  function acceptPaperSet(prepared) {
+    if (!confirmSetReplacement(prepared)) return;
+    applyParsedGame(prepared);
+    commitCardSet(prepared);
+    if (loadMethod === 'settings') {
+      setLoadMethod('accepted');
+      setLoadNotice('');
+      requestAnimationFrame(() => loadedSetRef.current?.focus());
+    }
+  }
+
   function handleLoadGameCode() {
+    setError('');
+    setLoadNotice('');
     try {
-      const prepared = parseGameCode(gameCodeInput);
-      if (!confirmSetReplacement(prepared)) return;
-      applyParsedGame(prepared);
-      setSelectedPresetId('');
-      commitCardSet(prepared);
-    } catch (err) { setError(err.message || 'Satzcode konnte nicht geladen werden.'); }
+      acceptPaperSet(parseGameCode(gameCodeInput));
+    } catch (err) { setCodeError(err.message || 'Spielcode konnte nicht geladen werden.'); }
   }
 
   function downloadJson(text, filename) {
@@ -715,6 +732,7 @@ function App() {
     event.target.value = '';
     if (!file) return;
     const request = ++fileRequestRef.current;
+    setCodeError('');
     setPendingSetFile(null);
     try {
       if (file.size > 32768) throw new Error('Die Satzdatei ist zu groß. Bitte die von dieser App gespeicherte .bingo.json-Datei wählen.');
@@ -1141,7 +1159,7 @@ function App() {
     return <details className="s6-disclosure mt-4"><summary>Satzdatei, Spielcode und technische Daten</summary><div className="p-4 text-sm space-y-3">
       {activeCardSet.paperCode && <><label className="block font-bold">Spielcode zum Kopieren<input readOnly value={activeCardSet.paperCode} onFocus={e => e.target.select()} className="s6-input mt-2 font-mono" /></label><button onClick={copySetCode} className="s6-secondary">Spielcode kopieren</button></>}
       <button onClick={saveSetFile} className="s6-secondary">Satzdatei speichern</button>
-      {!activeCardSet.paperCode && <p>Freier Satz: Zusätzlich zum PDF die .bingo.json-Datei digital mitgeben. Papier oder PDF allein genügt zum Laden nicht.</p>}
+      <p>Die Satzdatei speichert zusätzlich die Gewinnregeln und die Auswahl der aktiven Karten.</p>
       {copyMessage && <p role="status">{copyMessage}</p>}
       <details><summary className="cursor-pointer font-bold">Erweiterte Satzinformationen</summary><p className="mt-2 break-all">Technische Satzkennung {activeCardSet.setId} · Generator {activeCardSet.generatorVersion} · Fingerabdruck {activeCardSet.fingerprint} · Kartenseed {activeCardSet.cardSeed}</p><label className="mt-2 block">Vollständiger Code (digitaler Reserveweg)<textarea readOnly value={longGameCode} onFocus={e => e.target.select()} rows={4} className="s6-input mt-2 font-mono text-xs" /></label><p className="mt-2">Dieser Code enthält die Kartenkonfiguration. Regeln und aktive Karten werden nur in der Satzdatei mitgespeichert.</p><p>Geladener Pool: {roundPoolInfo.totalTasks} Aufgaben · {roundPoolInfo.uniqueTargets} Zielwerte.</p></details>
       <button onClick={clearCards} className="s6-secondary">Karten löschen</button>
@@ -1205,16 +1223,25 @@ function App() {
       : selfFill ? 'Starte erst, wenn alle Karten ausgefüllt sind.' : canStartRound ? 'Die Karten sind bereit.' : 'Bitte prüfe die Rundeneinstellungen.'}
   </p>;
   const identity = activeCardSet && <p data-testid="set-identity" className="set-identity">
-    {activeCardSet.paperCode ? `Spielcode: ${activeCardSet.paperCode} · ` : 'Freier Satz · '}
+    {activeCardSet.paperCode ? <>Spielcode: <strong className="bingo-code">{activeCardSet.paperCode}</strong> · </> : 'Freier Satz · '}
     Kartenabgleich (kein Ladecode): {activeCardSet.comparisonCode}
   </p>;
   const fullButton = <button ref={fullButtonRef} onClick={openPresentation} className="s6-primary full-button">
     <Icon name="full" />Vollbild
   </button>;
-  const checkButton = selfFill ? currentDraw && !checkingNumbers && <button className="s6-secondary check-button"
-    onClick={() => { stopTimer(); setTimerEnabled(false); setCheckingNumbers(true); }}>
-    <Icon name="check" />Ergebnisse prüfen
-  </button> : <button onClick={openCardCheck} className="s6-secondary check-button">
+  function openFillCheck(kind) {
+    stopTimer();
+    setTimerEnabled(false);
+    setFillCheck(kind);
+  }
+  const checkButton = selfFill ? currentDraw && !fillCheck && <>
+    <button className="s6-secondary fill-line-button" onClick={() => openFillCheck('line')}>
+      <Icon name="trophy" />Bingo prüfen
+    </button>
+    <button className="s6-secondary check-button" onClick={() => openFillCheck('results')}>
+      <Icon name="check" />Ergebnisse prüfen
+    </button>
+  </> : <button onClick={openCardCheck} className="s6-secondary check-button">
     <Icon name="check" />Karte prüfen
   </button>;
   const controls = playing && !showingNumbers && <TimeControls
@@ -1226,7 +1253,9 @@ function App() {
   const showDice = fullscreen && activeModeDef.usesDice && currentDraw;
   const instruction = currentDraw && figureInstruction(currentDraw);
   const stage = showingNumbers ? <div ref={stageRef} className="play-stage">
-    <SelfFillBoard round={selfFill} history={history} onStart={() => startNewRound()} onBack={() => setCheckingNumbers(false)} />
+    {fillCheck === 'line'
+      ? <SelfFillLineCheck round={selfFill} history={history} onBack={() => setFillCheck(null)} />
+      : <SelfFillBoard round={selfFill} history={history} onStart={() => startNewRound()} onBack={() => setFillCheck(null)} />}
   </div> : playing && <div ref={stageRef} className={`play-stage ${instruction ? 'figure-stage' : ''}`}>
     {!currentDraw && !autoRunning && (
       !canStartRound ? <div className="start-error">
@@ -1288,6 +1317,7 @@ function App() {
       <div inert={fullscreen ? '' : undefined} className="s6-shell min-h-screen text-slate-800">
         <header className="s6-header">
           <button onClick={() => setView('home')} className="bingo-brand" aria-label="Mathe-Bingo – Startseite"><BingoMark />Mathe-Bingo</button>
+          {!fullscreen && <studio-clock />}
           <nav aria-label="Arbeitsbereiche">
             {[
               ['prepare', 'Karten vorbereiten', 'cards'],
@@ -1330,7 +1360,7 @@ function App() {
               </button>
               <button onClick={() => setView('load')} className="s6-entry">
                 <Icon name="folder" /><b>Ich habe schon Karten</b>
-                <span>Spielcode vom Deckblatt eingeben oder eine Satzdatei öffnen.</span>
+                <span>Spielcode, Einstellungen mit Startcode oder Satzdatei verwenden.</span>
                 <span className="entry-action">Karten laden<Icon name="next" /></span>
               </button>
               <button onClick={() => setView('fill')} className="s6-entry">
@@ -1345,15 +1375,15 @@ function App() {
           {view === 'home' && <details className="s6-disclosure mb-4"><summary>So funktioniert Mathe-Bingo</summary><div className="p-4 space-y-3 text-sm">
             <p><b>Neue Karten:</b> Thema und Vorlage wählen, Karten erzeugen, Vorschau prüfen und PDF mit Deckblatt speichern. „Mit diesem Satz spielen“ verwendet genau diese Karten.</p>
             <p><b>Selbst eintragen.</b> Drucke Leerkarten oder lass die Klasse ein Raster zeichnen. Zeige die Zahlen und vereinbart ein Gewinnmuster. Jede Zahl darf nur einmal auf die Karte. Auch Aufgaben ohne Treffer werden gerechnet. „Ergebnisse prüfen“ stoppt die Uhr und zeigt die bisherigen Ergebnisse zum Abgleich auf Papier.</p>
-            <p><b>Vorhandene Karten:</b> Den Spielcode vom Deckblatt eingeben. Für freie Sätze die passende .bingo.json-Datei auswählen, Vorschau und Regeln prüfen und den Satz übernehmen. Den Kartenabgleich mit dem Papier vergleichen; er ist kein Ladecode.</p>
+            <p><b>Vorhandene Karten</b> lädst du mit dem Spielcode vom Deckblatt. Steht dort ein Startcode, kannst du auch die Einstellungen und diesen kürzeren Code eingeben. Vergleiche den Kartenabgleich mit einer ausgeteilten Karte. Mit der Satzdatei (.bingo.json) lädst du zusätzlich eigene Regeln und die Auswahl der aktiven Karten.</p>
             <p><b>Spielen:</b> Lege die Regeln und die ausgeteilten Karten fest. „Vollbild“ zeigt die Spielansicht für die Klasse. Tippe auf „Runde starten“ und dann auf „Erste Aufgabe ziehen“. Mit „Auto-Ziehen“ zählt die Uhr vor jeder Aufgabe herunter. „Stopp“ schaltet zurück zum Ziehen von Hand. „Vollbild verlassen“ oder Esc führt zurück. Nur die vorherige Lösung lässt sich einblenden.</p>
             <p><b>Bingo melden:</b> Kartennummer prüfen, Papiermarkierungen und Muster kontrollieren, dann mit einem neutralen Gruppenkürzel einen Punkt vergeben. Falsche Wertungen unter „Punkte und Wertungen korrigieren“ zurücknehmen. „Neustart (gleiche Runde)“ behält Wertungssperren; „Neue Runde (neue Wertung)“ erlaubt neue Punkte.</p>
-            <p><b>Aufbewahren:</b> Der HTML-Export funktioniert lokal ohne Internet einschließlich PDF. Freie Satzdateien zusätzlich zum PDF aufbewahren. Punkte liegen nur im Browser; bei einer Speichermeldung bleiben neue Punkte nur im geöffneten Fenster. Satzdateien sichern keine Punkte.</p>
-            <p><b>Version 1.4:</b> Karten und Spielcodes verwenden G4/P4, Papierbündel 5.</p>
+            <p><b>Aufbewahren.</b> Sichere das Deckblatt zum Wiederladen. Die HTML-Datei funktioniert einschließlich PDF-Export ohne Internet. Bei einer Speichermeldung bleiben neue Punkte nur im geöffneten Fenster. Satzdateien sichern keine Punkte.</p>
+            <p><b>Version 1.4</b> verwendet G4/P4 mit Papierbündel 5 für Vorlagen und eigenen Spielcodes für freie Sätze.</p>
           </div></details>}
           {storageNotice && <p role="status" data-testid="storage-notice" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">{storageNotice}</p>}
           {error && <p role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-amber-950">{error}</p>}
-          {loadNotice && (view === 'load' || (view === 'prepare' && activeCardSet?.studioPresetTitle)) && <p role="status" className="mb-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-950">{loadNotice}</p>}
+          {!error && loadNotice && (view === 'load' || (view === 'prepare' && activeCardSet?.studioPresetTitle)) && <p role="status" className="mb-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-950">{loadNotice}</p>}
           {fileMessage && <p role="status" className="mb-4 rounded-xl bg-indigo-50 p-3 text-sm">{fileMessage}</p>}
 
           {view === 'fill' && <SelfFillSetup draft={fillDraft} setDraft={setFillDraft} onShow={showNumbers} />}
@@ -1379,20 +1409,20 @@ function App() {
               <details className="s6-disclosure mt-4">
                 <summary>Freie Einstellungen</summary>
                 <div className="grid gap-4 p-4 md:grid-cols-3">
-                  <details open className="md:col-span-full rounded-xl bg-slate-50 p-3">
+                  {modeUsesN && <NumberInput label="Seitenzahl n" value={sidesInput} setValue={setSidesInput} min={2} max={80} />}
+                  <NumberInput label="Bingo-Raster" value={gridSizeInput} setValue={setGridSizeInput} min={2} max={gameMode === 'smartArithmetic' ? 5 : 8} />
+                  <NumberInput label="Anzahl Karten" value={cardCountInput} setValue={setCardCountInput} min={1} max={300} />
+                  {ModeSettings()}
+                  <details className="md:col-span-full rounded-xl bg-slate-50 p-3">
                     <summary className="cursor-pointer text-sm font-bold">Erweiterte Kartenoptionen</summary>
                     <label className="mt-3 block">
                       <span className="mb-2 block text-sm font-semibold text-slate-600">Kartenset-Seed</span>
                       <input value={cardSeed} onChange={e => setCardSeed(e.target.value)} spellCheck={false}
                         autoComplete="off" aria-describedby="bingo-card-seed-help" className="s6-input font-mono" />
                     </label>
-                    <p id="bingo-card-seed-help" className="mt-2 text-sm text-slate-600">Gleicher Seed und gleiche Einstellungen ergeben dieselben Karten. Zur Weitergabe des ganzen Satzes die Satzdatei verwenden.</p>
+                    <p id="bingo-card-seed-help" className="mt-2 text-sm text-slate-600">Dieser Startwert legt die Karten zusammen mit den Einstellungen fest. Er steckt im Spielcode auf dem Deckblatt. Lass ihn für einen kurzen Code unverändert oder erzeuge einen neuen. Eigener Text kann den Code verlängern.</p>
                     <button onClick={() => setCardSeed(makeCardSeed())} className="s6-secondary mt-3">Neuen Kartenseed erzeugen</button>
                   </details>
-                  {modeUsesN && <NumberInput label="Seitenzahl n" value={sidesInput} setValue={setSidesInput} min={2} max={80} />}
-                  <NumberInput label="Bingo-Raster" value={gridSizeInput} setValue={setGridSizeInput} min={2} max={gameMode === 'smartArithmetic' ? 5 : 8} />
-                  <NumberInput label="Anzahl Karten" value={cardCountInput} setValue={setCardCountInput} min={1} max={300} />
-                  {ModeSettings()}
                 </div>
               </details>
               {draftChanged && <p role="status" className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">Entwurf geändert. Vorschau, PDF und Spiel gehören weiter zum geladenen Satz. Erst „Bingo-Karten erzeugen“ ersetzt ihn.</p>}
@@ -1400,8 +1430,15 @@ function App() {
             </div>
             {activeCardSet && <section className="s6-panel mt-5" aria-label="Gespeicherte Kartenvorschau">
               <div className="flex flex-wrap items-center justify-between gap-4"><div><h2 className="text-lg font-bold">2. Vorschau prüfen und PDF speichern</h2><p className="mt-1 text-sm">Kartenabgleich {activeCardSet.comparisonCode} · PDF mit Deckblatt</p></div><div className="flex flex-wrap gap-2"><button onClick={exportPdf} className="s6-primary">PDF exportieren</button><button onClick={playWithCurrentSet} className="s6-secondary">Mit diesem Satz spielen</button></div></div>
-              <p className="mt-2 text-sm">Kartenseed <span className="break-all font-mono font-semibold">{activeCardSet.cardSeed}</span></p>
-              {!activeCardSet.paperCode && <div className="mt-4 rounded-xl bg-amber-50 p-3"><p className="text-sm">Freier Satz: Zum späteren Laden zusätzlich die Satzdatei speichern und digital mitgeben.</p><button onClick={saveSetFile} className="s6-secondary mt-2">Satzdatei speichern</button></div>}
+              {(!activePreset || !activeCardSet.paperCode) && <div className="bingo-paper">
+                {activeCardSet.paperCode && <>
+                  <p>Spielcode vom Deckblatt <strong className="bingo-code">{activeCardSet.paperCode}</strong></p>
+                  <p>{describeBingoSettings(activeCardSet)}</p>
+                  {paperStartCode(activeCardSet) && <p>Alternativ mit diesen Einstellungen laden · Startcode <strong className="bingo-code">{paperStartCode(activeCardSet)}</strong></p>}
+                </>}
+                <div><p>{activeCardSet.paperCode ? 'Der Spielcode lädt alle Karten. Die Satzdatei übernimmt auch eigene Regeln und die Kartenauswahl.' : 'Bewahre die Satzdatei zum Wiederladen auf.'}</p>
+                  <button onClick={saveSetFile} className="s6-secondary">Satzdatei speichern</button></div>
+              </div>}
               <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-3">{cards.map(card => <BingoCard key={card.id} card={card} size={activeParams.grid} mode={activeMode} params={activeParams} />)}</div>
             </section>}
             {renderSetCodePanel()}
@@ -1418,33 +1455,78 @@ function App() {
                   </div>
                   <div className="rounded-3xl bg-white p-5 shadow-sm border border-slate-200">
                     <h2 className="text-xl font-bold text-slate-900">Druckhinweise</h2>
-                    <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600"><p>Jeder PDF-Satz beginnt mit einem Deckblatt: Anleitung und Spielcode beziehungsweise Satzdatei. Freie Sätze: Satzdatei zusätzlich speichern und digital mitgeben. Auf den Spielkarten stehen nur Nummer und Kartenabgleich; dieser ist kein Ladecode. Funktionsgraphenkarten: eine Karte pro Seite für gut ablesbare quadratische Gitter. Kleine Raster ohne Graphen: vier Karten pro Seite; sonst zwei.</p></div>
+                    <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600"><p>Bewahre das Deckblatt mit der Anleitung zum Laden auf. Auf den Spielkarten stehen nur Nummer und Kartenabgleich. Pro Seite passen ein Funktionsgraphen-Raster, vier kleine Raster ohne Graphen oder zwei sonstige Karten.</p></div>
                   </div>
 </div></details>
           </>}
 
           {view === 'load' && <div className="s6-panel max-w-3xl">
-            <h2 className="text-lg font-bold">Spielcode vom Deckblatt</h2><p className="mt-2 text-sm">Standardkarten: den kurzen Spielcode eingeben. Der achtstellige Kartenabgleich lädt keinen Satz.</p>
-                    <form onSubmit={event => { event.preventDefault(); handleLoadGameCode(); }} className="mt-4 grid gap-3 md:grid-cols-[1fr_auto]">
-                      <label><span className="mb-2 block text-sm font-bold text-indigo-900">Diesen Spielcode eingeben</span><input value={gameCodeInput} onChange={e => setGameCodeInput(e.target.value)} placeholder="Spielcode vom Deckblatt" aria-describedby="paper-code-help" autoComplete="off" autoCapitalize="characters" spellCheck={false} className="w-full rounded-xl border-2 border-indigo-300 px-4 py-3 font-mono text-lg tracking-wider outline-none focus:border-indigo-600" /></label>
-                      <button type="submit" className="self-end rounded-xl bg-indigo-600 px-5 py-3 font-bold text-white shadow-lg shadow-indigo-200">Spielcode laden</button>
-                    </form>
-                    <p id="paper-code-help" className="mt-2 text-xs text-slate-600">12 Zeichen, mit oder ohne Bindestriche. Groß-/Kleinschreibung ist egal. Vollständige MB3-Codes können ebenfalls eingefügt werden.</p>
-                    <details className="mt-4 rounded-xl border border-slate-200 p-3"><summary className="cursor-pointer font-bold text-slate-700">Freien Satz aus Satzdatei laden</summary>
-                      <p className="mt-2 text-sm">Dafür die digital mitgegebene .bingo.json-Datei wählen. Eine Papierkarte oder ein PDF allein genügt für freie Sätze nicht. Die Datei muss auf diesem Gerät verfügbar sein. Die fertige index.html funktioniert auch ohne Internet.</p>
-                      <label className="mt-3 block text-sm font-bold">Satzdatei auswählen<input type="file" accept=".json,application/json" onChange={readSetFile} className="mt-2 block w-full text-sm" /></label>
-                      {pendingSetFile && <div className="mt-3 rounded-xl bg-indigo-50 p-3 text-sm" role="region" aria-label="Satzdatei vor Übernahme prüfen"><b>{pendingSetFile.filename}</b><p className="mt-2">{GAME_MODES[pendingSetFile.mode].label} · {pendingSetFile.cards.length} Karten · {pendingSetFile.params.grid}×{pendingSetFile.params.grid}</p><p>{pendingSetFile.paperCode ? `Spielcode: ${pendingSetFile.paperCode}` : `Abgleich (kein Spielcode): ${pendingSetFile.comparisonCode}`}</p><p className="mt-2">Regeln: {Object.entries({ rows: 'Zeilen', cols: 'Spalten', diags: 'Diagonalen', corners: 'Ecken', fullHouse: 'ganze Karte' }).filter(([key]) => pendingSetFile.recommendedRules.rules[key]).map(([, label]) => label).join(', ')}; {pendingSetFile.recommendedRules.threshold} Muster zum Sieg.</p><p>Aktive Karten: {pendingSetFile.importedActiveCardIds.join(', ')}</p><p className="mt-2">Beim Übernehmen werden der geladene Satz und die laufende Runde ersetzt. Punkte bleiben erhalten.</p><button onClick={acceptSetFile} className="mt-3 rounded-xl bg-indigo-600 px-4 py-2 font-bold text-white">Diesen Satz übernehmen</button><button onClick={() => { fileRequestRef.current += 1; setPendingSetFile(null); setFileMessage('Dateiübernahme abgebrochen.'); }} className="ml-2 rounded-xl border border-slate-300 px-4 py-2 font-bold">Abbrechen</button></div>}
-                    </details>
-
-
-            {activeCardSet && <div className="mt-5 border-t border-slate-200 pt-4"><p className="text-sm font-semibold">Spielcode beziehungsweise Kartenabgleich oben mit dem Papier vergleichen. Danach mit genau diesem Satz weiterspielen.</p><button onClick={playWithCurrentSet} className="s6-primary mt-3">Mit diesem Satz spielen</button></div>}
+            {loadMethod !== 'accepted' && <div className="paper-methods" role="group" aria-label="Vom Deckblatt laden">
+              {[['code', 'Nur Spielcode'], ['settings', 'Einstellungen und Startcode']].map(([key, name]) =>
+                <button key={key} aria-pressed={loadMethod === key}
+                  className={loadMethod === key ? 's6-primary' : 's6-secondary'}
+                  onClick={() => { setLoadMethod(key); setCodeError(''); setLoadNotice(''); }}>{name}</button>)}
+            </div>}
+            {loadMethod === 'settings' && <PaperLoader onAccept={acceptPaperSet} />}
+            {loadMethod === 'code' && <>
+            <h2 className="text-lg font-bold">Spielcode vom Deckblatt</h2>
+            <p className="mt-2 text-sm">Der Code lädt auch bei freien Einstellungen alle Karten mit den Standardregeln. Der achtstellige Kartenabgleich dient nur zum Vergleichen.</p>
+            <form onSubmit={event => { event.preventDefault(); handleLoadGameCode(); }} className="bingo-load">
+              <label>
+                <span className="mb-2 block text-sm font-bold text-indigo-900">Diesen Spielcode eingeben</span>
+                <input value={gameCodeInput} onChange={e => { setGameCodeInput(e.target.value); setCodeError(''); setLoadNotice(''); }}
+                  placeholder="Spielcode vom Deckblatt" aria-invalid={Boolean(codeError)}
+                  aria-describedby={codeError ? 'paper-code-error paper-code-help' : 'paper-code-help'}
+                  autoComplete="off" autoCapitalize="characters" spellCheck={false} className="s6-input bingo-code" />
+              </label>
+              <button type="submit" className="s6-primary">Spielcode laden</button>
+            </form>
+            {codeError && <p id="paper-code-error" role="alert" className="mt-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-amber-950">{codeError}</p>}
+            <p id="paper-code-help" className="mt-2 text-sm text-slate-600">Du kannst die Bindestriche weglassen und Kleinbuchstaben verwenden.</p>
+            <details className="s6-disclosure mt-4">
+              <summary>Älteres Deckblatt mit MB3-Code</summary>
+              <p className="p-4 text-sm">Kopiere den vollständigen MB3-Code aus dem PDF ins Feld oben oder öffne die Satzdatei. Unter „Karten vorbereiten“ kannst du danach ein neues PDF mit Spielcode speichern. Die vorhandenen Karten bleiben gültig.</p>
+            </details>
+            </>}
+            {loadMethod !== 'accepted' && <details className="s6-disclosure mt-4">
+              <summary>Freien Satz aus Satzdatei laden</summary>
+              <div className="p-4 text-sm">
+                <p>Mit der .bingo.json-Datei übernimmst du auch eigene Regeln und die Auswahl der aktiven Karten. Prüfe die Vorschau, bevor du den Satz übernimmst.</p>
+                <label className="mt-3 block text-sm font-bold">Satzdatei auswählen<input type="file" accept=".json,application/json" onChange={readSetFile} className="mt-2 block w-full text-sm" /></label>
+                {pendingSetFile && <div className="mt-3 rounded-xl bg-indigo-50 p-3 text-sm" role="region" aria-label="Satzdatei vor Übernahme prüfen">
+                  <b className="break-all">{pendingSetFile.filename}</b>
+                  <p className="mt-2">{describeBingoSettings(pendingSetFile)}</p>
+                  {pendingSetFile.paperCode && <p className="bingo-code">Spielcode {pendingSetFile.paperCode}</p>}
+                  <p>Kartenabgleich {pendingSetFile.comparisonCode}</p>
+                  <p className="mt-2">Regeln · {formatRuleList(pendingSetFile.recommendedRules.rules)} · {pendingSetFile.recommendedRules.threshold} Muster zum Sieg.</p>
+                  <p>Aktive Karten: {pendingSetFile.importedActiveCardIds.join(', ')}</p>
+                  <p className="mt-2">Beim Übernehmen werden der geladene Satz und die laufende Runde ersetzt. Punkte bleiben erhalten.</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button onClick={acceptSetFile} className="s6-primary">Diesen Satz übernehmen</button>
+                    <button onClick={() => { fileRequestRef.current += 1; setPendingSetFile(null); setFileMessage('Dateiübernahme abgebrochen.'); }} className="s6-secondary">Abbrechen</button>
+                  </div>
+                </div>}
+              </div>
+            </details>}
+            {activeCardSet && loadMethod !== 'settings' && <div ref={loadedSetRef} tabIndex={-1}
+              className={loadMethod === 'accepted' ? 'bingo-paper' : 'mt-5 border-t border-slate-200 pt-4'}>
+              {loadMethod === 'accepted' && <h2 className="text-lg font-bold">Karten übernommen</h2>}
+              <p className="text-sm font-semibold">{codeError ? 'Bisheriger Satz' : 'Geladener Satz'} · {describeBingoSettings(activeCardSet)}</p>
+              <p className="mt-2 text-sm">Kartenabgleich · <strong className="bingo-code">{activeCardSet.comparisonCode}</strong></p>
+              <div className="mt-3 flex flex-wrap gap-3">
+                <button onClick={playWithCurrentSet} className="s6-primary">Mit diesem Satz spielen</button>
+                {loadMethod === 'accepted' && <button className="s6-secondary" onClick={() => setLoadMethod('code')}>Anderen Satz laden</button>}
+              </div>
+            </div>}
             {renderSetCodePanel()}
           </div>}
 
           {view === 'play' && !activeGame && <div className="s6-panel"><h2 className="text-lg font-bold">Zuerst einen Kartensatz bereitstellen</h2><p className="mt-2 text-sm">Lade vorhandene Karten vom Deckblatt oder bereite neue Karten vor.</p><div className="mt-4 flex flex-wrap gap-3"><button onClick={() => setView('load')} className="s6-primary">Vorhandene Karten laden</button><button onClick={() => setView('prepare')} className="s6-secondary">Neue Karten erstellen</button><button onClick={() => setView('fill')} className="s6-secondary">Mit Leerkarten spielen</button></div></div>}
           {playing && !fullscreen && <div className={showingNumbers ? '' : 'round-grid'}>{stage}{controls}</div>}
           {playing && selfFill && <div className="round-info">
-            <p>Vereinbart ein Gewinnmuster, etwa eine Zeile, Spalte oder Diagonale. Prüft es auf Papier.</p>
+            <p>{roundStarted
+              ? 'Lasst euch die Zahlen vorlesen und prüft die Anordnung auf der Karte.'
+              : 'Vereinbart ein Gewinnmuster, etwa eine Zeile, Spalte oder Diagonale.'}</p>
             <div className="play-tools">
               <button className="s6-secondary" onClick={() => setView('fill')}>Einstellungen ändern</button>
               {roundStarted && canDraw && <button className="s6-secondary" onClick={() => startNewRound()}>Neue Runde</button>}
@@ -1559,6 +1641,7 @@ function App() {
           <div className="fs-topbar">
             <div>
               <b>{activeModeDef.label}</b>
+              <studio-clock />
               <p>{selfFill ? roundStarted
                 ? `${history.length} gezogen · ${drawQueue.length} übrig`
                 : `${activeParams.grid}×${activeParams.grid} · Selbst eintragen`
