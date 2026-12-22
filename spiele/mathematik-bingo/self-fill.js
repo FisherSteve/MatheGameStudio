@@ -93,5 +93,29 @@ export function buildSelfFillRound({ presetId, grid, offer, extra }, roundSeed, 
   const numbers = mode === 'fractions'
     ? selected.sort((a, b) => a.num * b.den - b.num * a.den).map(task => boardNumber(task, mode))
     : selected.map(task => boardNumber(task, mode)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b, 'de'))
-  return { mode, params: canonicalParamsForMode(mode, { ...preset.params, grid }), numbers, queue, available: pool.length }
+  return {
+    mode, params: canonicalParamsForMode(mode, { ...preset.params, grid }), numbers, queue,
+    available: pool.length, reserve: pool.slice(queue.length),
+  }
+}
+
+// Ganze Aufgaben tauschen, damit Bruchform, Einheiten und der letzte Treffer erhalten bleiben.
+export function rerollSelfFillNumber(round, index, seed) {
+  const { mode, numbers, queue, reserve } = round
+  const from = queue.findIndex(task => boardNumber(task, mode) === numbers[index])
+  if (!Number.isInteger(index) || from < 0 || queue.length + reserve.length !== round.available) {
+    throw new Error('Wähle vor dem Start eine Tafelzahl.')
+  }
+  const pool = [...queue, ...reserve]
+  const mixed = isTwentyPowers(round) && numbers.length === 12
+  const choices = pool.filter(task => !numbers.includes(boardNumber(task, mode)) &&
+    (!mixed || (task.base <= 10) === (pool[from].base <= 10)))
+  if (!choices.length) throw new Error('Der gesamte Vorrat steht bereits an der Tafel.')
+
+  const replacement = createRng('Einzel|' + seed).choice(choices)
+  pool[pool.indexOf(replacement)] = pool[from]
+  pool[from] = replacement
+  const next = [...numbers]
+  next[index] = boardNumber(replacement, mode)
+  return { ...round, numbers: next, queue: pool.slice(0, queue.length), reserve: pool.slice(queue.length) }
 }

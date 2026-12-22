@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import { copyLegacyGames, gamePublicDir } from './scripts/copy-legacy-games.js'
-import { quizCreatorTemplates } from './scripts/build-standalone.js'
+import { quizCreatorTemplates, threeLicenseBanner } from './scripts/build-standalone.js'
 
 const loopback = '127.0.0.1'
 
@@ -38,6 +38,10 @@ export default defineConfig(async ({ isPreview, mode }) => {
       'spiele/bruchatelier/index.html',
       'spiele/alle-sitzen/index.html',
       'spiele/paws-patches/index.html',
+      'spiele/winkel-golf/index.html',
+      'werkzeuge/machs-fair/index.html',
+      'werkzeuge/blackbox/index.html',
+      'werkzeuge/flaechenbaumeister/index.html',
       'werkzeuge/secret-student/index.html',
       'werkzeuge/gluecksrad/index.html',
       'werkzeuge/winkel/index.html',
@@ -54,6 +58,9 @@ export default defineConfig(async ({ isPreview, mode }) => {
       },
     },
     preview: { host: loopback, port: 4173, strictPort: true },
-    build: { outDir: 'dist/studio' },
+    build: {
+      outDir: 'dist/studio',
+      rolldownOptions: { output: { postBanner: threeLicenseBanner } },
+    },
   }
 })

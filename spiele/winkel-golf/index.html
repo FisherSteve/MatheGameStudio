@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Winkel-Golf · Mathe Game Studio</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <a data-studio-home="icon" hidden></a>
+      <h1>
+        <svg viewBox="0 0 52 50" aria-hidden="true">
+          <ellipse cx="26" cy="37" rx="24" ry="10" fill="#80c967" stroke="#1b5236" stroke-width="2"/>
+          <ellipse cx="29" cy="35" rx="8" ry="3.6" fill="#113e33"/>
+          <path d="M29 34V4" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          <path d="M28 4Q18 0 6 12L9 16L7 22Q20 11 28 17Z" fill="#ff6551" stroke="#9e3330" stroke-width="1.5"/>
+          <circle cx="13" cy="36" r="7" fill="white" stroke="#386354" stroke-width="2"/>
+          <path d="M9 39l3 2 4 -2" stroke="#97b1bf" stroke-width="2.4" fill="none"/>
+        </svg>
+        <span>Winkel-<em>Golf</em></span>
+      </h1>
+      <studio-clock></studio-clock>
+      <nav aria-label="Spielmenü">
+        <button id="courses" aria-label="Bahnen" title="Bahnen" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6 3V6"/></svg>
+          <span>Bahnen</span>
+        </button>
+        <button id="statistics" aria-label="Statistik" title="Statistik" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-6h4v6zM10 20V4h4v16zM16 20V9h4v11z"/></svg>
+          <span>Statistik</span>
+        </button>
+        <button data-turn-picker aria-haspopup="dialog" aria-label="Wer ist dran?" title="Wer ist dran?">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="3.5"/><path d="M1.5 20v-1a6.5 6.5 0 0 1 13 0v1M15 7a3.3 3.3 0 1 1 5 2.8c-1.6.9-1.8 1.4-1.8 3m0 3.3v.15"/></svg>
+          <span>Wer ist dran?</span>
+        </button>
+        <button id="help" class="icon" aria-label="Spielhilfe" title="Spielhilfe" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.2Q12 12.5 12 14m0 3v.1"/></svg>
+        </button>
+        <button id="full" class="icon" aria-label="Vollbild" title="Vollbild">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <section id="board" aria-labelledby="name">
+        <div class="level">
+          <div>
+            <p id="location" class="eyebrow"></p>
+            <h2 id="name"></h2>
+          </div>
+          <div class="course-picker">
+            <div id="progress"></div>
+            <button type="button" id="switch-course">Über Bande</button>
+          </div>
+        </div>
+        <div class="rim">
+          <svg id="field" class="geometry" viewBox="0 0 900 540" role="img"></svg>
+        </div>
+        <div class="board-foot">
+          <div class="instruction">
+            <div class="direction">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>
+              <span id="direction"></span>
+            </div>
+            <p id="tip" role="status"></p>
+          </div>
+          <button id="aim-toggle" type="button" aria-pressed="false" title="Ziehe die Schlagrichtung auf dem Feld">Zielen</button>
+          <button id="square-toggle" type="button" aria-label="Geodreieck" aria-pressed="false" title="Geodreieck anlegen">
+            <svg viewBox="0 0 32 22" aria-hidden="true">
+              <path d="M1 19 16 4 31 19Z M16 19V9 M7 19V16 M11 19V15 M21 19V15 M25 19V16"/>
+              <path d="M10 19a6 6 0 0 1 12 0" stroke="var(--gold)"/>
+            </svg>
+            <span>Geodreieck</span>
+          </button>
+          <button id="hint">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-3-4-4-4-8a7 7 0 1 1 14 0c0 4-4 5-4 8ZM10 21h4M12 17v-6m-2-2 2 2 2-2"/></svg>
+            <span>Tipp</span>
+          </button>
+          <button id="zoom" class="icon" title="Bogen vergrößern" aria-label="Bogen vergrößern" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5M7 10h6m-3 3V7"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <section id="panel" aria-label="Dein Abschlag">
+        <form id="play-form" novalidate>
+          <div class="step type-step">
+            <span>1</span>
+            <label id="kinds-title" for="ask-kind">Winkelart abfragen
+              <input type="checkbox" id="ask-kind" checked autocomplete="off">
+            </label>
+          </div>
+          <div class="kinds" id="kinds" role="group" aria-labelledby="kinds-title"></div>
+          <div class="step measure">
+            <span>2</span>
+            <label for="guess">Winkel schätzen</label>
+            <div class="number">
+              <input id="guess" type="text" inputmode="none" autocomplete="off" placeholder="?" aria-label="Schätzung in Grad" aria-describedby="error">
+              <b aria-hidden="true">°</b>
+            </div>
+          </div>
+          <p role="alert" id="error"></p>
+          <div id="pad"></div>
+          <button class="primary" type="submit" id="hit">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M22 3 12 19M23 3l-5 8M12 19Q2 14 3 21C4 26 11 24 12 19Z"/><circle cx="21" cy="21" r="3"/></svg>
+            Abschlag
+          </button>
+        </form>
+        <div id="result" hidden>
+          <div id="feedback" aria-live="polite" tabindex="-1"></div>
+          <div id="correction" hidden>
+            <p id="correct-title" role="status"></p>
+            <div class="kinds" id="correct" role="group" aria-labelledby="correct-title"></div>
+          </div>
+          <button id="retry">Wiederholen</button>
+          <button id="reveal-answer" hidden>Lösung anzeigen</button>
+          <button id="research-link" aria-haspopup="dialog" hidden>Winkelpaare erforschen</button>
+          <button id="next" class="primary"></button>
+          <div id="rewards"></div>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="choices" aria-labelledby="choices-title">
+      <div class="bar"><h2 id="choices-title">Bahnen</h2><button class="close" aria-label="Schließen" autofocus>×</button></div>
+      <div id="map"></div>
+    </dialog>
+    <dialog id="stats" aria-labelledby="stats-title">
+      <div class="bar"><h2 id="stats-title">Statistik</h2><button class="close" aria-label="Schließen" autofocus>×</button></div>
+      <div id="summary"></div>
+      <div class="row"><button id="reset">Zurücksetzen</button><button class="close">Weiterspielen</button></div>
+      <div id="history"></div>
+    </dialog>
+    <dialog id="confirm" aria-labelledby="question">
+      <h2 id="question"></h2>
+      <p>Die Eingaben und Sterne dieser Partie gehen verloren.</p>
+      <div class="row"><button class="close" autofocus>Abbrechen</button><button id="yes"></button></div>
+    </dialog>
+    <dialog id="rules" aria-labelledby="rules-title">
+      <div class="bar"><h2 id="rules-title">Spielhilfe</h2><button class="close" aria-label="Schließen" autofocus>×</button></div>
+      <p>Im Schulgarten und bei „Um die Ecke“ schätzt du die Drehung vom gestrichelten Startstrahl bis zur Fahne. Folge dem gelben Pfeil, auch wenn er den langen Weg zeigt.</p>
+      <p>Mit „Zielen“ kannst du die Richtung auf dem Feld ziehen oder einen Winkel eingeben und den Zielstrahl prüfen. Erst mit „Abschlag“ rollt der Ball.</p>
+      <p>Das Geodreieck liegt zunächst am Startstrahl. Verschiebe es auf dem Feld oder drehe es am Griff. Die Pfeiltasten drehen das Dreieck. Mit Umschalt und Pfeiltasten verschiebst du es. Bei einer Drehung über 180° kannst du es wenden und den restlichen Winkel zu 180° addieren. Du gibst den Messwert selbst ein.</p>
+      <h3>Über Bande spielen</h3>
+      <p>Spiele den Ball über die gelbe Bande ins Loch. Schätze vom gestrichelten Startstrahl aus den Abschlag zwischen 0° und 180°. Zum Lot auf der Bande sind Einfalls- und Ausfallswinkel gleich groß. Stell dir vor, du spiegelst das Loch an der Bande.</p>
+      <p>Schätze die Drehung in ganzen Grad. Wenn „Winkelart abfragen“ an ist, wähle auch die Winkelart. Tippe auf „Abschlag“ oder drücke Enter im Gradfeld.</p>
+      <h3>Zwei oder drei Schläge verbinden</h3>
+      <p>Unter „Bahnen“ kannst du jedes Level direkt wählen. Bei „Zwei Schläge“ und „Drei Schläge“ spielst du über die gelbe Bande zum blauen Zwischenziel. Die Zahl darin zeigt, welcher Schlag gerade dran ist. Nur am letzten Ziel steht die rote Fahne.</p>
+      <p>Im Gold- oder Silberring kannst du von der echten Ballposition weiterspielen. Prüfe vor jedem Schlag den neuen Startstrahl und die gelbe Bande. Verfehlst du die Ringe, versuche es noch einmal. Nach „Lösung anzeigen“ kannst du auch von der Mitte des blauen Ziels weiterspielen.</p>
+      <h3>Winkel erforschen</h3>
+      <p>Starte über „Bahnen“ oder nach der Lösung der Kleekante. Finde Scheitel-, Stufen- und Wechselwinkel oder bestimme die Winkel zum Lot. Die Statistik zählt die Forschersterne getrennt von deinen Schätzungen.</p>
+      <h3>Bis zu drei Sterne je Aufgabe</h3>
+      <ul>
+        <li>Gold bis 5° Abweichung bringt drei Sterne. Silber bis 8° bringt zwei. Bis 10° gibt es einen Schätzstern. Die Ballmitte zählt. Ein Ball im Ring kann neben dem Loch liegen bleiben.</li>
+        <li>Im zweiten Versuch kannst du noch zwei Sterne gewinnen, danach einen. Bereits verdiente Sterne bleiben. Mit falscher Winkelart ist nur ein Schätzstern möglich. Eine Korrektur zählt als Versuch.</li>
+        <li>In Gold oder Silber kannst du direkt weitergehen, wenn die Winkelart stimmt oder ausgeschaltet ist. „Lösung anzeigen“ beendet die Wertung und zeigt das Zielmaß.</li>
+      </ul>
+      <p>Tipps kosten keine Sterne. Nach Abschluss kannst du weiter üben. Die Wertung bleibt erhalten.</p>
+      <button id="practice" class="primary">Übungsmodell</button>
+    </dialog>
+    <dialog id="model" aria-labelledby="model-title">
+      <div class="bar"><h2 id="model-title">Übungsmodell</h2><button class="close" aria-label="Schließen" autofocus>×</button></div>
+      <svg id="example" class="geometry" viewBox="-172 -172 344 344" aria-hidden="true"></svg>
+      <h3 id="reading" role="status"></h3>
+      <div id="steps" class="row">
+        <button data-step="-10">−10°</button><button data-step="-1">−1°</button>
+        <button data-step="1">+1°</button><button data-step="10">+10°</button>
+      </div>
+      <button id="reverse"></button>
+    </dialog>
+    <dialog id="detail" aria-labelledby="detail-title">
+      <div class="bar"><h2 id="detail-title"></h2><button class="close" aria-label="Schließen" autofocus>×</button></div>
+      <svg id="enlarged" class="geometry" viewBox="-250 -222 500 444" aria-hidden="true"></svg>
+      <p id="detail-note"></p>
+    </dialog>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

@@ -65,7 +65,7 @@
   gap: clamp(.35rem, 1vh, .85rem);
   width: min(100%, calc(var(--columns) * 11rem));
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-  font-size: clamp(1rem, min(calc(108vw / var(--columns) / var(--digits)), calc(var(--number-height) / var(--columns))), 4rem);
+  font-size: clamp(1rem, min(108vw / var(--columns) / var(--digits), 16rem / var(--digits), var(--number-height) / var(--columns)), 4rem);
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
@@ -101,16 +101,25 @@
 }
 .play-tools .fill-line-button:hover { background: #ffe699; }
 .fill-board .fill-pick li { background: none; padding: 0; }
-.fill-pick button {
+.choice-numbers li:has(button) { padding: 0; }
+.fill-board p b { color: var(--gold); }
+.choice-numbers button, .fill-pick button {
   display: block;
   width: 100%;
   min-height: var(--ui-touch);
   padding-block: .14em;
   border-radius: .25em;
-  background: white;
   font: inherit;
 }
-.fill-pick button:enabled:hover { box-shadow: inset 0 0 0 3px var(--gold); }
+.fill-pick button { background: white; }
+.choice-numbers button:hover, .fill-pick button:enabled:hover { box-shadow: inset 0 0 0 3px var(--gold); }
+.choice-numbers button[data-new] {
+  color: #152e41;
+  background: #88f2d4;
+  box-shadow: inset 0 -4px 0 #32bf9e;
+  text-decoration: underline;
+  text-underline-offset: .06em;
+}
 .fill-pick button[aria-pressed=true] {
   background: var(--gold);
   box-shadow: inset 0 -4px 0 #e7ac39;
@@ -118,7 +127,6 @@
   text-underline-offset: .06em;
 }
 .fill-pick button:disabled { opacity: .63; cursor: default; }
-.fill-line b { color: var(--gold); }
 .fill-line-actions {
   display: flex;
   flex-wrap: wrap;

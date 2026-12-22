@@ -17,7 +17,7 @@ import {
 } from './game.js'
 import { readStoredScoreboard, writeStoredScoreboard } from './storage.js'
 import { describeBingoSettings, exportBingoPdf } from './pdf.js'
-import { buildSelfFillRound } from './self-fill.js'
+import { boardNumber, buildSelfFillRound, rerollSelfFillNumber } from './self-fill.js'
 import { SelfFillBoard, SelfFillLineCheck, SelfFillSetup } from './self-fill-view.jsx'
 import { BingoExample, BingoMark, Countdown, Icon, TimeControls, intervalMs, validInterval } from './controls.jsx'
 import { ScoreboardTransfer } from './scoreboard-transfer.jsx'
@@ -643,9 +643,21 @@ function App() {
       if (reroll && settings.offer !== selfFill.settings.offer && fillDraft === settings.sourceDraft) {
         setFillDraft({ ...fillDraft, offer: settings.offer });
       }
-      setSelfFill({ ...board, settings });
+      // Auch bei längeren Ersatzwerten bleiben Schriftgröße und Positionen stabil.
+      const digits = Math.max(3, ...[...queue, ...board.reserve].map(task => boardNumber(task, board.mode).length));
+      setSelfFill({ ...board, settings, digits });
       setDrawQueue(queue);
       setView('play');
+    } catch (err) { setError(err.message); }
+  }
+
+  function rerollNumber(index) {
+    if (!playing || !selfFill || roundStarted || fillCheck || history.length) return;
+    try {
+      const { queue, ...board } = rerollSelfFillNumber({ ...selfFill, queue: drawQueue }, index, makeSeed('E'));
+      setSelfFill({ ...board, changedIndex: index });
+      setDrawQueue(queue);
+      setError('');
     } catch (err) { setError(err.message); }
   }
 
@@ -1272,7 +1284,7 @@ function App() {
     {fillCheck === 'line'
       ? <SelfFillLineCheck round={selfFill} history={history} onBack={() => setFillCheck(null)} />
       : <SelfFillBoard round={selfFill} history={history} onStart={() => startNewRound()}
-          onReroll={settings => showNumbers(settings, true)} onBack={() => setFillCheck(null)} />}
+          onReroll={settings => showNumbers(settings, true)} onRerollNumber={rerollNumber} onBack={() => setFillCheck(null)} />}
   </div> : playing && <div ref={stageRef} className={`play-stage ${instruction ? 'figure-stage' : ''}`}>
     {!currentDraw && !autoRunning && (
       !canStartRound ? <div className="start-error">

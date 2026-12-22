@@ -24,7 +24,10 @@
       <button id="undo" disabled>Rückgängig</button><button id="fullscreen" hidden>Vollbild</button><button id="settings">Menü</button>
     </nav>
   </header>
-  <div id="turn-banner" class="turn-banner" role="status" aria-live="polite"></div>
+  <div class="round-bar">
+    <div id="turn-banner" class="turn-banner" role="status" aria-live="polite"></div>
+    <div class="text-size" role="group" aria-label="Schriftgröße"></div>
+  </div>
   <section id="teams" class="teams" aria-label="Teams und Punktestände"></section>
   <div class="board-scroll" role="region" aria-label="Spielfeld, auf kleinen Displays seitlich scrollbar" tabindex="0"><div id="board" class="board"></div></div>
   <footer><span id="progress"></span><span id="status" role="status" aria-live="polite"></span></footer>
@@ -35,13 +38,14 @@
   <section id="dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabindex="-1">
     <div class="dialog-top">
       <span id="meta" class="eyebrow"></span>
+      <div id="question-timer" class="question-timer" hidden><span>Bedenkzeit</span><strong id="timer-value" role="timer" aria-live="off"></strong></div>
       <studio-clock></studio-clock>
+      <div class="text-size" role="group" aria-label="Schriftgröße"></div>
       <button id="close" aria-label="Dialog schließen">Schließen <span aria-hidden="true">×</span></button>
     </div>
     <h2 id="dialog-title"></h2>
     <div id="question-view" hidden>
       <button id="music-retry" hidden>Musik erneut starten</button>
-      <div id="question-timer" class="question-timer" hidden><span>Bedenkzeit</span><strong id="timer-value" role="timer" aria-live="off"></strong></div>
       <p id="timer-announcement" role="status"></p>
       <div id="question-table"></div>
       <div id="player-response" class="player-response" hidden>
@@ -62,8 +66,10 @@
       <p id="grade-label" class="muted"></p>
     </div>
     <div id="feedback-view" hidden>
-      <div class="feedback-celebration" aria-hidden="true"><span id="feedback-symbol"></span><div class="celebration-rays"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-      <p id="feedback-score" class="feedback-score"></p>
+      <div class="feedback-sum">
+        <div class="feedback-celebration" aria-hidden="true"><span id="feedback-symbol"></span><div class="celebration-rays"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <p id="feedback-score" class="feedback-score"></p>
+      </div>
       <section id="feedback-review" class="feedback-review" hidden aria-label="Lösung und Erklärung">
         <div>
           <h3>Richtige Antwort</h3><p id="feedback-answer" class="feedback-answer"></p>

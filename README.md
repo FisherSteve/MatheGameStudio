@@ -2,7 +2,7 @@
 
 **[Mathe Game Studio öffnen](https://fishersteve.github.io/MatheGameStudio/)**
 
-Mathe-Spiele und Werkzeuge für die ganze Klasse, besonders für die Sekundarstufe I. Du kannst direkt im Browser loslegen, ohne Anmeldung oder Installation. Für eine gemeinsame Runde reicht ein Computer mit Beamer oder ein Smartboard.
+Mathe-Spiele, Experimente und Werkzeuge für die ganze Klasse, besonders für die Sekundarstufe I. Du kannst direkt im Browser loslegen, ohne Anmeldung oder Installation. Für eine gemeinsame Runde reicht ein Computer mit Beamer oder ein Smartboard.
 
 ## Fünf Minuten zum Ausprobieren
 
@@ -13,7 +13,17 @@ Mathe-Spiele und Werkzeuge für die ganze Klasse, besonders für die Sekundarstu
 3. Sammle zwei Vorschläge in ganzen Grad. Gib einen davon über die Zifferntasten auf dem Bildschirm ein und tippe auf **Prüfen**.
 4. Vergleicht beide Vorschläge mit der Lösung. Wer lag näher dran? Mit **Neue Aufgabe** geht es weiter.
 
-## Was möchtest du heute machen?
+## Drei Experimente zum Mitdenken
+
+Lass alle erst einen Tipp abgeben. Ein Kind zeigt am Bild, wie es darauf kommt. Probiert es gemeinsam aus und vergleicht den Tipp mit dem Ergebnis.
+
+| Frage an die Klasse | Direkt ausprobieren |
+|---|---|
+| Jedes Team hat zwei Symbole auf dem Glücksrad. Haben beide die gleiche Chance auf einen Punkt? | [Mach’s fair!](https://fishersteve.github.io/MatheGameStudio/werkzeuge/machs-fair/index.html) |
+| Die Türme sind gerade gleich hoch. Wie viele Würfel hat jeder Turm, wenn er so weiterwächst? | [Mathe-Blackbox](https://fishersteve.github.io/MatheGameStudio/werkzeuge/blackbox/index.html) |
+| Wir machen das Gehege vorne einen Meter kürzer und verwenden alle Zaunstücke wieder. Bleibt innen gleich viel Platz? | [Flächenbaumeister](https://fishersteve.github.io/MatheGameStudio/werkzeuge/flaechenbaumeister/index.html) |
+
+## Was möchtest du heute spielen?
 
 Tippe auf einen Spielnamen, um direkt zu starten. Das **Haus** oben im Spiel führt zur Studio-Übersicht. Mit **Zurück** im Browser kommst du wieder zu dieser Auswahl.
 
@@ -27,10 +37,13 @@ Tippe auf einen Spielnamen, um direkt zu starten. Das **Haus** oben im Spiel fü
 | „Hat die Figur vier gleich lange Seiten?“ Gemeinsam überlegen, unpassende Karten antippen und die Auswahl prüfen. | [Wer bin ich?](https://fishersteve.github.io/MatheGameStudio/spiele/wer-bin-ich/index.html) |
 | An gleich langen Streifen zeigen, warum zwei Viertel genauso viel sind wie ein Halb. | [Bruchatelier](https://fishersteve.github.io/MatheGameStudio/spiele/bruchatelier/index.html) |
 | Gemeinsam knobeln. In jede Zeile, jede Spalte und jedes Farbgebiet gehört genau ein Tier. Die Tiere dürfen sich auch über Eck nicht berühren. | [Paws & Patches](https://fishersteve.github.io/MatheGameStudio/spiele/paws-patches/index.html) |
+| Einen Winkel schätzen, selbst zielen und abschlagen. Unter **Bahnen** könnt ihr direkt eine der 25 Aufgaben wählen und auch über Bande spielen. | [Winkel-Golf](https://fishersteve.github.io/MatheGameStudio/spiele/winkel-golf/index.html) |
+
+**Die Frage ist zu klein?** Bei Jeopardy kannst du mit **A+** die Schrift vergrößern. Tippe auf die Prozentzahl, um wieder zur normalen Größe zurückzukehren.
 
 **Eine Quizrunde vor den Ferien?** Öffne den [Ferienmodus 2.0 für Klasse 9](https://fishersteve.github.io/MatheGameStudio/spiele/mathe-jeopardy/index.html?paket=ferienmodus-klasse-9). Die ganze Klasse tippt per Handzeichen mit. Das Team am Zug gibt seine Antwort ab.
 
-**Bingo ohne Drucker?** Wähle **Selbst eintragen** und lass alle ein 3×3-Feld zeichnen. Bei Quadratzahlen bis 20² kannst du sechs kleine und sechs große Zahlen anbieten oder **Alle 20 Zahlen** wählen. Über **Zahlen zeigen** kannst du die kleinere Auswahl noch **Neu würfeln**, bevor die Klasse neun Zahlen ins Heft schreibt.
+**Bingo ohne Drucker?** Wähle **Selbst eintragen** und lass alle ein 3×3-Feld zeichnen. Bei Quadratzahlen bis 20² kannst du sechs kleine und sechs große Zahlen anbieten oder **Alle 20 Zahlen** wählen. Tippe auf **Zahlen zeigen**. Bei der kleineren Auswahl ersetzt du vor dem Rundenstart durch Antippen eine einzelne Zahl oder mit **Neu würfeln** die ganze Auswahl. Jetzt schreibt jedes Kind neun Zahlen ins Heft.
 
 **Schon Bingo-Karten ausgedruckt?** Wähle im Spiel **Ich habe schon Karten**. Bei einem neuen freien Kartensatz kannst du die Einstellungen vom Deckblatt übernehmen und nur den kurzen Startcode eintippen. Alternativ reicht der Spielcode allein.
 

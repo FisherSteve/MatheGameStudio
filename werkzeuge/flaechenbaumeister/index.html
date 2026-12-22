@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flächenbaumeister · Mathe Game Studio</title>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a data-studio-home="icon" hidden></a>
+      <svg class="logo" viewBox="0 0 42 42" aria-hidden="true">
+        <path fill="#8ecf79" d="M1 26 23 16 41 25 19 37Z"/>
+        <path fill="#438863" d="M1 26 19 35 41 25V30L19 41 1 32Z"/>
+        <g fill="#ffc76c" stroke="#674027" stroke-linejoin="round" stroke-width="1.3">
+          <path d="M4 13 38 6V12L4 19ZM4 23 38 16V21L4 28Z"/>
+          <path d="M6 30V12L9 8 13 11V29ZM18 28V9L21 5 25 8V26ZM30 25V6L33 2 37 5V23Z"/>
+        </g>
+      </svg>
+      <h1>Flächenbaumeister</h1>
+    </div>
+
+    <button id="options" aria-haspopup="dialog" aria-controls="tools" aria-expanded="false">Weitere Versuche<i data-icon="down"></i></button>
+    <button id="experiment" hidden>← Zurück zum Gehege</button>
+    <div class="tools">
+      <studio-clock></studio-clock>
+      <button id="theme" class="icon" aria-label="Helles Design" title="Helles Design"></button>
+      <button id="full" class="icon" aria-label="Vollbild" title="Vollbild"><i data-icon="full"></i></button>
+    </div>
+  </header>
+
+  <main>
+    <section id="workshop" aria-label="Zaun umstecken">
+      <div class="picture">
+        <div id="view" role="img" aria-label="Rechteckiges Gehege">
+          <canvas aria-hidden="true"></canvas>
+          <svg aria-hidden="true"></svg>
+        </div>
+        <span class="meter"><i data-icon="fence"></i><span id="meter">24 m Zaun</span></span>
+        <span id="fallback">Skizze</span>
+      </div>
+      <div class="lesson">
+        <div class="decision">
+          <div class="intro" aria-live="polite">
+            <p id="step"></p>
+            <h2 id="question" tabindex="-1"></h2>
+            <p id="prompt"></p>
+          </div>
+          <div id="calculation" aria-live="polite" hidden></div>
+          <div id="verdict" role="group" aria-labelledby="question">
+            <button id="bigger">Mehr Platz</button>
+            <button id="same">Gleich viel Platz</button>
+            <button id="smaller">Weniger Platz</button>
+          </div>
+          <button id="pause" class="primary" hidden></button>
+          <button id="transferNext" class="primary" hidden>Neue Aufgabe →</button>
+          <button id="other" hidden></button>
+          <button id="action" class="primary" hidden></button>
+        </div>
+        <button id="prev" hidden></button>
+      </div>
+    </section>
+
+    <section id="transfer" hidden aria-label="Behauptung prüfen">
+      <article>
+        <div class="eyebrow"><i data-icon="chat"></i> Stimmt das immer?</div>
+        <h2>„Ein Rechteck mit größerem Umfang hat immer eine größere Fläche.“</h2>
+        <p>A misst <b>6 m × 4 m</b>. Findet ein Rechteck B mit <b>22 m Umfang</b>. Nehmt ganze Meter.</p>
+        <p>Vergleicht beide Umfänge und Flächen. Warum würde ein einziges Gegenbeispiel genügen?</p>
+      </article>
+      <div class="lesson">
+        <div class="eyebrow">Rechteck B</div>
+        <div class="row"><label for="a">Breite</label><div class="counter">
+          <button data-change="a" data-delta="-1" aria-label="Breite verringern">−</button><output id="a"></output><button data-change="a" data-delta="1" aria-label="Breite erhöhen">+</button>
+        </div></div>
+        <div class="row"><label for="b">Tiefe</label><div class="counter">
+          <button data-change="b" data-delta="-1" aria-label="Tiefe verringern">−</button><output id="b"></output><button data-change="b" data-delta="1" aria-label="Tiefe erhöhen">+</button>
+        </div></div>
+        <button id="check" class="primary">Vorschlag prüfen</button>
+        <div id="feedback" aria-live="polite"></div>
+        <button id="retry">Neu versuchen</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="tools" aria-labelledby="tools-title">
+    <div class="row"><h2 id="tools-title">Weitere Versuche</h2>
+      <button id="dismiss" class="icon" aria-label="Schließen" autofocus>×</button>
+    </div>
+    <div class="tool-row">
+      <button id="settings">Maße ändern</button>
+      <button id="claim"><i data-icon="chat"></i>Stimmt das immer?</button>
+      <button id="build" hidden>Hier weiterbauen</button>
+      <button id="restart"><i data-icon="reset"></i>Neustart mit 8 m × 4 m</button>
+    </div>
+    <div class="tool-row">
+      <button id="help"><i data-icon="idea"></i>Hinweis</button>
+      <button id="motion" aria-pressed="false"><i data-icon="still"></i>Standbilder</button>
+      <button id="camera"><i data-icon="camera"></i><span>Draufsicht</span></button>
+      <button id="grid" hidden></button>
+    </div>
+    <div id="playback" hidden>
+      <label for="jump">Direkt zum Bild</label>
+      <select id="jump">
+        <option value="1">Zaun anheben</option>
+        <option value="2">Zaun schließen</option>
+        <option value="3">Zaun zählen</option>
+        <option value="4">Von oben</option>
+        <option value="5">Alte Platten</option>
+        <option value="6">Platten umgelegt</option>
+      </select>
+      <button id="again"><i data-icon="repeat"></i>Wiederholen</button>
+      <button id="next">Ein Bild vor<i data-icon="next"></i></button>
+    </div>
+  </dialog>
+
+  <dialog id="setup" aria-labelledby="setup-title">
+    <div class="row"><label for="width">Startbreite</label><div class="counter">
+      <button id="minus" aria-label="Startbreite verringern">−</button>
+      <output id="width"></output>
+      <button id="plus" aria-label="Startbreite erhöhen">+</button>
+    </div></div>
+    <h2 id="setup-title">Neue Vorderseite</h2>
+    <div class="choices">
+      <button id="shorter"><i data-icon="in"></i><strong></strong><span>1 m kürzer</span></button>
+      <button id="longer"><i data-icon="out"></i><strong></strong><span>1 m länger</span></button>
+    </div>
+    <div class="dialog-actions"><button id="cancel">Abbrechen</button></div>
+  </dialog>
+
+  <dialog aria-labelledby="hint-title">
+    <div class="eyebrow" id="hint-title">Hinweis 1</div>
+    <h2 id="hint"></h2>
+    <div class="dialog-actions">
+      <button id="more">Nächster Hinweis</button>
+      <button id="close" class="primary" autofocus>Weiter</button>
+    </div>
+  </dialog>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

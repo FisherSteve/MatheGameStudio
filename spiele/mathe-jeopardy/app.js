@@ -226,6 +226,34 @@ export function mountJeopardy(sourceData, { presetId, onTurn } = {}) {
   renderTimerSettings();
   function node(tag, text, cls) { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; }
   function button(text, action, cls) { const b = node('button', text, cls); b.type = 'button'; b.addEventListener('click', action); return b; }
+  // Nur die Darstellung ändern. Eingabe, Antwortreihenfolge und laufende Uhr bleiben unberührt.
+  let textSize = 100;
+  const sizeControls = Array.from(document.querySelectorAll('.text-size'), group => {
+    function control(label, action, title) {
+      const b = node('button', label);
+      b.type = 'button';
+      b.title = title;
+      b.setAttribute('aria-label', title);
+      on(b, 'click', action);
+      return b;
+    }
+    const smaller = control('A−', () => setTextSize(textSize - 10), 'Schrift verkleinern');
+    const reset = control('', () => setTextSize(100), 'Schriftgröße zurücksetzen');
+    const larger = control('A+', () => setTextSize(textSize + 10), 'Schrift vergrößern');
+    group.replaceChildren(smaller, reset, larger);
+    return { smaller, reset, larger };
+  });
+  function setTextSize(percent) {
+    textSize = Math.max(80, Math.min(150, percent));
+    document.documentElement.style.setProperty('--game-scale', textSize / 100);
+    for (const { smaller, reset, larger } of sizeControls) {
+      smaller.setAttribute('aria-disabled', String(textSize === 80));
+      larger.setAttribute('aria-disabled', String(textSize === 150));
+      reset.textContent = textSize + ' %';
+      reset.setAttribute('aria-label', reset.title + ', aktuell ' + reset.textContent);
+    }
+  }
+  setTextSize(100);
   const colors = holiday ? ['#6be4d3', '#ff9e92', '#c4afff', '#89ceff', '#ffd371']
     : ['#2ec4b6', '#ff9b78', '#bda0ee', '#7ae582', '#ffd166'];
   $('board').style.setProperty('--category-count', data.categories.length);
@@ -302,6 +330,7 @@ export function mountJeopardy(sourceData, { presetId, onTurn } = {}) {
       ? 'feedback-score feedback-next-team' : 'feedback-score feedback-review feedback-next-team');
     else $('dialog').removeAttribute('aria-describedby');
     $('dialog-title').textContent = title;
+    $('dialog-title').classList.toggle('long', kind === 'question' && (title.length > 90 || title.includes('\n')));
     $('overlay').hidden = false;
     lockBackground(true);
     (focusId ? $(focusId) : $('dialog')).focus();
@@ -553,7 +582,7 @@ export function mountJeopardy(sourceData, { presetId, onTurn } = {}) {
       else if (!e.shiftKey && (document.activeElement === last || document.activeElement === $('dialog'))) { e.preventDefault(); first.focus(); }
       return;
     }
-    if (view === 'feedback' && ['Enter', ' ', 'Escape'].includes(e.key)) { e.preventDefault(); close(); return; }
+    if (view === 'feedback' && ['Enter', ' '].includes(e.key) && !e.target.closest('.text-size')) { e.preventDefault(); close(); return; }
     if (e.key === 'Escape') { e.preventDefault(); close(); return; }
     if(view==='question'&&!revealed&&current.response&&current.response.type==='number'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat){
       if(/^[0-9,.]$/.test(e.key)){e.preventDefault();numberKey(e.key);return;}
@@ -588,6 +617,7 @@ export function mountJeopardy(sourceData, { presetId, onTurn } = {}) {
     $('music-default').hidden = true;
     $('overlay').hidden = true;
     lockBackground(false);
+    document.documentElement.style.removeProperty('--game-scale');
     for (const id of ['board', 'teams', 'numpad', 'choices', 'names', 'pick-team']) $(id).replaceChildren();
   }
   render(); say(notice); save({ initial: true });

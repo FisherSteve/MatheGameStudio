@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mathe-Blackbox · Mathe Game Studio</title>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a data-studio-home="icon" hidden></a>
+      <h1>Mathe-Blackbox</h1>
+    </div>
+    <div class="switcher">
+    <button id="more" aria-controls="experiments" aria-expanded="false">Weitere Versuche
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <nav id="experiments" aria-label="Versuch wählen" hidden>
+      <button id="tab-towers" aria-pressed="true" aria-controls="towers-view">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21V10h7v11H3M3 15h7m4 6V3h7v18h-7m0-12h7m-7 6h7"/></svg>
+        Türme bauen
+      </button>
+      <button id="tab-lab" aria-pressed="false" aria-controls="lab-view">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 21h20M4 20V4h6v16M14 20V9h6v11M4 10h6M4 15h6M14 15h6"/></svg>
+        Würfelmaschine
+      </button>
+      <button id="tab-transfer" aria-pressed="false" aria-controls="transfer-view">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5H5v16h14V5h-4M8 13l3 3 5-6"/><rect x="9" y="2" width="6" height="5" rx="1"/></svg>
+        Schlussprobe
+      </button>
+      <button id="tab-test" aria-pressed="false" aria-controls="test-view">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 1 1 10 0v3M12 14v3"/></svg>
+        Regel finden · Tabelle
+      </button>
+    </nav>
+    </div>
+    <div class="tools">
+      <studio-clock></studio-clock>
+      <button class="icon" id="theme" aria-label="Helle Ansicht" title="Helle Ansicht">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+      <button class="icon" id="fullscreen" aria-label="Vollbild" title="Vollbild">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+      </button>
+    </div>
+  </header>
+  <main>
+    <section id="towers-view" aria-labelledby="towers-question">
+      <div class="towers-intro">
+        <h2 id="towers-question" tabindex="-1"></h2>
+        <p id="towers-prompt"></p>
+      </div>
+      <div id="towers"></div>
+      <div class="towers-actions">
+        <p id="towers-hint" role="status"></p>
+        <button id="towers-machine" hidden>Zur Würfelmaschine</button>
+        <button id="towers-submit" class="primary" disabled>Tipps prüfen</button>
+        <button id="towers-show" hidden>Auflösen</button>
+      </div>
+    </section>
+    <section id="test-view" hidden aria-label="Eine sichere Eingabe finden">
+      <div class="stage">
+        <div class="stage-label"><i></i> Geschlossene Maschine</div>
+        <div id="box" aria-hidden="true"></div>
+        <div id="rules" aria-label="Mögliche Regeln"></div>
+      </div>
+      <div class="panel">
+        <div id="challenge">
+          <div class="overline">Ein Versuch</div>
+          <h2>Welche Zahl verrät die Regel sicher?</h2>
+          <p>Die Maschine nutzt A, B oder C. Ihr dürft eine Zahl testen.</p>
+          <p class="note">Rechnet im Heft. Bei welcher Eingabe kommen drei verschiedene Zahlen heraus?</p>
+          <div class="choices" role="group" aria-label="Eingabe wählen">
+            <button data-choice="0" aria-pressed="false">0</button>
+            <button data-choice="1" aria-pressed="false">1</button>
+            <button data-choice="2" aria-pressed="false">2</button>
+          </div>
+          <button class="primary" id="test" disabled>Testen <span aria-hidden="true">→</span></button>
+          <button class="text-btn" id="hint" aria-controls="hint-text" aria-expanded="false">Hilfe 1</button>
+          <p id="hint-text" role="status" hidden></p>
+        </div>
+        <div id="observation" hidden>
+          <div class="overline">Messung</div>
+          <h2 id="result" aria-live="polite"></h2>
+          <p>Welche Regeln passen noch? Begründet eure Entscheidung mit den Ausgaben.</p>
+          <p class="note">Hätte diese Eingabe jede der drei Regeln sicher verraten?</p>
+          <button id="reveal" class="primary">Regel aufdecken</button>
+        </div>
+        <div id="answer" hidden>
+          <div class="overline">Auflösung</div>
+          <div id="explanation"></div>
+          <button class="primary" id="open-machine">A und C vergleichen <span aria-hidden="true">→</span></button>
+          <button id="new-round">Neue Runde</button>
+        </div>
+      </div>
+    </section>
+    <section id="lab-view" aria-label="Würfeltürme A und C" hidden>
+      <div class="stage lab">
+        <div id="display">
+          <canvas id="scene" aria-hidden="true"></canvas>
+          <div id="sketch" aria-hidden="true" hidden></div>
+        </div>
+        <div class="lab-bar">
+          <strong id="step" aria-live="polite"></strong>
+          <button id="motion" aria-pressed="true">Bewegung an</button>
+        </div>
+        <div id="legend">
+          <span><i class="striped"></i>Am Start</span>
+          <span><i>+</i>Neu im letzten Schritt</span>
+        </div>
+        <div id="lab-rules" hidden></div>
+        <div id="values" aria-live="polite"></div>
+        <div id="count-description" class="visually-hidden" aria-live="polite"></div>
+        <span id="view-label" hidden>Standbild</span>
+      </div>
+      <div class="panel controls">
+        <div class="overline" id="phase"></div>
+        <h2 id="question"></h2>
+        <p id="instruction"></p>
+        <p class="note" id="guide"></p>
+        <div id="prediction" hidden></div>
+        <div class="row"><button id="prev" aria-label="Ein Schritt zurück" title="Ein Schritt zurück">←</button>
+          <button id="next" class="primary"></button>
+        </div>
+        <div class="row" id="playback">
+          <button id="pause">Pause</button>
+          <button id="replay">Wiederholen</button>
+        </div>
+        <div class="row" id="options">
+          <button id="show-values" aria-pressed="false">Zahlen zeigen</button>
+          <button id="reset">Zurücksetzen</button>
+        </div>
+        <div class="row" id="explore" hidden>
+          <button id="terms" aria-pressed="false">Terme zeigen</button>
+          <button id="to-transfer" class="primary">Schlussprobe →</button>
+        </div>
+      </div>
+    </section>
+    <section id="transfer-view" aria-label="Unabhängige Schlussprobe" hidden>
+      <div class="stage records">
+        <div class="overline" id="record-title">Turm D · Anzahl der Würfel</div>
+        <div id="records"></div>
+        <div id="jumps" hidden></div>
+      </div>
+      <div class="panel">
+        <h2 id="transfer-question"></h2>
+        <p id="task"></p>
+        <p id="feedback" role="status" class="note" hidden></p>
+        <div id="digits" role="group"></div>
+        <div id="solution"></div>
+        <button id="transfer-check" class="primary">Tipp prüfen</button>
+        <button id="transfer-reveal" hidden>Rechenweg zeigen</button>
+        <button id="restart" hidden>Neu beginnen</button>
+        <button id="extra" class="text-btn">Zusatzrätsel mit D, E und F</button>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

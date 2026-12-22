@@ -1,12 +1,15 @@
 .preset-bar {
   display: flex;
-  flex-wrap: wrap;
+  min-width: 0;
+  margin-left: auto;
   align-items: center;
   gap: 8px 14px;
-  margin-bottom: 14px;
 }
 
+.preset-bar label { flex: none; }
 .preset-bar select {
+  flex: 1;
+  min-width: 0;
   max-width: 100%;
   min-height: 44px;
   padding: 6px 12px;
@@ -18,11 +21,17 @@
 }
 
 .preset-bar a {
+  flex: none;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   color: var(--gold);
   text-underline-offset: 0.2em;
+}
+
+@media (max-width: 700px) {
+  .preset-bar { flex-wrap: wrap; }
+  .preset-bar select { flex-basis: 50%; }
 }
 
 .preset-bar :is(select, a):focus-visible {

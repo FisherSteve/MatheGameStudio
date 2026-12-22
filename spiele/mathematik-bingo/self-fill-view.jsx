@@ -112,18 +112,19 @@ export function SelfFillSetup({ draft, setDraft, onShow }) {
   </div>
 }
 
-function numberGrid(numbers, count = numbers.length) {
+function numberGrid({ numbers, digits }, count = numbers.length) {
   return {
     '--columns': Math.min(count, Math.ceil(Math.sqrt(numbers.length))),
-    '--digits': Math.max(3, ...numbers.map(n => n.length)),
+    '--digits': digits,
   }
 }
 
-export function SelfFillBoard({ round, history, onStart, onBack, onReroll }) {
+export function SelfFillBoard({ round, history, onStart, onBack, onReroll, onRerollNumber }) {
   const { numbers, mode, params: { grid }, available, settings } = round
   const cells = grid * grid
   const checking = history.length > 0
   const full = available === numbers.length
+  const canSwap = !checking && !full
   const preset = selfFillPresets.find(item => item.id === settings.presetId)
   const smaller = Math.min(available - 1, selfFillOptions(grid, available).offer)
   function reroll() {
@@ -134,16 +135,22 @@ export function SelfFillBoard({ round, history, onStart, onBack, onReroll }) {
   const drawn = new Set(history.map(task => boardNumber(task, mode)))
   const shown = checking ? numbers.filter(n => drawn.has(n)) : numbers
   const misses = [...drawn].filter(n => !numbers.includes(n))
-  const notation = mode === 'percentages' ? 'Übernimm auch % und € genau wie gezeigt.'
-    : mode === 'fractions' ? 'Schreibe die Brüche genau so ab.' : ''
+  const notation = mode === 'percentages' ? 'Auch % und € übernehmen.'
+    : mode === 'fractions' ? 'Brüche genau so abschreiben.' : ''
+  const hint = !full ? 'Zum Tauschen eine Zahl antippen.'
+    : available > cells ? 'Alle Zahlen sind dabei. Zum Tauschen erst ' + smaller + ' auslosen.'
+    : 'Alle Zahlen sind dabei. Kein Austausch möglich.'
   return <div className="fill-board">
     <h2>{checking ? 'Gezogene Tafelzahlen' : cells === numbers.length
       ? 'Trage alle ' + cells + ' Zahlen ein.' : 'Wähle ' + cells + ' aus ' + numbers.length + ' Zahlen.'}</h2>
     <p>{checking ? 'Vergleicht die markierten Felder eurer Bingo-Reihe mit diesen Ergebnissen.'
-      : 'Verteile die Zahlen frei. Jeden Eintrag nur einmal. ' + notation}</p>
-    {shown.length ? <ul className={checking ? 'checked-numbers' : 'choice-numbers'} style={numberGrid(numbers, shown.length)}
-      aria-live="polite" aria-atomic="true">
-      {shown.map(n => <li key={n}>{n}</li>)}
+      : <>Verteile die Zahlen frei, jede nur einmal. {notation} <b>{hint}</b></>}</p>
+    {shown.length ? <ul className={checking ? 'checked-numbers' : 'choice-numbers'} style={numberGrid(round, shown.length)}
+      aria-live="polite" aria-atomic={!canSwap}>
+      {shown.map((n, i) => <li key={i}>
+        {canSwap ? <button aria-label={n + ' neu würfeln'} data-new={i === round.changedIndex || undefined}
+          onClick={() => onRerollNumber(i)}>{n}</button> : n}
+      </li>)}
     </ul> : <strong>Noch keine Tafelzahl gezogen.</strong>}
     {misses.length > 0 && <p>Ohne Treffer auf den Karten <b>{misses.join(' · ')}</b></p>}
     <div className="fill-board-actions">
@@ -199,7 +206,7 @@ export function SelfFillLineCheck({ round, history, onBack }) {
         {result === 'miss' ? <><b>Noch kein Bingo.</b> Mindestens eine Zahl wurde noch nicht gezogen.</>
           : <>{picked.length} von {grid} gewählt · Zum Abwählen erneut antippen.</>}
       </p>
-      <ul className="fill-pick" aria-label="Tafelzahlen" style={numberGrid(numbers)}>
+      <ul className="fill-pick" aria-label="Tafelzahlen" style={numberGrid(round)}>
         {numbers.map((n, i) => {
           const selected = picked.includes(n)
           return <li key={n}>

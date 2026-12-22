@@ -36,7 +36,7 @@ function showPresetPicker(selected, localFile) {
     link.textContent = 'Eigenes Jeopardy erstellen';
     bar.append(link);
   }
-  document.getElementById('turn-banner').before(bar);
+  document.getElementById('turn-banner').after(bar);
 }
 
 try {
@@ -74,7 +74,7 @@ try {
     const note = document.createElement('p');
     note.setAttribute('role', 'status');
     note.textContent = problem + ' Das Standardpaket ist geöffnet.';
-    document.getElementById('turn-banner').before(note);
+    document.querySelector('.round-bar').before(note);
   }
 } catch (error) {
   const message = document.getElementById('fatal');

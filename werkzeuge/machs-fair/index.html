@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mach’s fair! · Mathe Game Studio</title>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <a data-studio-home="icon" hidden></a>
+        <h1>Mach’s fair<span>!</span></h1>
+      </div>
+      <button id="more" aria-haspopup="dialog" aria-controls="experiments">Weitere Versuche
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="tools">
+        <studio-clock></studio-clock>
+        <button id="theme" class="icon" title="Hell oder dunkel" aria-label="Helle Ansicht">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section id="stage" aria-label="Versuchsgerät">
+        <div id="machine" role="img"></div>
+        <div id="ruleCue" hidden>Nach dem Dreh bekommt das Team am Zeiger <strong>1 Punkt</strong>.</div>
+      </section>
+      <section id="panel" aria-labelledby="question">
+        <div id="intro"></div>
+        <div id="controls"></div>
+        <div id="actions"></div>
+      </section>
+    </main>
+    <div id="status" class="ui-visually-hidden" role="status"></div>
+    <dialog id="experiments" aria-labelledby="moreTitle">
+      <div class="dialogHead">
+        <h2 id="moreTitle">Weitere Versuche</h2>
+        <button id="closeMore" class="icon" aria-label="Schließen" autofocus>
+          <svg viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg>
+        </button>
+      </div>
+      <nav aria-label="Versuch auswählen">
+        <button data-tab="guide">Start</button>
+        <button data-tab="example">20 Drehungen vergleichen</button>
+        <button data-tab="transfer">Neues Rad</button>
+        <button data-tab="rule">Symbole frei verteilen</button>
+        <button data-tab="series">Serien</button>
+      </nav>
+      <div id="settings">
+        <div id="sceneTools">
+          <button id="side" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>
+            <span>Seitenblick</span>
+          </button>
+          <button id="motion" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><path d="M3 6h7M6 12h5m-8 6h7m4-12 7 6-7 6z"/></svg>
+            <span>Ohne Bewegung</span>
+          </button>
+        </div>
+        <div class="row">
+        <button id="restart" title="Zurücksetzen" aria-label="Zurücksetzen">
+          <svg viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6"/></svg>
+        Zurücksetzen</button>
+        <button id="full" title="Vollbild" aria-label="Vollbild">
+          <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+        Vollbild</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="dialog" aria-labelledby="dialogTitle">
+      <div class="dialogHead">
+        <h2 id="dialogTitle"></h2>
+        <button id="close" class="icon" aria-label="Schließen" autofocus>
+          <svg viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg>
+        </button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

@@ -221,13 +221,28 @@
   --accent: #453b80;
 }
 
-.studio-tools {
+.studio-experiments, .studio-tools {
   margin-top: 2rem;
 }
 
-.studio-tools > h2 {
+.studio-experiments > h2, .studio-tools > h2 {
   margin: 0 0 var(--ui-space-3);
   font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+}
+
+.game-card--machs-fair {
+  --tint: #ffecd2;
+  --accent: #90521c;
+}
+
+.game-card--blackbox {
+  --tint: #e3e5ff;
+  --accent: #493b96;
+}
+
+.game-card--flaechenbaumeister {
+  --tint: #e5f1cb;
+  --accent: #47641a;
 }
 
 .game-card--secret-student {
@@ -249,6 +264,11 @@
 .game-card--paws .game-icon {
   background: url('../../spiele/paws-patches/animals.webp') 0 0 / 400% 200% no-repeat,
     conic-gradient(#84ddcc 25%, #f8b5c9 0 50%, #ffe098 0 75%, var(--tint) 0);
+}
+
+.game-card--golf {
+  --tint: #d7f0d7;
+  --accent: #216239;
 }
 
 .game-card--gluecksrad {
@@ -348,25 +368,34 @@
 }
 
 @media (min-width: 72rem) {
-  .game-list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
+  .game-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .studio-tools .game-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .game-card {
     grid-template-columns: auto minmax(0, 1fr);
     align-content: start;
     gap: .55rem;
     padding: 1rem;
   }
-  .game-card > div { display: contents; }
-  .game-card p { grid-column: 1 / -1; margin: 0; }
+  .studio-tools .game-card > div { display: contents; }
+  .studio-tools .game-card p { grid-column: 1 / -1; margin: 0; }
+  :is(.studio-main nav, .studio-experiments) .game-card { align-items: center; column-gap: .9rem; }
+  :is(.studio-main nav, .studio-experiments) .game-card p { margin-top: .25rem; }
   .game-arrow { display: none; }
   .game-icon { inline-size: clamp(3rem, 4vw, 3.75rem); }
   .game-card h2, .game-card h3 { font-size: 1.15rem; align-self: center; }
 }
 
-/* Auch auf einem 720p-Beamer alle drei Reihen direkt erreichbar halten. */
-@media (min-width: 72rem) and (max-height: 55rem) {
+/* Auf großen Boards skalieren auch Schrift und Treffflächen mit. */
+@media (min-width: 96rem) and (min-height: 72rem) and (min-aspect-ratio: 4/3) {
+  :root { font-size: clamp(100%, min(1.05vw, 1.5vh), 250%); }
+}
+
+@media (min-width: 72rem) and (max-width: 79rem) {
+  .studio-header .ui-page, .studio-main { --ui-gutter: 1.55rem; }
+}
+
+/* Auch auf einem 720p-Beamer alle fünf Reihen direkt erreichbar halten. */
+@media (min-width: 72rem) and (max-height: 72rem), (min-width: 72rem) and (min-aspect-ratio: 4/3) {
   /* Mit Klassenordner bleibt die Bedienleiste rechts, der Untertitel darf umbrechen. */
   .studio-intro {
     flex-wrap: nowrap;
@@ -382,7 +411,7 @@
   }
 
   .ui-header.studio-header {
-    padding-block: 0.8rem;
+    padding-block: clamp(.65rem, 8vh - 3rem, 2rem);
   }
 
   .ui-header.studio-header h1 {
@@ -396,17 +425,30 @@
   }
 
   .studio-main {
-    padding-block: 1.25rem;
+    padding-block: 1rem;
   }
 
-  .studio-tools {
-    margin-top: 1.25rem;
+  .studio-experiments, .studio-tools {
+    margin-top: 1rem;
   }
 
-  .game-card { padding-block: .6rem; }
+  .game-card { padding: .6rem .8rem; }
+  .game-list { gap: clamp(.55rem, 3vh - .8rem, 1rem); }
+  .game-card p { line-height: 1.3; }
   .game-icon { inline-size: 3rem; }
 
   .game-card p {
-    font-size: 1.05rem;
+    font-size: clamp(1rem, 2.2vh, 1.1rem);
   }
+}
+
+@media (min-width: 72rem) and (max-height: 52rem) {
+  .studio-main { padding-top: .75rem; }
+  .studio-experiments, .studio-tools { margin-top: .65rem; }
+  .studio-experiments > h2, .studio-tools > h2 {
+    font-size: 1.35rem;
+    margin-bottom: .45rem;
+  }
+  .game-card { padding: .5rem .75rem; }
+  .studio-tools .game-card { row-gap: .35rem; }
 }

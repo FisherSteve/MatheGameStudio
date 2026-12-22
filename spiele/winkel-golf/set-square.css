@@ -1,0 +1,39 @@
+#field:has(.set-square) {
+  touch-action: none;
+  user-select: none;
+}
+.set-square { outline: none; cursor: move }
+.set-square .square-handle { cursor: grab }
+.set-square .square-handle:active { cursor: grabbing }
+.set-square:not(:focus-visible) .square-focus { visibility: hidden }
+.set-square text {
+  pointer-events: none;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke-width: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.set-square .outer { font-size: 18px; fill: #102e37; stroke: #ffe599 }
+.set-square .inner { font-size: 15px; fill: #87281e; stroke: #f9fefe }
+.square-controls {
+  position: absolute;
+  bottom: 6%;
+  right: 4%;
+  display: flex;
+  gap: .3em;
+}
+.square-controls.square-left { right: auto; left: 4% }
+.square-controls button {
+  background: #0c4343;
+  color: #fff;
+  border: 2px solid #fff;
+  padding: .36em;
+  min-width: 44px;
+  min-height: 44px;
+}
+.square-controls button:focus-visible { outline: 4px solid #183259 }
+.square-controls button[aria-pressed=true] { background: #ffe599; color: #102e37 }
+.square-controls button[aria-pressed=true] .plus { display: none }
+@media (max-width: 620px), (min-width: 861px) and (max-width: 1100px) {
+  .square-controls { flex-direction: column }
+}

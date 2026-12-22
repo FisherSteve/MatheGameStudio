@@ -10,6 +10,13 @@ const moduleTag = '<script type="module" src="./main.js"></script>'
 const jeopardyDirectory = '../spiele/mathe-jeopardy/'
 const quizduellDirectory = '../spiele/quizduell-olymp/'
 
+// Der Lizenzhinweis reist mit dem 3D-Code, auch innerhalb einer einzelnen HTML-Datei.
+export async function threeLicenseBanner(chunk) {
+  if (!chunk.moduleIds.some(id => /[/\\]node_modules[/\\]three[/\\]/.test(id))) return ''
+  const license = await readFile(new URL('../node_modules/three/LICENSE', import.meta.url), 'utf8')
+  return '/*!\n' + license.trim() + '\n*/'
+}
+
 async function renderSingleFile(directory, bundleName, entryFile = 'main.js') {
   const entry = new URL(directory, import.meta.url)
   const templatePath = fileURLToPath(new URL('index.html', entry))
@@ -32,6 +39,7 @@ async function renderSingleFile(directory, bundleName, entryFile = 'main.js') {
       write: false,
       modulePreload: false,
       cssCodeSplit: false,
+      rolldownOptions: { output: { postBanner: threeLicenseBanner } },
       lib: {
         entry: fileURLToPath(new URL(entryFile, entry)),
         name: bundleName,
@@ -120,6 +128,10 @@ export const buildSecretStudentStandalone = standalone('../werkzeuge/secret-stud
 export const buildBruchatelierStandalone = standalone('../spiele/bruchatelier/', 'bruchatelier.html', 'Bruchatelier')
 export const buildAlleSitzenStandalone = standalone('../spiele/alle-sitzen/', 'alle-sitzen.html', 'AlleSitzen')
 export const buildPawsStandalone = standalone('../spiele/paws-patches/', 'paws-patches.html', 'PawsPatches')
+export const buildWinkelGolfStandalone = standalone('../spiele/winkel-golf/', 'winkel-golf.html', 'WinkelGolf')
+export const buildMachsFairStandalone = standalone('../werkzeuge/machs-fair/', 'machs-fair.html', 'MachsFair')
+export const buildBlackboxStandalone = standalone('../werkzeuge/blackbox/', 'blackbox.html', 'MatheBlackbox')
+export const buildFlaechenbaumeisterStandalone = standalone('../werkzeuge/flaechenbaumeister/', 'flaechenbaumeister.html', 'Flaechenbaumeister')
 export const buildGluecksradStandalone = standalone('../werkzeuge/gluecksrad/', 'gluecksrad.html', 'Gluecksrad')
 export const buildWinkelStandalone = standalone('../werkzeuge/winkel/', 'winkel.html', 'Winkel')
 export const buildKreisdiagrammeStandalone = standalone('../werkzeuge/kreisdiagramme/', 'kreisdiagramme.html', 'Kreisdiagramme')
