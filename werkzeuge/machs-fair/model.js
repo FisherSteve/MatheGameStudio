@@ -9,10 +9,11 @@ export const teams = ['A', 'B'];
 export const team = (rule, symbol) => rule & (1 << symbol) ? 'A' : 'B';
 export const changeTeam = (rule, symbol) => rule ^ (1 << symbol);
 // Winkel im Uhrzeigersinn ab der Mitte des obersten Feldes, in Radiant.
-export function symbolAtAngle(wheel, angle) {
+export function fieldAtAngle(wheel, angle) {
   const index = Math.round(angle * wheel.length / (2 * Math.PI));
-  return wheel[(index % wheel.length + wheel.length) % wheel.length];
+  return (index % wheel.length + wheel.length) % wheel.length;
 }
+export const symbolAtAngle = (wheel,angle) => wheel[fieldAtAngle(wheel,angle)];
 export const symbols = wheel => NAMES.map((_, i) => wheel.filter(s => s === i).length);
 export const sectors = wheel => wheel.map((_, index) => index);
 export const split = (rule, ids, wheel = WHEEL) => {

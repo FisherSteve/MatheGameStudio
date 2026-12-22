@@ -40,6 +40,7 @@ export default defineConfig(async ({ isPreview, mode }) => {
       'spiele/paws-patches/index.html',
       'spiele/winkel-golf/index.html',
       'werkzeuge/machs-fair/index.html',
+      'werkzeuge/wuerfeltisch/index.html',
       'werkzeuge/blackbox/index.html',
       'werkzeuge/flaechenbaumeister/index.html',
       'werkzeuge/secret-student/index.html',

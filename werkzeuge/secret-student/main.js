@@ -12,6 +12,7 @@ import {
   recordResult, remainingStars, rememberTask, removeClassStar, setRewardSettings,
 } from './model.js';
 import { taskPresets } from './task-presets.js';
+import { prepareJingle, showReminder, stopReminder } from './reminder.js';
 
 const app = document.getElementById('secret-app');
 const back = document.getElementById('ss-back');
@@ -28,7 +29,8 @@ let stage = null;
 let elements;
 let importRevision = 0;
 let sessionPause = false;
-let timerOptions = { enabled: true, lesson: '60', reserve: '5', reminder: '27' };
+let visibleSince = -Infinity;
+let timerOptions = { enabled: true, lesson: '60', reserve: '5', reminder: '27', sound: true, confetti: true };
 let shared = null;
 let closedId = null;
 let folderRevision = 0;
@@ -39,6 +41,7 @@ let classDraft = null;
 
 
 function show(template) {
+  stopReminder();
   app.replaceChildren(document.getElementById(template).content.cloneNode(true));
   elements = Object.fromEntries([...app.querySelectorAll('[id^="ss-"]')].map(element => [element.id.slice(3), element]));
 }
@@ -422,12 +425,38 @@ function saveClass() {
   status('Download gestartet · ' + filename);
 }
 
+function reminderOptions() {
+  return {
+    sound: elements['reminder-sound'].checked,
+    confetti: elements['reminder-confetti'].checked,
+  };
+}
+
+function updateTimerOptions() {
+  stopReminder();
+  elements['reminder-sample'].hidden = true;
+  elements['timer-options'].hidden = !elements['use-timer'].checked;
+  elements['reminder-options'].disabled = !elements['use-timer'].checked || !(elements.reminder.valueAsNumber > 0);
+}
+
+function previewReminder() {
+  if (elements['reminder-options'].disabled || document.hidden) return;
+  stopReminder();
+  const options = reminderOptions();
+  if (options.sound) prepareJingle();
+  const sample = elements['reminder-sample'];
+  sample.hidden = false;
+  showReminder(sample, options);
+  sample.scrollIntoView({ block: 'nearest' });
+}
+
 function readTimer() {
   timerOptions = {
     enabled: elements['use-timer'].checked,
     lesson: elements['lesson-minutes'].value,
     reserve: elements['finish-before'].value,
     reminder: elements.reminder.value,
+    ...reminderOptions(),
   };
   if (!timerOptions.enabled) return { duration: 0, reminder: 0 };
   const lesson = Number(timerOptions.lesson);
@@ -578,9 +607,9 @@ function wireSetup() {
     renderTaskOptions(currentClass());
   });
   elements.task.addEventListener('change', renderTask);
-  elements['use-timer'].addEventListener('change', () => {
-    elements['timer-options'].hidden = !elements['use-timer'].checked;
-  });
+  elements['use-timer'].addEventListener('change', updateTimerOptions);
+  elements['timer-options'].addEventListener('input', updateTimerOptions);
+  elements['reminder-preview'].addEventListener('click', previewReminder);
   elements.draw.addEventListener('click', () => {
     student = chooseStudent(currentClass(), [...draws]) || '';
     if (student) draws.add(student);
@@ -625,7 +654,9 @@ function setup(moveFocus = false) {
   elements['lesson-minutes'].value = timerOptions.lesson;
   elements['finish-before'].value = timerOptions.reserve;
   elements.reminder.value = timerOptions.reminder;
-  elements['timer-options'].hidden = !timerOptions.enabled;
+  elements['reminder-sound'].checked = timerOptions.sound;
+  elements['reminder-confetti'].checked = timerOptions.confetti;
+  updateTimerOptions();
   renderClass();
   wireSetup();
   if (moveFocus) elements['setup-heading'].focus();
@@ -640,9 +671,14 @@ const clock = createCountdown({
   onTick(remaining) {
     if (!stage || stage.phase !== 'running') return;
     elements.time.textContent = timeText(remaining);
-    if (stage.reminder && !stage.reminded && remaining > 0 && stage.duration - remaining >= stage.reminder) {
+    const elapsed = stage.duration - remaining;
+    if (stage.reminder && !stage.reminded && remaining > 0 && elapsed >= stage.reminder) {
       stage.reminded = true;
-      elements['reminder-note'].hidden = false;
+      // Im Hintergrund kann selbst der erste fällige Tick bis zur Rückkehr warten.
+      const dueAt = performance.now() - (elapsed - stage.reminder);
+      const silent = stage.paused || sessionPause || document.hidden || dueAt <= visibleSince;
+      if (silent) stopReminder();
+      showReminder(elements['reminder-note'].closest('.ss-stage'), silent ? {} : timerOptions);
     }
   },
   onExpire() { evaluate(); },
@@ -676,6 +712,7 @@ function renderStage() {
 
 function evaluate() {
   if (!stage || stage.phase !== 'running') return;
+  stopReminder();
   clock.reset();
   stage.phase = 'evaluate';
   renderStage();
@@ -719,6 +756,7 @@ function showStage() {
   elements.start.addEventListener('click', () => {
     if (stage.phase !== 'ready') return;
     stage.phase = 'running';
+    if (stage.reminder && timerOptions.sound) prepareJingle();
     renderStage();
     if (stage.duration) clock.start(stage.duration);
     elements['stage-title'].focus();
@@ -726,8 +764,10 @@ function showStage() {
   elements.pause.addEventListener('click', () => {
     if (stage.phase !== 'running') return;
     stage.paused = !stage.paused;
-    if (stage.paused) clock.pause();
-    else clock.resume();
+    if (stage.paused) {
+      if (stage.reminded) stopReminder();
+      clock.pause();
+    } else clock.resume();
     renderStage();
   });
   elements.finish.addEventListener('click', evaluate);
@@ -756,7 +796,13 @@ document.addEventListener('fullscreenchange', () => {
   }
 });
 
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) visibleSince = performance.now();
+  else if (!stage || stage.reminded) stopReminder();
+});
+
 window.addEventListener('pagehide', event => {
+  if (!event.persisted || !stage || stage.reminded) stopReminder();
   if (event.persisted) {
     sessionPause = Boolean(stage?.phase === 'running' && stage.duration && !stage.paused);
     if (sessionPause) clock.pause();

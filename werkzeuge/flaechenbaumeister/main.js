@@ -42,13 +42,18 @@ function showFrame() {
   scene.draw(view);
   const walking = time > 2 && time < 3;
   const { width:w, depth:d } = trial.after;
-  byId('meter').textContent = walking ? Math.floor(view.walked) + ' von 24 m'
-    : time === 1 ? '22 + 2 Stücke' : time >= 3 ? `(${w} + ${d} + ${w} + ${d}) m = 24 m` : '24 m Zaun';
-  const label = view.closed ? `${view.closed.width} m breit, ${view.closed.depth} m tief`
-    : 'Zaun geöffnet, zwei markierte Stücke werden umgesteckt';
-  byId('view').setAttribute('aria-label', 'Rechteck mit 24 Zaunstücken von je 1 m. ' + label +
-    (view.front ? `. Vorne sind ${view.front.to} m geplant.` : '') +
-    (view.tiles.length ? '. Einheitsquadrate eingeblendet.' : ''));
+  byId('meter').textContent = !view.closed ? (time === 1 ? 'Umbau · 22 + 2 Stücke' : 'Umbau · 24 Stücke')
+    : walking ? Math.floor(view.walked) + ' von 24 m'
+      : time >= 3 ? `(${w} + ${d} + ${w} + ${d}) m = 24 m` : '24 m Zaun';
+  let label = view.closed
+    ? `Rechteck mit 24 Zaunstücken von je 1 m. ${view.closed.width} m breit, ${view.closed.depth} m tief.`
+    : 'Umbau mit 24 Zaunstücken. Der Zaun ist offen. Zwei blaue Meterstücke werden umgesteckt.';
+  if (view.front) {
+    const { from, to } = view.front;
+    const pair = to < from ? 'vorne und hinten jeweils rechts' : 'links und rechts jeweils hinten';
+    label += ` Die Pfeile zeigen, wie sich die Länge vorne und hinten von ${from} m auf ${to} m ändert. Blau markiert sind die beiden Endstücke ${pair}.`;
+  }
+  byId('view').setAttribute('aria-label', label + (view.tiles.length ? ' Einheitsquadrate eingeblendet.' : ''));
 }
 
 const predictions = ['bigger', 'same', 'smaller'];
@@ -81,9 +86,9 @@ function lessonText() {
     return [observe[step], '', animation.end === 5 ? 'Direkt zu den Platten' : 'Bild sofort zeigen'];
   }
   switch (step) {
-    case 0: return ['Wie viel Platz ist dann im Gehege?', 'Der Zaun bleibt 24 m lang.', ''];
+    case 0: return ['Wie viel Platz ist dann im Gehege?', 'Baut mit allen 24 m Zaun wieder ein Rechteck.', ''];
     case 1: return ['Wie tief wird das Gehege?',
-      `Vorne werden es ${w} m. Zeigt, wohin die beiden blauen Stücke kommen.`, 'Zaun umstecken'];
+      `Vorne und hinten je ${w} m. Zeigt, wohin die beiden blauen Stücke kommen.`, 'Zaun umstecken'];
     case 2: return ['Wie lang ist der Zaun?', 'Zählt die Stücke an allen vier Seiten.', 'Zaun zählen'];
     case 3: return ['Der Umfang bleibt gleich.', 'Vergleicht jetzt den Boden.', 'Platten zeigen'];
     case 4: return ['Was hat sich verändert?', 'Der alte Rand ist gestrichelt.', 'Platten zeigen'];
@@ -107,7 +112,7 @@ function updateLesson() {
   const comparing = step === 6 && !animation;
   const complete = comparing && verdict === actual();
   const [title, prompt, action] = lessonText();
-  byId('step').textContent = !step ? 'Vorne 1 m ' + (before.width > after.width ? 'kürzer' : 'länger')
+  byId('step').textContent = !step ? 'Vorne und hinten je 1 m ' + (before.width > after.width ? 'kürzer' : 'länger')
     : verdict && !complete ? `Prüft „${wording[verdict]}“` : 'Euer Tipp · ' + wording[prediction];
   byId('question').textContent = title;
   byId('prompt').textContent = prompt;
@@ -121,7 +126,7 @@ function updateLesson() {
   byId('transferNext').hidden = !complete;
   const other = 2 * before.width - after.width;
   byId('other').hidden = !complete || other < 1 || other > 11;
-  byId('other').textContent = byId('other').hidden ? '' : `Vorne ${other} m testen`;
+  byId('other').textContent = byId('other').hidden ? '' : `Vorne und hinten ${other} m testen`;
   byId('calculation').hidden = !values;
   const product = r => `${r.width} m × ${r.depth} m = ${r.area} m²`;
   byId('calculation').innerHTML = values ?
@@ -323,7 +328,7 @@ byId('camera').onclick = () => {
 const dialog = document.querySelector('dialog[aria-labelledby="hint-title"]');
 byId('help').onclick = () => {
   byId('hint-title').textContent = 'Hinweis 1';
-  byId('hint').textContent = 'Was ändert sich an der hinteren Seite?';
+  byId('hint').textContent = 'Wie viele Meter Zaun braucht ihr vorne und hinten zusammen?';
   byId('more').hidden = false;
   dialog.showModal();
 };

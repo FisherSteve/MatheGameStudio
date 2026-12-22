@@ -97,11 +97,30 @@
   align-items: start;
   gap: var(--ui-space-2);
 }
+.ss-reminder-options {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  padding: 0.4rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--ui-line);
+}
+.ss-reminder-options legend { padding: 0 0.6rem 0 0; font-weight: 700; }
+.ss-reminder-options:disabled { opacity: 0.65; }
+#ss-reminder-preview { gap: 0.4rem; }
+.ss-reminder-sample {
+  margin-top: var(--ui-space-2);
+  padding: 1.15rem 0.8rem;
+  border-radius: var(--ui-radius);
+  background: #18352d;
+  color: #fffdf6;
+  text-align: center;
+  font-weight: 600;
+}
 .ss-private { border-color: #90ad9f; }
 @media screen {
   [data-theme="dark"] .ss-panel .ui-field { background: var(--ui-paper); }
   [data-theme="dark"] .ss-private { border-color: var(--ui-field-line); }
-  [data-theme="dark"] .ss-reminder-note { background: var(--ui-soft); color: var(--ui-ink); }
   [data-theme="dark"] .ss-stage .ss-clock:not(.ui-timer--urgent) {
     background: #102a22;
     color: var(--ss-stage-ink);
@@ -166,13 +185,60 @@
   line-height: 1.12;
   font-variant-numeric: tabular-nums;
 }
+.ss-stage:has(.ss-reminder-note:not([hidden])) .ss-stage-star { display: none; }
 .ss-reminder-note {
-  margin: 0;
-  padding: 0.55em 0.85em;
-  background: #e1ece6;
-  color: #16352c;
-  border-radius: var(--ui-control-radius);
-  font-size: clamp(1rem, 2.7vmin, 3rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  max-width: 100%;
+  padding: 0.34em 0.7em;
+  border-radius: 0.48em;
+  background: #ffda83;
+  color: #132f27;
+  font-size: clamp(1.35rem, 5vmin, 6.5rem);
+  line-height: 1.13;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.ss-reminder-note strong { font-weight: 800; }
+.ss-reminder-note svg { flex: none; width: 1.4em; height: 1.4em; }
+.ss-reminder-sample .ss-reminder-note {
+  margin: 0 auto 0.8rem;
+  font-size: 1.2rem;
+}
+.ss-stage, .ss-reminder-sample { position: relative; isolation: isolate; }
+/* Hinter den Schriftzügen bleiben die Konfettiteile verdeckt. */
+.ss-stage:has(.ss-confetti) :is(#ss-stage-title, .ss-stage-task, .ui-button--secondary:not(:hover)),
+.ss-reminder-sample span { background: #18352d; }
+.ss-confetti {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+  container-type: size;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ss-confetti i {
+    position: absolute;
+    top: -1.5em;
+    width: 0.66em;
+    height: 1.18em;
+    border-radius: 0.12em;
+    font-size: clamp(0.7rem, 1.8cqw, 2.5rem);
+    background: #ffce68;
+    animation: ss-fall linear forwards;
+  }
+  .ss-confetti i:nth-child(2n) { background: #69e5b7; --drift: -1.7em; }
+  .ss-confetti i:nth-child(3n) { background: #ff9988; border-radius: 50%; height: 0.66em; }
+  .ss-confetti i:nth-child(5n) { background: #8edcff; }
+  .ss-confetti i:nth-child(7n) { background: #fff6cf; }
+  @keyframes ss-fall {
+    from { transform: rotate(0) rotateY(0); }
+    to { transform: translate(var(--drift, 1.7em), calc(100cqh + 3em)) rotate(510deg) rotateY(540deg); }
+  }
 }
 .ss-stage-actions { justify-content: center; }
 .ss-stage .ui-button {
@@ -239,4 +305,7 @@
 
 @media (max-width: 48rem) {
   .ss-setup { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 24rem) and (max-height: 37rem) {
+  :is(.ss-stage, .ss-stage-center):has(.ss-reminder-note:not([hidden])) { gap: 0.4rem; }
 }

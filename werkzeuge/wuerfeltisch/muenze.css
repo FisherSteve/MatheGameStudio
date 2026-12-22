@@ -1,0 +1,124 @@
+.activity.coin {
+  background: radial-gradient(ellipse at 34% 50%, #27857924, transparent 62%);
+}
+.coin .coin-layout {
+  width: min(100%, 110em);
+  min-height: 100%;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 23em);
+  align-items: center;
+  gap: var(--gap);
+  padding: 1em var(--gap);
+}
+.coin .coin-table { min-width: 0; text-align: center; }
+.coin .coin-table p {
+  margin-top: .9em;
+  color: var(--dim);
+  font-weight: 580;
+}
+.coin .coin-board {
+  width: 100%;
+  aspect-ratio: 1.48;
+  max-height: max(330px, calc(100dvh - 10em));
+  display: block;
+  position: relative;
+  padding: 0;
+  border: none;
+  border-radius: 6% / 8%;
+  touch-action: none;
+  user-select: none;
+  background: none;
+  box-shadow: 0 .45em 1.35em #08170e38;
+}
+.coin .coin-board:enabled:hover:not(#board) { filter: none; }
+.coin .coin-board:active:not(:disabled, #board) { transform: none; }
+.coin .coin-board canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.coin .coin-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 1.22em;
+  border-radius: 1.35em;
+  box-shadow: 0 .5em 2em #08170e0a;
+  display: grid;
+  gap: .72em;
+  text-align: center;
+}
+.coin .coin-state {
+  color: var(--teal);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-weight: 770;
+  font-size: .79em;
+}
+.coin .coin-result {
+  font-size: 1.95em;
+  margin-top: .12em;
+}
+.coin .coin-model {
+  margin: 0 auto .45em;
+  max-width: 33ch;
+  font-size: .96em;
+  color: var(--dim);
+}
+.coin .coin-model strong {
+  font-size: 1.3em;
+  color: var(--ink);
+  line-height: 1;
+}
+.coin .coin-play { font-size: 1.16em; }
+.coin .coin-transport { display: grid; grid-template-columns: 1fr 1fr; gap: .5em; }
+.coin .coin-panel label {
+  display: flex;
+  gap: .55em;
+  justify-content: center;
+  align-items: center;
+  font-weight: 620;
+  min-height: 44px;
+  cursor: pointer;
+}
+.coin .coin-quiet { width: 1.35em; height: 1.35em; accent-color: var(--teal); }
+.coin .coin-tally { border-top: 1px solid var(--line); padding-top: .5em; }
+.coin .coin-caption { display: flex; justify-content: space-between; align-items: center; }
+.coin .coin-reset { font-size: .88em; padding-inline: .5em; color: var(--teal); background: transparent; border-color: transparent; }
+.coin dl { display: grid; grid-template-columns: 1fr 1fr; gap: .65em; margin: .4em 0 0; }
+.coin dl div { background: var(--raised); border-radius: .82em; padding: .67em .4em; }
+.coin dt { display: flex; align-items: center; justify-content: center; gap: .45em; font-weight: 670; }
+.coin dt canvas { width: 1.66em; height: 1.66em; filter: drop-shadow(0 1px 1px #0005); }
+.coin dd { margin: .1em 0 0; font-size: 1.7em; line-height: 1.1; font-weight: 760; }
+.coin dialog { width: min(94vw, 25em); padding: 1.15em; overflow: auto; }
+.coin dialog form { display: flex; gap: .55em; flex-wrap: wrap; margin-top: 1em; }
+.coin dialog p { margin-top: .75em; }
+
+@media (min-width: 900px) and (max-height: 620px), (max-width: 899px) {
+  .coin .coin-layout { padding-block: .65em; }
+  .coin .coin-panel { padding: .8em; gap: .46em; }
+  .coin .coin-result { font-size: 1.7em; }
+  .coin .coin-play { font-size: 1.08em; }
+  .coin .coin-model { margin-bottom: .12em; max-width: 42ch; }
+  .coin .coin-tally { padding-top: .15em; }
+  .coin dl { margin-top: .1em; }
+  .coin dl div { display: flex; align-items: center; justify-content: center; gap: .74em; padding: .5em .25em; }
+  .coin dd { margin: 0; font-size: 1.42em; }
+}
+@media (max-width: 899px) {
+  .coin .coin-layout {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 35em;
+    align-content: center;
+    gap: .85em;
+  }
+  .coin .coin-board { aspect-ratio: 1.42; max-height: max(230px, calc(100dvh - 34em)); }
+  .coin .coin-table p { margin-top: .5em; font-size: .92em; }
+}
+@media (max-width: 360px) {
+  .coin .coin-panel { padding-inline: .57em; }
+  .coin .coin-transport button { padding-inline: .35em; }
+  .coin dt canvas { width: 1.4em; height: 1.4em; }
+}

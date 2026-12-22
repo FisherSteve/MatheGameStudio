@@ -39,7 +39,7 @@ function fallback(f, point) {
   for (const { x, z, y, angle, highlight, passed } of [...f.parts].sort((a,b) => b.z - a.z || a.y - b.y)) {
     const end = (i,h) => point(x + i*Math.cos(angle), z + i*Math.sin(angle), y + h*(1-f.overhead));
     const a = end(-.46,0), b = end(.46,0), c = end(.46,.68), d = end(-.46,.68);
-    const color = highlight ? '#31e7ff' : passed ? '#ffdd40' : '#f1ac58';
+    const color = highlight ? '#168cff' : passed ? '#ffdd40' : '#f1ac58';
     if (y > 0) output.push(`<path d="M${point(x,z)} L${point(x,z,y)}" stroke="#154243" stroke-width="2" stroke-dasharray="3 4"/>`);
     output.push(`<path d="M${a} L${b} L${c} L${d}Z" fill="${color}" stroke="#573721" stroke-width="2"/>
       <path d="M${end(-.46,.35)} L${end(.46,.35)}" stroke="#573721" stroke-width="7"/>
@@ -48,20 +48,21 @@ function fallback(f, point) {
   return output.join('');
 }
 
-// Der Pfeil reicht exakt von der alten zur geplanten Ecke. Eine Verlängerung
-// ist nur ein gestrichelter Vorschlag und kein 25. Zaunstück.
-function frontArrow({from,to}, point, overhead) {
-  const [x,y] = point(from,0), [end,bottom] = point(to,0);
+// Die Pfeile markieren je einen Meter an den beiden gegenüberliegenden
+// Seiten des alten Rechtecks. Die künftige Tiefe bleibt offen.
+function widthArrow({from,to}, point, overhead, z) {
+  const [x,y] = point(from,z), [end,bottom] = point(to,z);
+  const offset = z === 0 ? 12 : point(from,z,.78*(1-overhead))[1] - y - 12;
   const length = Math.hypot(end-x,bottom-y);
   const angle = Math.atan2(bottom-y,end-x)*180/Math.PI;
   const head = Math.min(12,length*.42);
   const ghost = to > from
-    ? `<path d="M${x},${y} L${point(from,0,.68*(1-overhead))} L${point(to,0,.68*(1-overhead))} L${end},${bottom} Z" stroke="#03495b" stroke-dasharray="4 3" stroke-width="2.5" fill="#68eaff70"/>`
+    ? `<path d="M${x},${y} L${point(from,z,.68*(1-overhead))} L${point(to,z,.68*(1-overhead))} L${end},${bottom} Z" stroke="#113c5c" stroke-dasharray="4 3" stroke-width="2.5" fill="#ffffff38"/>`
     : '';
-  return `<g data-front="${from}-${to}">
+  return `<g data-${z === 0 ? 'front' : 'back'}="${from}-${to}">
     ${ghost}
-    <path d="M${x},${y}v12 M${end},${bottom}v12" fill="none" stroke="#0a4146" stroke-width="2"/>
-    <g transform="translate(${x} ${y+12}) rotate(${angle})" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M${x},${y+offset}v${z === 0 ? -12 : 12} M${end},${bottom+offset}v${z === 0 ? -12 : 12}" fill="none" stroke="#0a4146" stroke-width="2"/>
+    <g transform="translate(${x} ${y+offset}) rotate(${angle})" stroke-linejoin="round" stroke-linecap="round">
       <path d="M0 0H${length-head} m0 ${-head*.63} l${head} ${head*.63} l${-head} ${head*.63}Z"
         fill="#adfcff" stroke="#073c49" stroke-width="7"/>
       <path d="M0 0H${length-head} m0 ${-head*.63} l${head} ${head*.63} l${-head} ${head*.63}Z"
@@ -111,7 +112,10 @@ function annotations(f, point, width, height) {
       <rect x="${-half}" y="-16" width="${half*2}" height="32" fill="${plan ? '#073c49' : '#10352f'}" stroke="#ffffffba" stroke-width="1.5" rx="9"/>
       <text fill="white" text-anchor="middle" y="${font*.35}" font-size="${font}" font-weight="750">${metres} m${plan ? '<tspan fill="#adfcff"> → ' + plan.to + ' m</tspan>' : ''}</text></g>`;
   }
-  if (f.front) svg += frontArrow(f.front, point, f.overhead);
+  if (f.front) {
+    svg += widthArrow(f.front, point, f.overhead, 0);
+    svg += widthArrow(f.front, point, f.overhead, d);
+  }
   svg += label(point(0,0),point(w,0),1,w,f.front);
   svg += label(point(0,0),point(0,d),-1,d);
   return svg;

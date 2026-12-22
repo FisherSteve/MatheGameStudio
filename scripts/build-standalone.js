@@ -12,9 +12,13 @@ const quizduellDirectory = '../spiele/quizduell-olymp/'
 
 // Der Lizenzhinweis reist mit dem 3D-Code, auch innerhalb einer einzelnen HTML-Datei.
 export async function threeLicenseBanner(chunk) {
-  if (!chunk.moduleIds.some(id => /[/\\]node_modules[/\\]three[/\\]/.test(id))) return ''
-  const license = await readFile(new URL('../node_modules/three/LICENSE', import.meta.url), 'utf8')
-  return '/*!\n' + license.trim() + '\n*/'
+  const notices = []
+  for (const name of ['three', 'cannon-es']) {
+    if (!chunk.moduleIds.some(id => id.replaceAll('\\', '/').includes('/node_modules/' + name + '/'))) continue
+    const text = (await readFile(new URL('../node_modules/' + name + '/LICENSE', import.meta.url), 'utf8')).trim()
+    notices.push(text.startsWith('/*') ? text : '/*!\n' + text + '\n*/')
+  }
+  return notices.join('\n')
 }
 
 async function renderSingleFile(directory, bundleName, entryFile = 'main.js') {
@@ -130,6 +134,7 @@ export const buildAlleSitzenStandalone = standalone('../spiele/alle-sitzen/', 'a
 export const buildPawsStandalone = standalone('../spiele/paws-patches/', 'paws-patches.html', 'PawsPatches')
 export const buildWinkelGolfStandalone = standalone('../spiele/winkel-golf/', 'winkel-golf.html', 'WinkelGolf')
 export const buildMachsFairStandalone = standalone('../werkzeuge/machs-fair/', 'machs-fair.html', 'MachsFair')
+export const buildWuerfeltischStandalone = standalone('../werkzeuge/wuerfeltisch/', 'wuerfeltisch.html', 'Wuerfeltisch')
 export const buildBlackboxStandalone = standalone('../werkzeuge/blackbox/', 'blackbox.html', 'MatheBlackbox')
 export const buildFlaechenbaumeisterStandalone = standalone('../werkzeuge/flaechenbaumeister/', 'flaechenbaumeister.html', 'Flaechenbaumeister')
 export const buildGluecksradStandalone = standalone('../werkzeuge/gluecksrad/', 'gluecksrad.html', 'Gluecksrad')

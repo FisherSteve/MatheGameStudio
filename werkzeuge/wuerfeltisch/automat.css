@@ -1,0 +1,107 @@
+.wa {
+  container-type:size;
+  background:radial-gradient(ellipse at 30% 55%, #27b4aa16, transparent 62%);
+}
+.wa .wa-layout {
+  display:grid;
+  min-height:100%;
+  grid-template-columns:minmax(0,1.52fr) minmax(352px,1fr);
+  align-items:center;
+  gap:clamp(16px,3vw,110px);
+  padding:1em 4vw;
+  margin:auto;
+  max-width:min(100%, 103em);
+}
+.wa .wa-figure {
+  position:relative;
+  aspect-ratio:720 / 620;
+  width:min(100%,max(380px,calc((100cqh - 2em) * 720 / 620)));
+  justify-self:center;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.wa .wa-illustration, .wa .wa-art {
+  width:100%; height:100%; display:block;
+  position:absolute; inset:0;
+  stroke:none; fill:none;
+}
+.wa .wa-slot {
+  position:absolute; left:35%; top:1%; width:30%; height:31%;
+  touch-action:none; border:none; background:none; cursor:grab; border-radius:50%;
+}
+.wa .wa-slot:active { cursor:grabbing; }
+.wa .wa-slot:disabled { visibility:hidden; }
+.wa .wa-slot:focus-visible { outline:4px dashed var(--accent); }
+.wa .wa-panel { width:100%; max-width:27em; margin:auto; }
+.wa .wa-content { display:grid; gap:.77em; }
+.wa .wa-content h2 { font-size:clamp(1.7em,3.8vw,2.4em); line-height:1.04; text-wrap:balance; }
+.wa .wa-content p { color:var(--dim); text-wrap:pretty; font-size:1.13em; }
+.wa .wa-content .wa-kicker, .wa .wa-content .wa-replayed {
+  font-size:1em; color:var(--accent); font-weight:740;
+}
+.wa .wa-status { top:0; left:0; }
+.wa .wa-content > .primary {
+  min-height:2.9em; font-size:1.28em; font-weight:795;
+  margin:.28em 0; gap:.55em;
+}
+.wa .wa-content > .primary svg { width:1.45em; height:1.45em; }
+.wa .wa-pair, .wa .wa-tally {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55em;
+}
+.wa .wa-pair button { padding-inline:.35em; }
+.wa .wa-L { background:#7ce6d0; color:#073f43; }
+.wa .wa-R, .wa .wa-bar { background:#ff968a; color:#5f1025; }
+.wa .wa-tally>div {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:.42em .92em; border-radius:.88em; font-size:1.04em; font-weight:730;
+}
+.wa .wa-tally b { font-size:1.78em; line-height:1.15; }
+.wa .wa-content .wa-total { font-size:.98em; text-align:center; margin-top:-.33em; }
+.wa .wa-trail { display:flex; gap:.32em; }
+.wa .wa-trail b {
+  display:grid; place-items:center; width:1.78em; aspect-ratio:1; border-radius:50%;
+}
+.wa .wa-guesses { display:flex; gap:.4em; }
+.wa .wa-guesses button { flex:auto; padding-inline:.38em; font-weight:760; }
+.wa .wa-guesses button[aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--accent); }
+.wa .wa-tools {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-top:.56em; color:var(--dim); font-size:max(15px,.93em);
+}
+.wa .wa-tools label { display:flex; gap:.46em; align-items:center; min-height:44px; cursor:pointer; }
+.wa .wa-tools input { width:1.4em; height:1.4em; margin:0; accent-color:var(--teal); }
+.wa .wa-tools button { background:none; border-color:transparent; padding-inline:.35em; }
+.wa .wa-comparison { display:grid; gap:.65em; }
+.wa .wa-comparison p { font-size:.93em; margin-bottom:.2em; }
+.wa .wa-bar { height:.76em; border-radius:.23em; overflow:hidden; }
+.wa .wa-bar i { display:block; height:100%; }
+.wa .wa-labels { display:flex; justify-content:space-between; margin-top:.12em; }
+.wa dialog { padding:1.3em; gap:1.1em; width:min(95vw,26em); }
+@media (min-width:1750px) and (min-height:970px) {
+  .wa .wa-layout { font-size:clamp(23px,min(1.42vw,2.45vh),72px); }
+}
+@media (min-width:900px) {
+  .wa .wa-content { gap:.55em; }
+  .wa .wa-content h2 { font-size:2em; }
+  .wa .wa-content h2:first-child:last-of-type { font-size:2.2em; }
+  .wa .wa-tools { margin-top:.28em; }
+}
+@media (max-width:899px) {
+  .wa .wa-layout {
+    display:flex; flex-direction:column; justify-content:safe center;
+    padding:.55em max(10px,4vw) 1em; gap:.5em;
+  }
+  .wa .wa-figure { width:min(100%,max(250px,51cqh)); flex:none; }
+  .wa:has(.wa-kicker, .wa-comparison) .wa-figure { width:min(100%,max(232px,37cqh)); }
+  .wa .wa-content { gap:.48em; }
+  .wa .wa-content h2 { font-size:1.7em; }
+  .wa .wa-content > .primary { font-size:1.16em; }
+  .wa .wa-content p { font-size:1em; }
+  .wa .wa-tools { margin-top:.25em; }
+}
+@media (max-width:389px) {
+  .wa .wa-layout { padding-inline:10px; }
+  .wa .wa-tools, .wa .wa-pair, .wa .wa-guesses { font-size:14px; }
+  .wa .wa-tally>div { padding:.3em .65em; }
+  .wa .wa-trail b { font-size:.86em; }
+}

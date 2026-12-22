@@ -1,0 +1,186 @@
+.wr {
+  background: radial-gradient(ellipse at 32% 50%, #27857924, transparent 63%);
+  font-size: clamp(16px, min(1.48vw, 2.5dvh), 56px);
+  --wr-gap: clamp(10px, 1.65dvh, 1em);
+}
+.wr .wr-layout {
+  margin: auto;
+  width: min(100%, 96em);
+  min-height: 100%;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 33vw, 25em);
+  gap: var(--gap);
+  padding: .8em var(--gap);
+}
+.wr .wr-table {
+  min-width: 0;
+  display: grid;
+  gap: .55em;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wr .wr-strip, .wr #wr-progress, .wr #wr-math, .wr .wr-equation, .wr .wr-equation > div,
+.wr .wr-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wr .wr-strip { gap: 1.15em; }
+.wr .wr-strip strong { font-size: 1.2em; }
+.wr #wr-progress { gap: .4em; }
+.wr #wr-progress span {
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  color: var(--dim);
+  font-weight: 780;
+}
+.wr #wr-progress .current { color: var(--accent); border: .12em solid; }
+.wr #wr-progress .first { color: #0c3025; background: #87e5cf; }
+.wr #wr-progress .corrected { color: #102037; background: #84caff; }
+.wr #wr-progress .shown { color: var(--accent); border-color: currentColor; }
+.wr #wr-board {
+  width: 100%;
+  aspect-ratio: 15.1 / 9.72;
+  max-height: max(235px, 100dvh - 16.4em);
+  filter: drop-shadow(0 .55em .65em #02080744);
+}
+.wr #wr-math {
+  min-height: 3.65em;
+  font-size: 1.3em;
+  font-weight: 680;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.25;
+}
+.wr .wr-equation {
+  gap: .4em;
+  flex-wrap: wrap;
+  font-size: min(3.55vw, 5.85dvh);
+  line-height: 1;
+}
+.wr .wr-equation > div { gap: .34em; }
+.wr .wr-equation b {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.65em;
+  padding: .29em .15em;
+  border-radius: .31em;
+  background: var(--die);
+  color: #101d31;
+  font-weight: 830;
+  box-shadow: inset 0 -.06em #11223b25;
+}
+.wr .wr-equation i { font-style: normal; font-weight: 800; }
+.wr .wr-equation strong { white-space: nowrap; color: var(--accent); }
+.wr .wr-equation[data-size="4"] { font-size: min(3vw, 5dvh); }
+.wr .wr-equation:is([data-size="5"], [data-size="6"]) { font-size: min(2.18vw, 4.1dvh); }
+.wr .wr-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 1.35em;
+  box-shadow: 0 1em 2em #02040e16;
+  padding: 1.2em;
+  min-width: 0;
+}
+.wr .wr-panel, .wr .wr-panel > div { display: grid; gap: var(--wr-gap); }
+.wr .wr-panel > div { min-width: 0; }
+.wr .wr-panel .wr-tools { grid-auto-flow: column; align-items: center; }
+.wr #wr-reveal { font-size: .94em; padding-inline: .5em; }
+.wr .wr-panel h2 { font-size: 1.52em; text-wrap: balance; }
+.wr .wr-modes, .wr .wr-pickers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45em; }
+.wr .wr-modes button { flex-direction: column; padding: .55em .1em; gap: .25em; font-size: .95em; }
+.wr .wr-modes b { font-size: 1.75em; line-height: 1; }
+.wr .wr-pickers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85em; }
+.wr .wr-pickers label { font-weight: 700; }
+.wr .wr-pickers select { margin-top: .32em; font-size: 1.08em; }
+.wr .wr-pickers select:disabled { opacity: .48; }
+.wr .wr-toggle { justify-content: start; gap: .62em; min-height: max(44px, 2.55em); cursor: pointer; }
+.wr .wr-toggle input { width: 1.36em; height: 1.36em; margin: 0; font: inherit; accent-color: var(--teal); cursor: pointer; }
+.wr #wr-summary { color: var(--dim); font-size: .95em; text-wrap: pretty; }
+.wr .wr-panel button.primary { font-size: 1.24em; font-weight: 790; border-radius: .58em; min-height: max(48px, 2.55em); }
+.wr #wr-change {
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  font-size: max(.92em, 15px);
+  min-height: max(44px, 2.3em);
+}
+.wr #wr-warning, .wr #wr-failure, .wr #wr-error { color: var(--accent); }
+.wr #wr-input {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  font-size: 2em;
+  line-height: 1;
+  font-weight: 770;
+  text-align: center;
+  color: var(--ink);
+  background: var(--bg);
+  border: .06em solid var(--teal);
+  border-radius: .4em;
+  padding: .23em;
+}
+.wr #wr-hint, .wr #wr-working { text-wrap: pretty; }
+.wr #wr-hint { color: var(--accent); }
+.wr #wr-timeline { accent-color: var(--teal); height: 1em; }
+.wr #wr-score {
+  border-top: 1px solid var(--line);
+  padding-top: .78em;
+  display: grid;
+  gap: .2em;
+  text-align: center;
+}
+.wr #wr-score strong { font-size: 1.17em; color: var(--teal); }
+.wr .studio-pad { --pad-key-height: max(48px, 2.1em); --pad-gap: .42em; }
+.wr .studio-pad > button[type="button"] { font-size: 1.35em; border-radius: .48em; }
+@media (min-width: 900px) and (max-height: 800px) {
+  .wr { --wr-gap: .53em; }
+  .wr .wr-panel { padding: .95em; }
+  .wr #wr-task { gap: .48em; }
+}
+@media (max-width: 899px) {
+  .wr .wr-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .42em;
+    justify-items: center;
+    align-content: center;
+    padding-block: .6em;
+  }
+  .wr .wr-table { width: min(100%, 52dvh); gap: .36em; }
+  .wr .wr-panel { width: min(100%, 30em); padding: .88em; }
+  .wr #wr-board { max-height: max(138px, min(29dvh, 100dvh - 36em)); }
+  .wr .wr-equation { font-size: clamp(23px, 7.3vw, 35px); }
+  .wr .wr-equation[data-size="4"] { font-size: min(5.5vw, 30px); }
+  .wr .wr-equation:is([data-size="5"], [data-size="6"]) { font-size: min(4.5vw, 23px); }
+  .wr #wr-math { font-size: 1.08em; min-height: 3em; }
+  .wr #wr-task { gap: .44em; }
+  .wr #wr-input { font-size: 1.8em; }
+}
+@media (max-width: 520px), (max-width: 899px) and (max-height: 760px) {
+  .wr { --wr-gap: .42em; }
+  .wr .wr-strip { font-size: .91em; gap: .6em; }
+  .wr #wr-progress { gap: .32em; }
+  .wr .wr-panel { padding: .75em; }
+  .wr .wr-panel h2 { font-size: 1.32em; }
+  .wr .wr-modes button { font-size: .87em; }
+  .wr .wr-table { width: 100%; }
+  .wr .studio-pad { --pad-gap: .32em; }
+  .wr #wr-board { max-height: max(120px, min(25dvh, 100dvh - 39em)); }
+  .wr:has(#wr-task:not([hidden]) #wr-hint:not([hidden])) #wr-board {
+    max-height: max(115px, min(20dvh, 100dvh - 42em));
+  }
+  .wr .wr-panel .wr-tools button { padding-inline: .25em; font-size: .9em; }
+  .wr #wr-change { min-height: 44px; }
+}
+@media (max-width: 360px) {
+  .wr .wr-strip { font-size: .82em; }
+  .wr #wr-progress { gap: .16em; }
+  .wr .wr-panel { padding: .55em; }
+  .wr .wr-table { gap: .22em; }
+}

@@ -138,6 +138,27 @@
                 <input id="ss-reminder" class="ui-field" type="number" min="0" max="179" step="1" value="27" inputmode="numeric" aria-describedby="ss-reminder-help">
                 <p id="ss-reminder-help" class="ss-help">0 schaltet die Erinnerung aus.</p>
               </div>
+              <fieldset id="ss-reminder-options" class="ss-reminder-options">
+                <legend>Signal zur Erinnerung</legend>
+                <div class="ui-controls">
+                  <label class="ss-checkbox">
+                    <input id="ss-reminder-sound" type="checkbox" checked>
+                    Jingle
+                  </label>
+                  <label class="ss-checkbox">
+                    <input id="ss-reminder-confetti" type="checkbox" checked>
+                    Konfetti
+                  </label>
+                  <button type="button" class="ui-button ui-button--secondary" id="ss-reminder-preview" aria-controls="ss-reminder-sample">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path fill="currentColor" d="M4 2v14l12-7Z"/></svg>
+                    Erinnerung testen
+                  </button>
+                </div>
+                <div id="ss-reminder-sample" class="ss-reminder-sample" role="status" hidden>
+                  <div class="ss-reminder-note"></div>
+                  <span>Beispiel · Wir lassen einander ausreden.</span>
+                </div>
+              </fieldset>
             </div>
           </section>
 
@@ -184,6 +205,14 @@
       </section>
     </template>
 
+    <template id="ss-reminder-template">
+      <svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 5V3M7 29c4-5 3-9 4-14a9.2 9.2 0 0 1 18 0c1 5 0 9 4 14ZM16 33a4.5 4.5 0 0 0 8 0"/>
+        <path d="M3 16q0-6 5-10M37 16q0-6-5-10"/>
+      </svg>
+      <strong>Denkt an unser gemeinsames Ziel!</strong>
+    </template>
+
     <template id="ss-show-template">
       <section class="ss-stage" aria-labelledby="ss-stage-title">
         <div class="ss-stage-toolbar">
@@ -192,9 +221,9 @@
         <div class="ss-stage-center">
           <div class="ss-stage-star" aria-hidden="true">★</div>
           <h2 id="ss-stage-title" tabindex="-1">Die Runde ist bereit</h2>
+          <div id="ss-reminder-note" class="ss-reminder-note" role="status" hidden></div>
           <p id="ss-stage-task" class="ss-stage-task"></p>
           <div id="ss-time" class="ui-timer ss-clock" role="timer" aria-label="Verbleibende Zeit" aria-live="off" hidden></div>
-          <p id="ss-reminder-note" class="ss-reminder-note" role="status" hidden>Erinnerung an das gemeinsame Ziel.</p>
           <div class="ui-controls ss-stage-actions">
             <button type="button" id="ss-start" class="ui-button">Runde starten</button>
             <button type="button" id="ss-pause" class="ui-button ui-button--secondary" hidden>Pause</button>

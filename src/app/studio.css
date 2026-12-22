@@ -235,6 +235,11 @@
   --accent: #90521c;
 }
 
+.game-card--wuerfeltisch {
+  --tint: #ffe4e1;
+  --accent: #983434;
+}
+
 .game-card--blackbox {
   --tint: #e3e5ff;
   --accent: #493b96;
@@ -369,17 +374,17 @@
 
 @media (min-width: 72rem) {
   .game-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .studio-tools .game-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  :is(.studio-tools, .studio-experiments) .game-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .game-card {
     grid-template-columns: auto minmax(0, 1fr);
     align-content: start;
     gap: .55rem;
     padding: 1rem;
   }
-  .studio-tools .game-card > div { display: contents; }
-  .studio-tools .game-card p { grid-column: 1 / -1; margin: 0; }
-  :is(.studio-main nav, .studio-experiments) .game-card { align-items: center; column-gap: .9rem; }
-  :is(.studio-main nav, .studio-experiments) .game-card p { margin-top: .25rem; }
+  :is(.studio-tools, .studio-experiments) .game-card > div { display: contents; }
+  :is(.studio-tools, .studio-experiments) .game-card p { grid-column: 1 / -1; margin: 0; }
+  .studio-main nav .game-card { align-items: center; column-gap: .9rem; }
+  .studio-main nav .game-card p { margin-top: .25rem; }
   .game-arrow { display: none; }
   .game-icon { inline-size: clamp(3rem, 4vw, 3.75rem); }
   .game-card h2, .game-card h3 { font-size: 1.15rem; align-self: center; }
@@ -450,5 +455,5 @@
     margin-bottom: .45rem;
   }
   .game-card { padding: .5rem .75rem; }
-  .studio-tools .game-card { row-gap: .35rem; }
+  :is(.studio-tools, .studio-experiments) .game-card { row-gap: .35rem; }
 }

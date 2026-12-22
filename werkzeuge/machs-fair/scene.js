@@ -1,17 +1,24 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { illustration, slot } from './art.js';
-import { GATE, sectors, split, teams, team, symbolAtAngle } from './model.js';
+import { illustration, slot, dialRadius } from './art.js';
+import { GATE, sectors, split, teams, team, fieldAtAngle } from './model.js';
 
 const TAU = Math.PI * 2;
 const width = 800, height = 608;
+const symbolRadius=146, soloScale=1.3, soloCenter=292;
+// In der quadratischen Vorderansicht liegt eine Tastaturtaste auf jedem Symbol.
+export function fieldPosition(index,n) {
+  const radius=100*symbolRadius*soloScale/height;
+  const angle=TAU*index/n;
+  return [50+radius*Math.sin(angle),100*soloCenter/height-radius*Math.cos(angle)];
+}
 const clamp = t => Math.max(0, Math.min(1, t));
 const ease = t => (t = clamp(t), t*t*(3-2*t));
 const trayX = { A: 118, B: 682 };
 
 // Alle Maße in der senkrechten Frontebene. z bezeichnet den Abstand nach vorn.
 // Auch ohne Grafikbeschleunigung kommen Winkel, Treffer und Weiche aus dieser Pose.
-function pose({ wheel, rule, run, snap, points, showBins, sortProgress, side, solo }) {
+function pose({ wheel, rule, run, snap, points, showBins, sortProgress, side, solo, marks }) {
   const parts = [];
   const add = (name,x,y,z,angle=0,scale=1,body=null) => {
     parts.push({name,x,y,z,angle,scale,body});
@@ -40,64 +47,61 @@ function pose({ wheel, rule, run, snap, points, showBins, sortProgress, side, so
         const [dx,dy] = slot(bins[target].length, size);
         const travelX = ease(travel);
         const x = 400 + (trayX[target]+dx-400)*travelX;
-        const y = 377 + 99*press + (449+dy-476)*travelX + 41*Math.sin(Math.PI*travel);
-        flying = { x, y, z: 47 + press*52 + 6*travel, symbol, scale: .93 - .46*travelX };
+        const y = 382 + 94*press + (449+dy-476)*travelX + 41*Math.sin(Math.PI*travel);
+        flying = { x, y, z: 47 + press*52 + 6*travel, symbol, scale: .93 - .56*travelX };
       }
     }
   } else if (showBins) {
     bins = split(rule,sectors(wheel),wheel);
   }
-  const lever = !run && showBins ? Math.sin(Math.PI * Math.min(1,sortProgress * 2)) : 0;
-  if (!solo) {
-    add('stand',400,314,0);
+  const landed = {A:0,B:0};
+  if (run && !solo) {
     for (const t of teams) {
       const dir = t === 'A' ? -1 : 1;
-      add('rail:'+t,400+dir*117,519,63,dir*.09,1,'beam');
-      add('rail:'+t,400+dir*117,568,63,dir*.09,1,'beam');
+      add('rail',400+dir*117,531,63,dir*.09,1,'beam');
     }
   }
   add('rim',400,236,29,0,1,'rim');
-  const owners=rule===null ? '' : wheel.map(s=>team(rule,s)).join('');
-  add('wheel:'+n+':'+owners,400,236,38,rotation,1,'dial');
+  // Das Rad kennt nur die Symbole. Erst beim Verteilen zählt die Teamregel.
+  add('wheel:'+n,400,236,38,rotation,1,'dial');
   for (let i=0; i<n; i++) {
     const angle = rotation + i*arc;
-    const x = 400+Math.sin(angle)*141, y = 236-Math.cos(angle)*141;
-    const symbol = wheel[i];
-    const tag = rule === null ? 'num:'+(i+1) : 'owner:'+team(rule,symbol);
-    add(tag,400+Math.sin(angle)*90,236-Math.cos(angle)*90,40);
-    add('symbol:'+symbol,x,y,43);
+    const x=400+Math.sin(angle)*symbolRadius, y=236-Math.cos(angle)*symbolRadius;
+    const symbol=wheel[i];
+    const mark=marks?.get(i);
+    add('symbol:'+symbol+(mark ? ':'+mark : ''),x,y,43,0,n===10?1.13:1);
+    if (mark) add('tick',400+Math.sin(angle)*89,236-Math.cos(angle)*89,43);
     if (!solo && !run && showBins) {
-      const t = team(rule,symbol);
-      const [dx,dy] = slot(bins[t].indexOf(i),size);
-      const p = clamp((sortProgress-i*.059)/.35);
-      const toGate = ease(p/.57);
-      const toTray = ease((p-.57)/.43);
-      const u = x+(400-x)*toGate + (trayX[t]+dx-400)*toTray;
-      const v = y+(476-y)*toGate + (449+dy-476)*toTray + 36*Math.sin(Math.PI*toTray);
-      if (p>.57 && p<1) opening = (t==='A'?-1:1)*.52*Math.sin(Math.PI*toTray);
-      if (p>0) add('coin:'+symbol,u,v,44+60*ease(p*7),0,1-(n===10?.53:.38)*toTray,'coin');
+      const t=team(rule,symbol);
+      // Ein Feld nach dem anderen. Erst am Ziel wird die Marke gezählt.
+      const p=clamp(sortProgress*n-i);
+      if (p===1) landed[t]++;
+      else if (p>0) {
+        const [dx,dy]=slot(bins[t].indexOf(i),size);
+        const u=x+(trayX[t]+dx-x)*ease(p);
+        const v=y+(449+dy-y)*ease(p)-36*Math.sin(Math.PI*p);
+        add('coin:'+symbol,u,v,104,0,1-.63*ease(p),'coin');
+      }
     }
   }
-  add('hub',400,236,60-12*lever,lever*.5,.92-.09*lever,'hub');
+  add('hub',400,236,60,0,1,'hub');
   if (solo) {
-    add('pointer',400,438,58,0,1.35);
+    add('pointer',400,450,58,0,1.16);
     for (const p of parts) {
-      p.x = 400 + (p.x-400)*1.25;
-      p.y = 297 + (p.y-236)*1.25;
-      p.scale *= 1.25;
+      p.x = 400 + (p.x-400)*soloScale;
+      p.y = soloCenter + (p.y-236)*soloScale;
+      p.scale *= soloScale;
     }
     return {parts, side, solo};
   }
-  add('pointer',400,428,58);
-  add('gate',400,514,88,opening,1,'gate');
-  add('hinge',400,548,89,opening,1,'hinge');
+  if (run) {
+    add('pointer',400,441,58);
+    add('gate',400,514,88,opening,1,'gate');
+    add('hinge',400,548,89,opening,1,'hinge');
+  }
   for (const t of teams) {
-    const count = run || showBins && sortProgress === 1 ? bins[t].length : '–';
+    const count=run ? bins[t].length : landed[t];
     add('tray:'+t+':'+count+':'+size,trayX[t],449,76,0,1,'tray');
-    if (run) bins[t].forEach((id,i)=>{
-      const [dx,dy]=slot(i,size);
-      add('coin:'+wheel[id],trayX[t]+dx,449+dy,87,0,.47,'coin');
-    });
   }
   if (flying) add('coin:'+flying.symbol,flying.x,flying.y,flying.z,0,flying.scale,'coin');
   return { parts, side };
@@ -106,10 +110,10 @@ function pose({ wheel, rule, run, snap, points, showBins, sortProgress, side, so
 // Die massiven Teile hinter den bedruckten Stirnflächen sind auch im
 // schrägen Blick sichtbar. Die Achse der Weiche dreht sich um ihren Lagerbolzen.
 const bodies = {
-  rim: [223, 25, '#b27131'], dial: [195, 10, '#263059'], hub: [61, 22, '#df9747'],
-  hinge: [21, 24, '#e99e38'], coin: [31, 8, '#d99436'],
-  tray: [207,231,51,17,'#274c69'], gate: [90,16,38,5,'#ffb93d'],
-  beam: [179,19,31,6,'#204966'],
+  rim: [215,25,'#253b55'], dial: [dialRadius,10,'#263059'], hub: [28,22,'#647892'],
+  hinge: [17,24,'#74829d'], coin: [30,8,'#71859f'],
+  tray: [202,200,40,17,'#274c69'], gate: [90,16,38,5,'#ffb93d'],
+  beam: [179,11,22,5,'#204966'],
 };
 
 function spatial(canvas, gl, getArt) {
@@ -147,16 +151,6 @@ function spatial(canvas, gl, getArt) {
     }
     return solids.get(id);
   }
-  // Motor, Lager und Führungsschacht liegen hinter der beweglichen Marke.
-  function axle(x,y,z,length,radius,tilt) {
-    const rod = new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,length,24),
-      new THREE.MeshStandardMaterial({ color:0xb6dfed,metalness:.72,roughness:.28 }));
-    rod.position.set(x-400,304-y,z-45);
-    rod.rotation.z = tilt;
-    rig.add(rod);
-    return rod;
-  }
-  const arms = [axle(400,531,65,41,9,0),axle(361,478,61,72,5,0),axle(439,478,61,72,5,0)];
   const ray = new THREE.Raycaster();
   let dial;
   camera.position.z = 1000;
@@ -165,10 +159,9 @@ function spatial(canvas, gl, getArt) {
     dialPoint(x,y) {
       ray.setFromCamera({x:x/400-1,y:1-y/304},camera);
       const uv=ray.intersectObject(dial,false)[0]?.uv;
-      return uv && [(uv.x-.5)*394,(.5-uv.y)*394];
+      return uv && [(uv.x-.5)*2*dialRadius,(.5-uv.y)*2*dialRadius];
     },
-    draw({parts,side,solo}) {
-      for (const arm of arms) arm.visible=!solo;
+    draw({parts,side}) {
       rig.rotation.y = side * -.57;
       rig.rotation.x = side * .13;
       for(let i=0;i<Math.max(nodes.length,parts.length);i++) {
@@ -203,7 +196,7 @@ function spatial(canvas, gl, getArt) {
     dispose() {
       plane.dispose();
       for(const m of surfaces.values()) { m.map.dispose(); m.dispose(); }
-      for(const o of [...solids.values(), ...arms]) { o.geometry.dispose(); o.material.dispose(); }
+      for(const o of solids.values()) { o.geometry.dispose(); o.material.dispose(); }
       renderer.dispose();
     }
   };
@@ -294,8 +287,8 @@ export function createScene(host, onLoss) {
       const point=renderer.dialPoint(x,y,last);
       if (!point) return null;
       const distance=Math.hypot(...point);
-      if (distance<60 || distance>193) return null;
-      return symbolAtAngle(wheel,Math.atan2(point[0],-point[1]));
+      if (distance<29 || distance>dialRadius) return null;
+      return fieldAtAngle(wheel,Math.atan2(point[0],-point[1]));
     },
     draw(state) {
       last=pose(state);

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Würfeltisch · Mathe Game Studio</title>
+  </head>
+  <body>
+    <header>
+      <a data-studio-home="icon" hidden></a>
+      <h1 id="modeTitle">Würfeltisch</h1>
+      <button id="chooseMode" aria-haspopup="dialog" aria-label="Modus wählen" title="Modus wählen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><path d="M17.5 3 22 10h-9zM3 17.5h7m-3.5-3.5v7"/><circle cx="17.5" cy="17.5" r="3.5"/></svg>
+        <span>Modus wählen</span><strong>Würfeltisch</strong>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <studio-clock></studio-clock>
+      <button id="theme" class="icon" aria-label="Helle Ansicht" title="Helle Ansicht">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+      <button id="full" class="icon" aria-label="Vollbild" title="Vollbild">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg>
+      </button>
+    </header>
+    <main id="freeTable">
+      <section id="stage" aria-label="Wurffläche und Ergebnis">
+        <button id="board" aria-label="Auf dem Tisch würfeln">
+          <span id="scene" aria-hidden="true"></span>
+        </button>
+        <div id="readout">
+          <p id="hint">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11a5 5 0 1 1 8 0M10 15V8a1.5 1.5 0 0 1 3 0v5l.5-1a1.6 1.6 0 0 1 2.8 1 1.6 1.6 0 0 1 2.8.8c1.8-1.1 3 .3 2.6 2l-1.4 5A1.5 1.5 0 0 1 19 22h-8l-5-6c-1-1.4.4-3 2-2z"/></svg>
+            Tippe oder wische über den Tisch.
+          </p>
+          <div id="outcome" hidden></div>
+          <div id="transport" hidden>
+            <div>
+              <span id="playing"></span>
+              <progress id="timeline" aria-label="Wurfverlauf"></progress>
+            </div>
+            <button id="step" hidden>Schritt</button>
+            <button id="finish">Zum Ende</button>
+          </div>
+        </div>
+      </section>
+      <section id="controls" aria-label="Würfel und Aktionen">
+        <div class="picker">
+          <button id="minus" class="icon" aria-label="Letzten Würfel entfernen" title="Letzten Würfel entfernen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+          </button>
+          <div id="selection"></div>
+          <button id="plus" class="icon" aria-label="Würfel hinzufügen" title="Würfel hinzufügen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+          </button>
+        </div>
+        <p id="bias" hidden></p>
+        <p id="tetra" hidden>Beim W4 zählt die obere Spitze.</p>
+        <button id="edit" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>
+          Würfel ändern
+        </button>
+        <button id="roll" class="primary">
+          <svg viewBox="0 0 24 24" aria-hidden="true" id="rollIcon">
+            <g transform="rotate(-16 12 12)"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/>
+              <path d="M8 8h.1m3.9 4h.1m3.9 4h.1" stroke-width="3"/>
+            </g>
+          </svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" id="pauseIcon" hidden><path d="M8 5v14m8-14v14" stroke-width="4"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" id="playIcon" hidden><path d="M6 4v16l13-8z" fill="currentColor"/></svg>
+          <span>Würfeln</span>
+        </button>
+        <div class="motion">
+          <label><input id="quiet" type="checkbox">Ohne Bewegung</label>
+          <button id="replay" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 .8 6"/></svg>
+            Wiederholen
+          </button>
+        </div>
+        <button id="stats" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8" stroke-width="2.4"/></svg>
+          Auswertung <span id="count"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+      </section>
+    </main>
+    <div role="status" id="status" class="ui-visually-hidden"></div>
+    <dialog id="modes" aria-labelledby="modeQuestion">
+      <div class="top">
+        <h2 id="modeQuestion">Modus wählen</h2>
+        <button class="icon close" aria-label="Schließen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14m0-14L5 19"/></svg>
+        </button>
+      </div>
+      <div class="scroll" id="modeList">
+        <button data-mode="frei" aria-label="Freies Würfeln" aria-current="true">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="6"/><path d="M10 10h.2M22 10h.2M16 16h.2M10 22h.2M22 22h.2" stroke-width="4"/></svg>
+          <span>Freies Würfeln<small>Würfel wählen, werfen und auswerten</small></span>
+        </button>
+        <button data-mode="rechnen" aria-label="Würfelrechnen">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9h12M9 3v12m9 3 10 10m0-10L18 28" stroke-width="3.4"/></svg>
+          <span>Würfelrechnen<small>Würfle und bilde Summe oder Produkt.</small></span>
+        </button>
+        <button data-mode="verlauf" aria-label="Sechsen untersuchen">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 4v23h24M5 8l5 8 4-6 4 9 5-4 5 2"/><path d="M5 21h23" stroke-dasharray="2 4"/></svg>
+          <span>Sechsen untersuchen<small>Wie oft fällt die 6 beim fairen und beim gezinkten Würfel?</small></span>
+        </button>
+        <button data-mode="muenze" aria-label="Münzwurf">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="16" r="9" stroke-width="1"/><path d="M20 11a5.6 6.2 0 1 0 0 10M10 14h8m-8 4h7"/></svg>
+          <span>Münzwurf<small>Wirf eine 1-Euro-Münze. Adler oder Zahl?</small></span>
+        </button>
+        <button data-mode="automat" aria-label="50:50-Maschine">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="9" r="6"/><path d="M8 11H4v9l2 2-4 4 4 4 8-8h4l8 8 4-4-4-4 2-2v-9h-4M4 16h24M5 23l4 4m14 0 4-4"/></svg>
+          <span>50:50-Maschine<small>Wirf eine Münze ein. Links oder rechts?</small></span>
+        </button>
+      </div>
+    </dialog>
+    <dialog id="settings" aria-labelledby="editTitle">
+      <div class="top">
+        <h2 id="editTitle">Würfel ändern</h2>
+        <button class="icon close" aria-label="Schließen" autofocus>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14m0-14L5 19"/></svg>
+        </button>
+      </div>
+      <div class="scroll">
+        <div id="draft" role="group" aria-label="Würfel auswählen"></div>
+        <div class="row">
+          <h3 id="dieTitle"></h3>
+          <button id="remove">Entfernen</button>
+        </div>
+        <div id="shapes" role="group" aria-label="Würfelform"></div>
+        <label for="favorite">Gewichtung</label>
+        <select id="favorite"></select>
+        <p id="help"></p>
+        <p id="changeNote" hidden></p>
+      </div>
+      <div class="foot">
+        <button class="close">Abbrechen</button>
+        <button id="apply" class="primary">Übernehmen</button>
+      </div>
+    </dialog>
+    <dialog id="analysis" aria-labelledby="analysisTitle">
+      <div class="top">
+        <h2 id="analysisTitle">Auswertung</h2>
+        <span id="sample"></span>
+        <button class="icon close" aria-label="Schließen" autofocus>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14m0-14L5 19"/></svg>
+        </button>
+      </div>
+      <div class="batch">
+        <div id="startBatch">
+          <button data-series="10">+10 Würfe</button>
+          <button data-series="50">+50 Würfe</button>
+          <button id="reset">Zurücksetzen</button>
+        </div>
+        <div id="runBatch" hidden>
+          <span id="progress"></span>
+          <button id="stop">Serie stoppen</button>
+        </div>
+      </div>
+      <div class="row tabs">
+        <select id="distribution" aria-label="Verteilung auswählen"></select>
+        <button id="history" aria-pressed="false">Protokoll</button>
+      </div>
+      <div class="scroll" tabindex="0" aria-label="Ergebnistabelle" role="region">
+        <p id="weighted" hidden></p>
+        <div id="chart">
+          <p id="question"></p>
+          <p id="legend">Volle Breite = 100 %. Der Strich zeigt die Chance bei fairen, unabhängigen Würfeln.</p>
+          <table>
+            <thead>
+              <tr><th id="variable">Zahl</th><th>Anzahl</th><th>Anteil</th><th>Fairer Vergleich</th></tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div id="log" hidden>
+          <p>Bei Schräglage oder gestapelten Würfeln wird automatisch neu gewürfelt.</p>
+          <div class="row">
+            <button id="newer">Neuere</button>
+            <span id="range"></span>
+            <button id="older">Ältere</button>
+          </div>
+          <table id="records"></table>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="confirm" aria-labelledby="confirmTitle">
+      <h2 id="confirmTitle"></h2>
+      <p id="explain"></p>
+      <div class="foot">
+        <button class="close" autofocus>Abbrechen</button>
+        <button id="agree" class="primary"></button>
+      </div>
+    </dialog>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

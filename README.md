@@ -13,15 +13,20 @@ Mathe-Spiele, Experimente und Werkzeuge für die ganze Klasse, besonders für di
 3. Sammle zwei Vorschläge in ganzen Grad. Gib einen davon über die Zifferntasten auf dem Bildschirm ein und tippe auf **Prüfen**.
 4. Vergleicht beide Vorschläge mit der Lösung. Wer lag näher dran? Mit **Neue Aufgabe** geht es weiter.
 
-## Drei Experimente zum Mitdenken
+## Experimente zum Mitdenken
 
 Lass alle erst einen Tipp abgeben. Ein Kind zeigt am Bild, wie es darauf kommt. Probiert es gemeinsam aus und vergleicht den Tipp mit dem Ergebnis.
 
 | Frage an die Klasse | Direkt ausprobieren |
 |---|---|
-| Jedes Team hat zwei Symbole auf dem Glücksrad. Haben beide die gleiche Chance auf einen Punkt? | [Mach’s fair!](https://fishersteve.github.io/MatheGameStudio/werkzeuge/machs-fair/index.html) |
+| Was ist wahrscheinlicher, die 1 oder die 6? Und wenn eine Zahl auf mehreren Feldern steht? | [Mach’s fair!](https://fishersteve.github.io/MatheGameStudio/werkzeuge/machs-fair/index.html) |
+| Wie oft fällt eine Sechs? Vergleicht einen fairen mit einem gezinkten Würfel. | [Würfeltisch](https://fishersteve.github.io/MatheGameStudio/werkzeuge/wuerfeltisch/index.html) |
 | Die Türme sind gerade gleich hoch. Wie viele Würfel hat jeder Turm, wenn er so weiterwächst? | [Mathe-Blackbox](https://fishersteve.github.io/MatheGameStudio/werkzeuge/blackbox/index.html) |
-| Wir machen das Gehege vorne einen Meter kürzer und verwenden alle Zaunstücke wieder. Bleibt innen gleich viel Platz? | [Flächenbaumeister](https://fishersteve.github.io/MatheGameStudio/werkzeuge/flaechenbaumeister/index.html) |
+| Wir bauen das Rechteck mit allen 24 Metern Zaun um. Vorne und hinten wird es je einen Meter kürzer. Bleibt innen gleich viel Platz? | [Flächenbaumeister](https://fishersteve.github.io/MatheGameStudio/werkzeuge/flaechenbaumeister/index.html) |
+
+**Mach’s fair!** beginnt mit einem Laplace-Experiment. Markiert am Zahlenrad alle geraden Zahlen, bestimmt ihre Chance und probiert zehn Drehungen aus. Mit **Zum Symbolrad** könnt ihr jederzeit zur Teamfrage wechseln. Jedes Team hat zwei Symbole. Ist das fair? Lasst die Klasse die passenden Symbole einfärben, bevor ihr die Felder zählt.
+
+**Am Würfeltisch** könnt ihr sofort würfeln. Wählt oben **Modus wählen → Sechsen untersuchen**, um zwei Wurfserien mit der Chance von 1/6 zu vergleichen. Im selben Menü findet ihr **Würfelrechnen** mit Summen und Produkten, den **Münzwurf** und die **50:50-Maschine**.
 
 ## Was möchtest du heute spielen?
 
@@ -53,7 +58,7 @@ Tippe auf einen Spielnamen, um direkt zu starten. Das **Haus** oben im Spiel fü
 - **[Spielvorlagen](https://fishersteve.github.io/MatheGameStudio/vorlagen/index.html)** – Suche eine passende Aufgabe oder ein Fragenpaket und wähle **Im Spiel öffnen**. Eigene Fragen kannst du für [Jeopardy](https://fishersteve.github.io/MatheGameStudio/spiele/mathe-jeopardy/erstellen/index.html) oder [Quizduell](https://fishersteve.github.io/MatheGameStudio/spiele/quizduell-olymp/erstellen/index.html) vorbereiten.
 - **[Materialcenter](https://fishersteve.github.io/MatheGameStudio/material/index.html)** – Drucke Bingo-Karten oder ein Bruch-Memory für die nächste Stunde aus.
 - **[Glücksrad](https://fishersteve.github.io/MatheGameStudio/werkzeuge/gluecksrad/index.html)** – Lose eine Zahl oder einen Begriff aus. Mit **Ohne Zurücklegen** kommt jedes Los nur einmal dran.
-- **[Secret Student](https://fishersteve.github.io/MatheGameStudio/werkzeuge/secret-student/index.html)** – Vereinbart ein gemeinsames Ziel. Erreicht die geheim ausgewählte Person das Ziel, verdient die Klasse einen Stern.
+- **[Secret Student](https://fishersteve.github.io/MatheGameStudio/werkzeuge/secret-student/index.html)** – Vereinbart ein gemeinsames Ziel. Erreicht die geheim ausgewählte Person das Ziel, verdient die Klasse einen Stern. Unter **Aufgabe und Zeit → Erinnerung testen** kannst du vor der Stunde den Jingle und das Konfetti ausprobieren. Beides lässt sich einzeln abschalten.
 
 **Für die Fachschaft** gibt es ein eigenes [Jeopardy zum Kernlehrplan Mathematik für die Realschule in NRW](https://fishersteve.github.io/MatheGameStudio/spiele/mathe-jeopardy/index.html?paket=kernlehrplan-mathematik-rs-nrw) mit 25 Fragen, Erklärungen und Fundstellen.
 

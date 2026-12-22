@@ -43,7 +43,7 @@ button:disabled, .ui-button:disabled, select:disabled {
   opacity: .55;
   cursor: default;
 }
-.secondary, #sources button { border: 1.5px solid #b0bfbe; }
+.secondary { border: 1.5px solid #b0bfbe; }
 .secondary { background: white; }
 .quiet { color: var(--ui-action); padding-inline: .5rem; }
 .quiet:hover, .secondary:hover, #sources button:hover, .stepper button:hover { background: var(--ui-soft); }
@@ -69,6 +69,9 @@ h1 { font-size: clamp(1.5rem, 2.25vw, 2.2rem); font-weight: 810; gap: .72rem; }
 h1 svg { width: min(1.45em, 3rem); }
 .nav { gap: clamp(.6rem, 2vw, 2rem); }
 #back { color: var(--ui-muted); }
+@media (min-width: 48rem) {
+  .wheel-title { display: flex; gap: 1.2rem; align-items: center; }
+}
 
 .setup {
   display: grid;
@@ -87,8 +90,11 @@ h1 svg { width: min(1.45em, 3rem); }
 #sources {
   display: grid;
   grid-template-columns: 1fr .75fr 1.05fr 1.33fr;
-  gap: .45rem;
+  gap: .2rem;
   margin-top: .65rem;
+  background: var(--ui-paper);
+  border-radius: .8rem;
+  padding: .2rem;
 }
 #sources button { padding-inline: .35rem; border-radius: .7rem; }
 #sources [aria-pressed="true"], .mode:has(:checked) {
@@ -145,6 +151,7 @@ h1 svg { width: min(1.45em, 3rem); }
 #close, #done { margin-left: auto; }
 fieldset {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: .65rem;
   min-width: 0;
   border: 0;
@@ -154,11 +161,12 @@ fieldset {
 legend { margin-bottom: .85rem; padding: 0; }
 .mode {
   display: flex;
-  gap: .85rem;
+  gap: .55rem;
   align-items: center;
-  border: 1.5px solid #b0bfbe;
+  min-height: var(--touch);
+  justify-content: center;
   border-radius: var(--ui-control-radius);
-  padding: .8rem 1rem;
+  padding: .45rem;
   font-weight: 700;
 }
 input:is([type="radio"],[type="checkbox"]) {
@@ -183,25 +191,14 @@ input:is([type="radio"],[type="checkbox"]) {
 }
 .start:active { transform: translateY(2px); box-shadow: none; }
 .preview { text-align: center; position: relative; }
-.preview::before {
-  content: "";
-  position: absolute;
-  inset: -2% 0;
-  background: radial-gradient(circle, #2a6a6d35 1.1px, transparent 1.5px) 50% 50% / 20px 20px;
-  mask-image: radial-gradient(ellipse, black 44%, transparent 76%);
-  z-index: -1;
-}
-#preview-wheel { width: min(100%, max(58vh, 100vh - 15rem)); margin: auto; }
+#preview-wheel { width: min(100%, max(58vh, 100dvh - 11rem)); margin: auto; }
 #odds {
   display: inline-block;
-  margin-top: clamp(.55rem, 2vh, 1.75rem);
-  padding: .65rem 1.35rem;
-  border-radius: 2rem;
+  padding: .35rem;
   font-size: clamp(1rem, 1.5vw, 1.3rem);
-  color: #153f44;
+  color: var(--ui-muted);
   font-weight: 680;
   font-variant-numeric: tabular-nums;
-  background: #e0efea;
 }
 #preview-info { max-width: 30rem; margin-inline: auto; }
 
@@ -212,21 +209,20 @@ input:is([type="radio"],[type="checkbox"]) {
   color: #187168;
   user-select: none;
 }
-#disk, .gleams {
+#disk {
   width: 100%;
   display: block;
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-#disk { filter: drop-shadow(0 .9rem .7rem #15374226); }
 #rotor { stroke-linejoin: round; }
 #rotor text {
   fill: #102f39;
   font-weight: 780;
   font-variant-numeric: tabular-nums;
 }
-.selected { fill: #fffce9; stroke: #112e38; }
+.selected { fill: var(--gold); stroke: #112e38; }
 .hub {
   background: var(--rim);
   color: white;
@@ -291,7 +287,6 @@ input:is([type="radio"],[type="checkbox"]) {
   padding: .65rem var(--ui-gutter);
 }
 #board-wheel { width: min(100%, max(50vh, 100dvh - max(13rem, 24vh))); }
-#stage .gleams { color: #b6dfcf; }
 .readout { width: 100%; min-width: 0; text-align: center; overflow-wrap: anywhere; }
 #remaining {
   width: fit-content;
@@ -374,7 +369,7 @@ input:is([type="radio"],[type="checkbox"]) {
   .ui-panel { font-size: 1.14rem; }
   .mode small { font-size: 1.04rem; }
   #sources button, #import, .stepper button, #upper { min-height: 3.6rem; }
-  .mode { padding-block: 1.05rem; }
+  .mode { padding-block: .85rem; }
   .bar, #stage .bar select { font-size: clamp(1.15rem, 1.85vmin, 2.8rem); }
 }
 @media (max-width: 57rem) {
@@ -386,7 +381,7 @@ input:is([type="radio"],[type="checkbox"]) {
 @media (max-width: 50rem) and (orientation: portrait), (max-width: 40rem) {
   .setup { grid-template-columns: minmax(0, 1fr); max-width: 35rem; align-content: center; }
   .preview { grid-row: 1; }
-  #preview-wheel { width: clamp(10rem, 24vh, 18rem); }
+  #preview-wheel { width: clamp(11rem, 27vh, 19rem); }
   #odds { margin-top: .35rem; padding: .35rem 1rem; }
   #sources { grid-template-columns: 1fr .7fr 1fr 1.3fr; }
   .bar { gap: .45rem; }
@@ -411,13 +406,14 @@ input:is([type="radio"],[type="checkbox"]) {
   #help { gap: .25rem; padding-inline: .5rem; }
   .setup { gap: .55rem; padding-block: .65rem 1rem; }
   #top .row { padding-block: .45rem; }
-  #preview-wheel { width: clamp(10rem, 21dvh, 13rem); }
+  #preview-wheel { width: clamp(11rem, 23dvh, 14rem); }
   #odds { font-size: .95rem; padding: .2rem .75rem; }
   #sources { grid-template-columns: 1fr .7fr 1.05fr 1.35fr; gap: .25rem; margin-top: .25rem; }
   #sources button { font-size: .935rem; padding: .25rem .1rem; }
   .source-options, #import, fieldset, .start { margin-top: .75rem; }
   legend { margin-bottom: .6rem; }
-  .mode { padding: .65rem; }
+  fieldset { gap: .25rem; grid-template-columns: repeat(2, 1fr); }
+  fieldset .mode { font-size: .95rem; }
   .mode small { font-size: .88rem; }
   .source-options { gap: .4rem; }
   #upper { width: 3rem; }
@@ -458,9 +454,7 @@ input:is([type="radio"],[type="checkbox"]) {
     border-color: var(--ui-line);
   }
   :root[data-theme="dark"] .secondary,
-  :root[data-theme="dark"] .stepper,
-  :root[data-theme="dark"] .mode:not(:has(:checked)),
-  :root[data-theme="dark"] #sources [aria-pressed="false"] { border-color: var(--ui-field-line); }
+  :root[data-theme="dark"] .stepper { border-color: var(--ui-field-line); }
   :root[data-theme="dark"] .secondary,
   :root[data-theme="dark"] .motion option { background: var(--ui-surface); }
   :root[data-theme="dark"] .secondary:enabled:hover,
@@ -489,19 +483,10 @@ input:is([type="radio"],[type="checkbox"]) {
   }
   :root[data-theme="dark"] #motion:disabled { color: var(--ui-muted); }
 
-  :root[data-theme="dark"] #odds {
-    color: var(--ui-action);
-    background: var(--ui-soft);
-  }
-  :root[data-theme="dark"] .preview::before {
-    background-image: radial-gradient(circle, #9ce7c73b 1.1px, transparent 1.5px);
-  }
-  :root[data-theme="dark"] #wheel { color: var(--ui-action); }
-  :root[data-theme="dark"] #rotor [data-ticket] { stroke: var(--rim); }
   /* Bei einem einzigen Los füllt die Treffermarkierung das ganze Rad. */
   :root[data-theme="dark"] #rotor circle.selected { fill: var(--rim); stroke: var(--gold); }
   :root[data-theme="dark"] #rotor circle.selected ~ text { fill: var(--gold); }
-  /* Ein dunkler Fokusring bleibt auf allen sechs hellen Losfarben sichtbar. */
+  /* Ein dunkler Fokusring bleibt auf den hellen Losfarben sichtbar. */
   :root[data-theme="dark"] #hub:focus-visible { outline-color: var(--rim); }
   :root[data-theme="dark"] #result:focus-visible { outline-offset: 0; }
 }

@@ -1,4 +1,4 @@
-const palette = ['#ffcc5e', '#53d0bd', '#8ccafa', '#ff9079', '#c4b1fb', '#a8dd8b'];
+const palette = ['#c5eee4', '#91ced6'];
 const radius = 270;
 
 function point(angle, distance) {
@@ -61,9 +61,8 @@ export function createWheel(element) {
     const sectors = [];
     for (let i = 0; i < n; i++) {
       const field = sector(i, n);
-      const color = i === n - 1 && i > 0 && i % palette.length === 0 ? 2 : i % palette.length;
-      field.setAttribute('fill', palette[color]);
-      field.setAttribute('stroke', '#fffdf5');
+      field.setAttribute('fill', palette[i % palette.length]);
+      field.setAttribute('stroke', '#173944');
       field.setAttribute('stroke-width', n > 40 ? 1.6 : 3.5);
       field.dataset.ticket = pool[i].id;
       sectors.push(field);

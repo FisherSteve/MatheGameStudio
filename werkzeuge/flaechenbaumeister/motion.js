@@ -9,7 +9,8 @@ export function frame(plan, time, grid, top) {
   const { before, after, segments, added, removed, shared } = plan;
   const overhead = top ?? smooth(time - 3);
   const closed = time === 0 ? before : time >= 2 ? after : null;
-  // Den Plan nur an der Vorderseite zeigen. Der übrige Zaun bleibt unverändert.
+  // Beide parallelen Seiten bekommen dieselbe Breite. Die blauen Stücke
+  // stammen in Vorschau und Umbau aus derselben Zuordnung.
   const front = time === 0 ? { from: before.width, to: after.width } : null;
   const walked = clamp(time - 2) * segments.length;
   const parts = segments.map(({ from, to, lifted, index }) => {
@@ -18,7 +19,7 @@ export function frame(plan, time, grid, top) {
     return {
       x: mix(from.x, to.x, move), z: mix(from.z, to.z, move), y,
       angle: mix(angle(from), angle(to), move),
-      highlight: lifted && time <= 2 && (!front || (from.axis === 'x' && from.z === 0)),
+      highlight: lifted && time <= 2,
       passed: time > 2 && time <= 3 && index < Math.floor(walked),
     };
   });

@@ -1,0 +1,258 @@
+dialog.laplace {
+  --lp-paper: #f5f7f4;
+  --lp-ink: #14323b;
+  --lp-muted: #48606a;
+  --lp-line: #b6c8c8;
+  --lp-surface: #fff;
+  --lp-accent: #056b60;
+  --lp-on-accent: #fff;
+  --lp-soft: #d7eee7;
+  --lp-notice: #8c4100;
+  --lp-space: clamp(16px, 3.6vw, 78px);
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--lp-ink);
+  background: var(--lp-paper);
+  font: 500 clamp(17px, 2.55vmin, 52px)/1.4 system-ui, sans-serif;
+  overscroll-behavior: contain;
+  text-align: left;
+}
+:root[data-theme="dark"] dialog.laplace {
+  --lp-paper: #102127;
+  --lp-ink: #f6f9fa;
+  --lp-muted: #bed0d4;
+  --lp-line: #47656d;
+  --lp-surface: #1b333b;
+  --lp-accent: #80e7c7;
+  --lp-on-accent: #0c302c;
+  --lp-soft: #224b48;
+  --lp-notice: #ffce7c;
+}
+.laplace[open] { display: grid; grid-template-rows: max-content 1fr; }
+.laplace::backdrop { background: var(--lp-paper); }
+.laplace .lp-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45em;
+  padding: .65em var(--lp-space);
+  border-bottom: 1px solid var(--lp-line);
+}
+.laplace button {
+  font: inherit;
+  font-weight: 680;
+  background: var(--lp-surface);
+  border: 1.5px solid var(--lp-line);
+  color: var(--lp-ink);
+  border-radius: .75em;
+  min-height: max(48px, 2.85em);
+  padding: .55em .9em;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.laplace button:hover { border-color: var(--lp-accent); }
+.laplace :focus-visible { outline: 3px solid var(--lp-accent); outline-offset: 3px; }
+.laplace button.lp-primary, .laplace .lp-content .lp-exit {
+  background: var(--lp-accent);
+  color: var(--lp-on-accent);
+  border-color: transparent;
+}
+.laplace button:disabled {
+  cursor: default;
+  opacity: 1;
+  color: var(--lp-muted);
+  border-color: transparent;
+  background: color-mix(in srgb, var(--lp-ink) 9%, var(--lp-paper));
+}
+.laplace button[aria-pressed="true"] {
+  border-color: var(--lp-accent);
+  box-shadow: inset 0 0 0 2px var(--lp-accent);
+  background: var(--lp-soft);
+}
+.laplace .lp-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 5vw;
+  align-items: center;
+  justify-content: center;
+  width: min(100% - var(--lp-space) * 2, 76em);
+  margin: auto;
+  padding-block: 1em;
+}
+.laplace .lp-wheel { width: min(100%, 79dvh); margin: auto; }
+.laplace .lp-wheel svg { width: 100%; display: block; user-select: none; overflow: visible; }
+.laplace .lp-field {
+  fill: #d3eee9;
+  stroke: #214654;
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+.laplace .lp-field text {
+  font: 760 75px system-ui, sans-serif;
+  text-anchor: middle;
+  stroke: none;
+  fill: #102e37;
+}
+.laplace .lp-field[role="button"] { cursor: pointer; touch-action: manipulation; }
+.laplace .lp-check { visibility: hidden; fill: none; stroke-width: 6; stroke-linecap: round; }
+.laplace .lp-marked { fill: #ffce63; }
+.laplace .lp-marked .lp-check { visibility: visible; }
+.laplace .lp-field:focus { outline: none; }
+.laplace .lp-field:focus-visible text { text-decoration: underline; }
+.laplace .lp-field:focus-visible path:first-child { stroke: #174098; stroke-width: 12; }
+.laplace .lp-hit { fill: #ffce63; }
+.laplace .lp-pointer { fill: #ff795a; stroke: #102e37; stroke-width: 5; stroke-linejoin: round; }
+.laplace .lp-task { min-width: 0; }
+.laplace .lp-progress { font-size: .96em; color: var(--lp-accent); font-weight: 720; }
+.laplace h2 {
+  margin: .25em 0 .58em;
+  font-size: clamp(26px, min(3.2vw, 5.3vh), 108px);
+  font-weight: 760;
+  letter-spacing: -.03em;
+  line-height: 1.12;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.laplace h2:focus { outline: none; }
+.laplace .lp-content { display: grid; gap: .85em; }
+.laplace .lp-finish { display: flex; gap: .55em; }
+.laplace .lp-finish .lp-exit { flex: 1; }
+.laplace p { margin: 0; text-wrap: pretty; }
+.laplace .lp-content p { color: var(--lp-muted); }
+.laplace .lp-content b { color: var(--lp-ink); }
+.laplace p.lp-notice { color: var(--lp-notice); font-weight: 600; }
+.laplace .lp-notice:empty { display: none; }
+.laplace .lp-choices { display: grid; gap: .55em; }
+.laplace[data-step="1"] .lp-choices { grid-template-columns: 1fr 1fr; }
+.laplace[data-step="1"] .lp-choices :last-child { grid-column: 1 / -1; }
+.laplace .lp-fractions { grid-template-columns: repeat(3, 1fr); font-size: 1.3em; }
+.laplace .lp-builder {
+  display: grid;
+  grid-template-columns: 3.8em minmax(0, 14em);
+  gap: 1.15em;
+  align-items: center;
+  justify-content: center;
+}
+.laplace .lp-slots { display: grid; gap: .35em; }
+.laplace .lp-slots::before { content: ''; grid-row: 2; border-top: 3px solid; }
+.laplace .lp-digits {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: .45em;
+  gap: .4em;
+}
+.laplace .lp-builder button {
+  min-width: 48px;
+  min-height: max(48px, 2.25em);
+  padding: .25em;
+  font-size: 1.35em;
+  border-radius: .5em;
+}
+.laplace .lp-instruction { text-align: center; }
+.laplace .lp-equation, .laplace .lp-formula {
+  display: flex;
+  gap: .55em;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+.laplace .lp-equation { font-size: 1.75em; color: var(--lp-accent); }
+.laplace .lp-formula { font-size: min(.97em, 2vw); }
+.laplace .lp-frac { display: inline-grid; text-align: center; }
+.laplace .lp-frac span + span { border-top: .09em solid; }
+.laplace :is(.lp-tries, .lp-tools) {
+  display: flex;
+  gap: .55em;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.laplace :is(.lp-tries, .lp-tools) button { flex: 1 1 auto; }
+.laplace .lp-tries label {
+  display: flex;
+  align-items: center;
+  gap: .55em;
+  min-height: 48px;
+  cursor: pointer;
+}
+.laplace .lp-tries input {
+  width: 1.25em;
+  height: 1.25em;
+  margin: 0;
+  accent-color: #087361;
+  font-size: inherit;
+}
+.laplace .lp-record {
+  font-variant-numeric: tabular-nums;
+  background: var(--lp-surface);
+  border-radius: .85em;
+  padding: .8em 1em;
+}
+.laplace .lp-record > div, .laplace .lp-record > div > span, .laplace .lp-tally {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45em;
+}
+.laplace .lp-record > div > span { flex: 1; }
+.laplace .lp-record > div { margin-block: .25em; }
+.laplace .lp-record > p:last-child { padding-top: .45em; margin-top: .5em; border-top: 1px solid var(--lp-line); }
+.laplace .lp-record .lp-frequency { font-size: 1.15em; color: var(--lp-accent); }
+.laplace .lp-tally { justify-content: flex-start; gap: .15em; margin-left: .4em; }
+.laplace .lp-tally svg { width: 1.45em; fill: none; stroke: currentColor; stroke-width: 3; }
+.laplace .lp-tally i { width: .12em; height: 1em; background: currentColor; }
+@media (max-aspect-ratio: 9/10), (max-width: 670px) {
+  .laplace .lp-body { grid-template-columns: 1fr; width: min(100% - 2em, 30em); padding-block: .55em 1em; gap: .75em; }
+  .laplace .lp-wheel { width: min(100%, 36dvh); }
+  .laplace[data-step="4"] .lp-wheel { width: min(100%, 29dvh); }
+  .laplace .lp-bar { padding-block: .4em; }
+  .laplace h2 { font-size: 1.5em; margin-bottom: .35em; }
+  .laplace .lp-content { gap: .62em; }
+  .laplace .lp-formula { font-size: min(.95em, 3.97vw); }
+  .laplace button { padding: .45em .55em; }
+  .laplace .lp-tries { gap: .2em .5em; }
+  .laplace .lp-record { padding: .5em .7em; }
+}
+@media (max-width: 350px) {
+  .laplace .lp-bar { font-size: .9em; }
+  .laplace .lp-tries, .laplace .lp-tools, .laplace .lp-record { font-size: .9em; }
+  .laplace .lp-builder { gap: .75em; }
+}
+@media (max-width: 480px) {
+  .laplace:has(.lp-finish) .lp-wheel { max-width: 29dvh; }
+  .laplace:has(.lp-finish) .lp-content { gap: .45em; line-height: 1.3; }
+  .laplace:has(.lp-finish) .lp-equation { font-size: 1.45em; }
+}
+@media (max-height: 740px) and (orientation: portrait) {
+  .laplace .lp-body { gap: .3em; }
+  .laplace .lp-wheel { width: min(100%, 30dvh); }
+  .laplace:not([data-step="1"], [data-step="3"]) .lp-wheel { width: min(100%, 23dvh); }
+  .laplace .lp-content { gap: .4em; }
+  .laplace h2 { font-size: 1.3em; }
+  .laplace .lp-choices { gap: .35em; }
+  .laplace[data-step="4"] .lp-wheel { width: min(100%, 20dvh); }
+}
+@media (max-height: 570px) and (orientation: landscape) {
+  .laplace .lp-bar { padding-block: .2em; }
+  .laplace .lp-body { gap: 2vw; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); padding-block: .5em; }
+  .laplace .lp-wheel { width: min(100%, 75dvh); }
+  .laplace h2 { font-size: 1.28em; margin-block: .2em .35em; }
+  .laplace .lp-content { gap: .42em; }
+  .laplace .lp-choices { gap: .3em; }
+  .laplace button { padding: .3em .5em; }
+  .laplace .lp-equation { font-size: 1.35em; }
+  .laplace .lp-formula { font-size: min(.9em, 2.1vw); }
+  .laplace .lp-record { padding: .32em .7em; line-height: 1.25; }
+  .laplace .lp-record > div { margin-block: .1em; }
+  .laplace .lp-record > p:last-child { padding-top: .25em; margin-top: .25em; }
+  .laplace .lp-record br { display: none; }
+  .laplace .lp-record .lp-frequency { margin-inline-start: .45em; font-size: 1em; white-space: nowrap; }
+  .laplace .lp-task { font-size: 16px; }
+}

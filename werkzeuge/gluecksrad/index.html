@@ -87,11 +87,11 @@
             <legend>Ziehmodus</legend>
             <label class="mode">
               <input type="radio" name="mode" id="without" checked>
-              <span>Ohne Zurücklegen<small>Jedes Los kommt nur einmal dran.</small></span>
+              <span>Ohne Zurücklegen</span>
             </label>
             <label class="mode">
               <input type="radio" name="mode" id="with">
-              <span>Mit Zurücklegen<small>Dasselbe Los kann gleich wieder kommen.</small></span>
+              <span>Mit Zurücklegen</span>
             </label>
           </fieldset>
           <button class="ui-button start" id="present">
@@ -163,11 +163,7 @@
 
       <div id="wheel" role="group" aria-label="Glücksrad">
         <svg id="disk" viewBox="-320 -320 640 640" aria-hidden="true">
-          <circle r="296" cy="6" fill="#102f39"/>
-          <circle r="296" fill="#173944"/>
-          <circle r="288" fill="none" stroke="#39616b" stroke-width="2"/>
-          <circle r="285" fill="none" stroke="#fff9e6" stroke-width="6" stroke-dasharray=".1 37.206" stroke-linecap="round"/>
-          <circle r="275" fill="#fff9e6"/>
+          <circle r="277" fill="#173944"/>
           <g id="rotor"></g>
           <g id="pointer" stroke="#102f39" stroke-width="6" stroke-linejoin="round">
             <path d="M-29-281a29 29 0 1 1 58 0Q29-267 0-228Q-29-267-29-281Z" fill="#ff694d"/>
@@ -176,10 +172,6 @@
         </svg>
         <div class="hub" id="count" aria-hidden="true"></div>
         <button id="hub" class="hub" aria-label="Rad drehen" hidden>Drehen</button>
-        <svg class="gleams" viewBox="0 0 100 100" aria-hidden="true">
-          <path d="M9 12Q9.5 17 13 17Q9.5 17 9 22Q8.5 17 5 17Q8.5 17 9 12M92 78Q92.5 82 96 82Q92.5 82 92 86Q91.5 82 88 82Q91.5 82 92 78" fill="#ffbf3e"/>
-          <path d="m86 12 2-4m2 7 4-3M11 83l-2 4m-2-7-4 3" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
-        </svg>
       </div>
     </main>
 

@@ -69,14 +69,14 @@ function fence(scene) {
     pieces.push({ mesh, offset: geometry.matrix.clone(), palette: colors.map(c => new THREE.Color(c)) });
     scene.add(mesh);
   }
-  const beam = [0xe69547, 0x31cdec, 0xffcb37];
-  const edge = [0x96512d, 0x0c5d86, 0xb06916];
+  const beam = [0xe69547, 0x087aff, 0xffcb37];
+  const edge = [0x96512d, 0x063c83, 0xb06916];
   part(0, .28, 0, .9, .145, .078, beam);
-  part(0, .56, 0, .9, .16, .08, [0xffc471, 0x67efff, 0xffdf51]);
+  part(0, .56, 0, .9, .16, .08, [0xffc471, 0x31a5ff, 0xffdf51]);
   part(0, .415, 0, .87, .072, .065, edge, .31);
   for (const sign of [-1, 1]) {
-    part(sign * .46, .363, 0, .075, .726, .142, [0xba6c35, 0x127c9f, 0xd98921]);
-    part(sign * .452, .736, 0, .089, .045, .18, [0xffda98, 0xbcfaff, 0xfff382]);
+    part(sign * .46, .363, 0, .075, .726, .142, [0xba6c35, 0x084baf, 0xd98921]);
+    part(sign * .452, .736, 0, .089, .045, .18, [0xffda98, 0x7dc7ff, 0xfff382]);
     for (const h of [.28, .56]) part(sign * .4, h, 0, .024, .024, .054, [0x65402d, 0x134455, 0x6d4514], 0, metal);
   }
   const matrix = new THREE.Matrix4();

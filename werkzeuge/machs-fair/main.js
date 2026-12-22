@@ -2,9 +2,10 @@ import '../../src/ui/foundation.css';
 import '../../src/ui/appearance.js';
 import '../../src/ui/wall-clock.js';
 import '../../src/ui/studio-home.js';
+import { openLaplace } from '../../src/ui/laplace.js';
 import './style.css';
-import { paintSymbol } from './art.js';
-import { createScene } from './scene.js';
+import { paintSymbol, pens } from './art.js';
+import { createScene, fieldPosition } from './scene.js';
 import {
   WHEEL, TRANSFER, NAMES, START, FAIR, EXAMPLE, GATE, HOLD, teams, team, changeTeam,
   symbols, chances, play, advance, snapshot, cassette, compareSeries,
@@ -13,10 +14,19 @@ import {
 const $ = id => document.getElementById(id);
 const dialog = $('dialog');
 const machine = $('machine');
+const zoom = $('zoom');
 const experiments = $('experiments');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let quiet = reduced.matches, side = false, running = false, frame, lastTime;
 let scene, tab, guide, own, transfer, example, lab, sortProgress, hint;
+const marks = new Map();
+let painting=false, pen=null, notice='';
+function clearPaint() {
+  marks.clear();
+  painting=false;
+  pen=null;
+  notice='';
+}
 const pictures = NAMES.map((_, s) => {
   const img = document.createElement('canvas');
   img.width = img.height = 96;
@@ -25,7 +35,7 @@ const pictures = NAMES.map((_, s) => {
   paintSymbol(c,s,46);
   return img.toDataURL();
 });
-const icon = i => `<img class="symbol" alt="" src="${pictures[i]}">`;
+const icon = i => `<i class="symbol" aria-hidden="true" style="--symbol:url(${pictures[i]})"></i>`;
 const arrow = '<svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
 const btn = (id, label, cls = '', extra = '') =>
   `<button data-action="${id}" class="${cls}" ${extra}>${label}</button>`;
@@ -33,12 +43,19 @@ const primary = (id,label) => btn(id,label + arrow,'primary');
 const pair = (a,b) => `<div class="row">${a}${b}</div>`;
 const badge = t => `<b class="team ${t}">${t}</b>`;
 const int = n => n.toLocaleString('de-DE');
-const newWheelTask = () => ({rule:FAIR, checked:false, guess:null, changing:false});
+const newWheelTask = () => ({
+  rule:FAIR, checked:false, guess:null, changing:false, attempts:0, lastRule:null,
+});
+// Auf dem Zehnerrad startet A mit den vier Sternen. Zurückschalten zählt nicht.
+function changedSplit() {
+  return transfer.rule!==FAIR && transfer.rule!==transfer.lastRule;
+}
 const plurals = ['Sterne','Blitze','Monde','Sonnen'];
 const namedCount = (n,one,many) => n+' '+(n===1 ? one : many);
 
 function reset() {
   stop();
+  clearPaint();
   guide = { rule: START, checked: false, guess:null, changing:false };
   own = { rule: START, checked: false };
   transfer = newWheelTask();
@@ -68,10 +85,31 @@ function showBins() {
   return Boolean(activity().checked);
 }
 function canSwap() {
-  if (running) return false;
+  if (running || zoom.open) return false;
   if (tab==='guide') return guide.changing && guide.rule===START && sortProgress===1;
   return (tab==='rule' || (tab==='transfer' && transfer.changing)) &&
     (!activity().checked || sortProgress===1);
+}
+function fieldButtons(wheel,active) {
+  if (!active) {
+    $('fields')?.remove();
+    machine.setAttribute('role','img');
+    return;
+  }
+  machine.setAttribute('role','group');
+  if (!$('fields')) {
+    const fields=document.createElement('div');
+    fields.id='fields';
+    fields.innerHTML=wheel.map((symbol,i)=>{
+      const [x,y]=fieldPosition(i,wheel.length);
+      return btn('paint-'+i,'','',`style="left:${x}%;top:${y}%" aria-label="Feld ${i+1}, ${NAMES[symbol]}"`);
+    }).join('');
+    machine.append(fields);
+  }
+  Array.from($('fields').children).forEach((el,i)=>{
+    el.setAttribute('aria-pressed',String(marks.has(i)));
+    el.setAttribute('aria-description',marks.has(i) ? 'Für Team '+marks.get(i)+' markiert. Erneut wählen zum Löschen.' : 'Unmarkiert');
+  });
 }
 function draw() {
   const bins = showBins();
@@ -81,18 +119,27 @@ function draw() {
   const points = Boolean(run) || (tab==='example' && !bins);
   const snap = run && snapshot(run);
   const wheel = goal(), rule = currentRule();
-  const solo = !run && (!bins || (tab==='guide' && canSwap()));
+  const solo = zoom.open || (!run && (!bins || (tab==='guide' && canSwap())));
   const predicting = (tab==='guide' || tab==='transfer') && !activity().checked && !activity().changing;
+  const colored=predicting && marks.size>0 && !zoom.open;
   machine.classList.toggle('solo',solo);
-  machine.classList.toggle('editable',canSwap());
+  machine.classList.toggle('editable',canSwap() || (painting && !zoom.open));
   $('stage').classList.toggle('focused',solo);
+  $('stage').classList.toggle('painting',painting);
   $('panel').classList.toggle('predicting',predicting);
   $('ruleCue').hidden=!predicting;
-  scene.draw({ wheel, rule, run, snap, points, showBins:bins, sortProgress, side, quiet, solo });
-  let info = 'Das Rad hat ' + wheel.length + ' gleich wahrscheinliche Felder. ' +
-    symbols(wheel).map((count,i) => namedCount(count,NAMES[i],plurals[i])+
-      (rule===null ? '' : ' für '+team(rule,i))).join(', ');
-  info += solo ? '.' : points ? '. Gezählt werden Punkte.' : '. Gezählt werden Felder.';
+  scene.draw({ wheel, rule, run, snap, points, showBins:bins, sortProgress,
+    side:!zoom.open && !painting && side, quiet:quiet || zoom.open || painting, solo,
+    marks:colored ? marks : null });
+  if (painting || $('fields')) fieldButtons(wheel,painting && !zoom.open);
+  const sequence='Symbole im Uhrzeigersinn. '+wheel.map((s,i)=>NAMES[s]+
+    (colored && marks.has(i) ? ' markiert für Team '+marks.get(i) : '')).join(', ')+'.';
+  if (zoom.open) {
+    machine.setAttribute('aria-label',sequence);
+    return;
+  }
+  let info = 'Das Rad hat ' + wheel.length + ' gleich wahrscheinliche Felder.' + (painting ? '' : ' '+sequence);
+  if (!solo) info += points ? ' Gezählt werden Punkte.' : ' Gezählt werden Felder.';
   if (snap) {
     const {count, bins:results, id, marked} = snap;
     const score = results.A.length + ' : ' + results.B.length;
@@ -121,7 +168,7 @@ function tick(now) {
   lastTime = now;
   const run = runNow();
   if (showBins()) {
-    sortProgress = Math.min(1,sortProgress + elapsed/2300);
+    sortProgress = Math.min(1,sortProgress + elapsed/(goal().length*330));
     if (sortProgress === 1) return finish();
   } else if (advance(run,elapsed / (run.ids === EXAMPLE && run.time >= HOLD ? 2350 : 830))) return finish();
   draw();
@@ -153,6 +200,7 @@ function pause() {
 }
 function selectTab(name) {
   stop();
+  clearPaint();
   experiments.close();
   activity().progress=sortProgress;
   tab = name;
@@ -173,9 +221,12 @@ function toggles(rule) {
       `aria-label="${NAMES[i]} zu ${t}" aria-pressed="${team(rule,i) === t}"`)).join('')}</div>
     </div>`).join('')}</div>`;
 }
+function teamSymbols(rule,t) {
+  return NAMES.filter((_,i)=>team(rule,i)===t).join(' oder ') || 'kein Symbol';
+}
 function summary(rule) {
-  return `<div class="summary">${teams.map(t=>`<div>${badge(t)}${NAMES.map((name,i) =>
-    team(rule,i) === t ? `<span aria-label="${name}" role="img">${icon(i)}</span>` : '').join('')}</div>`).join('')}</div>`;
+  return `<div class="summary">${teams.map(t=>`<div role="img" aria-label="Team ${t}, ${teamSymbols(rule,t)}">
+    ${badge(t)}${teamIcons(rule,t)}</div>`).join('')}</div>`;
 }
 function fractions(rule, wheel) {
   const c = chances(rule,wheel);
@@ -183,14 +234,23 @@ function fractions(rule, wheel) {
 }
 
 const tips = {A:'Team A', B:'Team B', equal:'Beide gleich'};
+const pencil='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 5-1 13-13-4-4L4 16zM14 6l4 4M4 16l4 4"/></svg>';
+function teamButton(work,t,brush) {
+  const selected=brush ? pen===t : work.guess===t;
+  const style=brush || marks.size ? ' inked' : '';
+  const label=(brush ? 'Stift ' : '')+tips[t];
+  return btn((brush?'pen-':'tip-')+t,tips[t]+teamIcons(work.rule,t),t+style,
+    `aria-label="${label}" aria-description="${teamSymbols(work.rule,t)}" aria-pressed="${selected}" style="--pen:${pens[t]}"`);
+}
 function predict(work, options=tips) {
   return `<div class="choices">${Object.entries(options).map(([key,text])=>{
-    const icons = teams.includes(key) ? teamIcons(work.rule,key) : '';
-    return btn('tip-'+key,text+icons,key,`aria-label="${text}" aria-pressed="${work.guess===key}"`);
+    if (teams.includes(key)) return teamButton(work,key,false);
+    return btn('tip-'+key,text,key,`aria-label="${text}" aria-pressed="${work.guess===key}"`);
   }).join('')}</div>`;
 }
 function teamIcons(rule,t) {
-  return `<span class="teamIcons" aria-hidden="true">${NAMES.map((_,i)=>team(rule,i)===t ? icon(i) : '').join('')}</span>`;
+  const icons=NAMES.map((_,i)=>team(rule,i)===t ? icon(i) : '').join('');
+  return `<span class="teamIcons" aria-hidden="true">${icons || '–'}</span>`;
 }
 function countRows(rule) {
   const values=symbols(goal()), stats=chances(rule,goal());
@@ -198,31 +258,37 @@ function countRows(rule) {
     const groups=values.flatMap((n,i)=>team(rule,i)===t
       ? [`<span role="img" aria-label="${namedCount(n,NAMES[i],plurals[i])}">${n} ${icon(i)}</span>`] : []);
     return `<div class="sum">${badge(t)} ${groups.join(' + ')}
-      ${groups.length>1 ? '= '+stats[t] : ''}<strong>${stats[t]}/${stats.all}</strong></div>`;
+      <strong>${stats[t]}/${stats.all}</strong></div>`;
   }).join('');
 }
 function counting() {
   headline('Felder zählen',tab==='example' ? 'Zurück zu den Feldern' : 'Wie viele für jedes Team?',
     'Für jedes Feld kommt eine Marke ins Fach des Teams.');
-  $('controls').innerHTML=summary(currentRule());
+  $('controls').innerHTML='';
   $('actions').innerHTML=pair(running ? btn('pause','Pause') : btn('play','Weiter'),btn('skip','Alle zeigen'));
+}
+function paintPanel(work) {
+  headline('','Symbole färben',notice || (pen ? 'Tippe die passenden Symbole für Team '+pen+' einzeln an.' : 'Wähle einen Stift. Tippe dann einzelne Symbole an.'));
+  $('controls').innerHTML=`<div class="choices">${teams.map(t=>teamButton(work,t,true)).join('')}</div>`;
+  $('actions').innerHTML=pair(btn('erase','Alle löschen','',marks.size ? '' : 'disabled'),primary('finishPaint','Zurück zum Tipp'));
 }
 function predictionPanel() {
   const other=tab==='transfer';
   const work=activity();
   if (!work.checked) {
+    if (painting) return paintPanel(work);
     headline(other ? 'Nach 8 Drehungen · 4 : 4 Punkte' : '',
       other ? 'Wer hat beim nächsten Dreh die bessere Chance?' : 'Wer hat die bessere Chance?',
       other ? 'Alle 10 Felder sind gleich wahrscheinlich.' : 'Alle 12 Felder sind gleich wahrscheinlich.');
     $('controls').innerHTML=predict(work);
-    $('actions').innerHTML=work.guess ? primary('check','Felder zählen') :
-      '<p class="prompt">Begründe deinen Tipp.</p>';
+    const paint=btn('color',pencil+'Symbole färben','paintLink');
+    $('actions').innerHTML=work.guess ? pair(paint,primary('check','Felder zählen')) : paint;
     return;
   }
   if (sortProgress<1) return counting();
   if (other) {
     headline('Dein Tipp · '+tips[work.guess], 'B hat die größere Chance', work.guess==='B'
-      ? 'B hat 6 von 10 Feldern. Was sagt das 4 : 4 über die bisherigen Punkte?'
+      ? 'Was sagt das 4 : 4 über die bisherigen Punkte?'
       : 'A bekam 4 von 8 Punkten. Wie viele der 10 Felder gehören A beim nächsten Dreh?');
     $('controls').innerHTML=countRows(work.rule);
     $('actions').innerHTML=primary('adjust','Neues Rad fair aufteilen');
@@ -230,18 +296,18 @@ function predictionPanel() {
   }
   if (!guide.changing) {
     const feedback={
-      A:'A hat 7 von 12 Feldern. Warum reichen zwei Symbole pro Team nicht für gleiche Chancen?',
+      A:'Warum reichen zwei Symbole pro Team nicht für gleiche Chancen?',
       B:'Vergleiche die Sterne mit allen Feldern von B. Wodurch hat A den Vorteil?',
       equal:'Beide haben zwei Symbole. Kommen die Symbole auf dem Rad gleich oft vor?',
     };
-    headline('Euer Tipp · '+tips[work.guess], 'A hat 7 Felder, B hat 5', feedback[work.guess]);
+    headline('Euer Tipp · '+tips[work.guess], 'A hat die bessere Chance', feedback[work.guess]);
     $('controls').innerHTML=countRows(START);
     $('actions').innerHTML=primary('adjust','Regel verbessern');
     return;
   }
   if (guide.rule===START) {
     headline('A hat 7 Felder · B hat 5','Wie bekommen beide gleich viele Felder?',
-      'Tippe ein Symbol am Rad an. Alle Felder mit diesem Symbol wechseln das Team.');
+      'Das Rad bleibt gleich. Tippe auf das Symbol, das zum anderen Team wechseln soll.');
     $('controls').innerHTML='';
     $('actions').innerHTML=`<div class="moves">${NAMES.map((name,i)=>{
       const to=team(changeTeam(START,i),i);
@@ -251,14 +317,14 @@ function predictionPanel() {
   }
   const stats=chances(guide.rule);
   if (!stats.fair) {
-    headline(NAMES[guide.moved]+' jetzt bei '+team(guide.rule,guide.moved), 'A hat '+namedCount(stats.A,'Feld','Felder')+', B hat '+stats.B, stats.A<stats.B
+    headline(NAMES[guide.moved]+' jetzt bei '+team(guide.rule,guide.moved), 'Noch nicht fair', stats.A<stats.B
       ? 'A hat zu viele Felder abgegeben. Wie viele der 7 Felder muss A abgeben, damit beide 6 haben?'
       : 'A hat jetzt noch mehr Felder. Welches Symbol könnte A abgeben?');
     $('controls').innerHTML=countRows(guide.rule);
     $('actions').innerHTML=primary('retry','Zurück zu 7 und 5');
     return;
   }
-  headline('Sonne jetzt bei B','Jetzt ist es fair!', 'Beide haben 6 von 12 Feldern. Müssen dann auch die Punkte nach 20 Drehungen gleich sein?');
+  headline('Sonne bei B','Jetzt ist es fair!', 'Müssen nach 20 Drehungen auch die Punkte gleich sein?');
   $('controls').innerHTML=countRows(guide.rule);
   $('actions').innerHTML=primary('insert','20 Drehungen vergleichen');
 }
@@ -266,16 +332,22 @@ function rulePanel() {
   const other=tab==='transfer';
   const {rule,checked}=activity();
   if (checked && sortProgress<1) return counting();
-  const fair=chances(rule,goal()).fair;
-  const title=checked ? (fair ? 'Gleiche Chancen!' : 'Welches Team hat mehr Felder?') : 'Wie teilt ihr die Felder fair auf?';
-  const copy=checked ? (fair ? 'Erklärt mit den Feldern, warum die Regel fair ist.' :
-    'Wie viele Felder muss ein Team abgeben?') : 'Tippe ein Symbol am Rad an oder wähle sein Team.';
+  const {fair,A,B}=chances(rule,goal());
+  const title=checked ? (fair ? 'Gleiche Chancen!' : other ? 'Noch nicht fair' : 'Welches Team hat mehr Felder?') : 'Wie teilt ihr die Felder fair auf?';
+  const question=other ? 'Wie viele Felder muss Team '+(A>B?'A':'B')+' abgeben?' : 'Wie viele Felder muss ein Team abgeben?';
+  const copy=checked ? (fair ? 'Erklärt mit den Feldern, warum die Regel fair ist.' : question)
+    : 'Das Rad bleibt gleich. Tippe auf ein Symbol oder wähle sein Team.';
   headline(other ? 'Neues Rad · 10 Felder' : 'Frei teilen · 12 Felder',title,copy);
   $('controls').innerHTML=toggles(rule)+(checked ? fractions(rule,goal()) : '');
   if (other) {
-    $('actions').innerHTML=checked
-      ? pair(btn('edit','Ändern',fair?'':'primary'),btn('solution','Auflösen',fair?'primary':''))
-      : primary('check','Verteilung prüfen');
+    const edit=btn('edit','Ändern',fair?'':'primary');
+    if (!checked) {
+      $('actions').innerHTML=changedSplit() ? primary('check','Verteilung prüfen')
+        : btn('check','Verteilung prüfen','','disabled');
+    } else {
+      $('actions').innerHTML=fair || transfer.attempts>=2
+        ? pair(edit,btn('solution','Auflösen',fair?'primary':'')) : edit;
+    }
   } else {
     $('actions').innerHTML=checked
       ? pair(btn('edit','Ändern'),btn('insert','Zum Vergleich','primary'))
@@ -308,7 +380,7 @@ function examplePanel() {
   if (revealed && sortProgress<1) return counting();
   if (!run) {
     headline(label,'Wir zählen die Punkte', 'Wir spielen dieselben 20 Treffer zweimal durch. Zuerst gehört die Sonne wieder A.');
-    $('controls').innerHTML=summary(START)+(example.showStart ? fractions(START,WHEEL) : '');
+    $('controls').innerHTML=example.showStart ? fractions(START,WHEEL) : '';
     $('actions').innerHTML=primary('play','20 Drehungen starten')+
       pair(btn('step','Schritt','subtle'),example.showStart ? '' : btn('startChances','Startchancen zeigen','subtle'));
   } else if (!snapshot(run).done) {
@@ -326,7 +398,7 @@ function examplePanel() {
     headline(label,changed ? 'Was ändert sich jetzt?' : 'A bekommt die Sonne',changed
       ? 'Wir zählen dieselben 20 Treffer noch einmal. Nur die Sonne gehört jetzt B.'
       : 'Welchen Endstand erwartet ihr mit der Sonne bei B?');
-    $('controls').innerHTML=record(first,'Sonne bei A')+summary(rule);
+    $('controls').innerHTML=record(first,'Sonne bei A');
     $('actions').innerHTML=changed ? primary('replay','Gleiche Treffer wiederholen') : primary('switch',icon(3)+'Sonne zu B');
   } else if (!revealed) {
     headline('Dieselben 20 Treffer', 'Wie groß ist die Chance für A beim nächsten Dreh?', 'Begründet eure Wahl am Rad.');
@@ -337,7 +409,7 @@ function examplePanel() {
       ? 'Die bisherigen Punkte ändern das Rad nicht. Welche Felder bringen A den nächsten Punkt?'
       : 'Warum passt der Spielstand 13 : 7 zur fairen Regel?');
     $('controls').innerHTML='<div class="comparison">Bisher für A<strong>13 von 20 Punkten</strong></div>'+
-      '<div class="comparison">Nächster Dreh für A<strong>6 von 12 Feldern</strong></div>'+fractions(FAIR,WHEEL);
+      '<div class="comparison">Nächster Dreh für A<strong>6 von 12 Feldern</strong></div>';
     $('actions').innerHTML=primary('transfer','Neues Rad prüfen')+btn('replay','Gleiche Treffer wiederholen','subtle');
   }
 }
@@ -360,7 +432,7 @@ function seriesPanel() {
     $('actions').innerHTML=primary('unlock','Faire Regel zeigen');
   } else if (!run) {
     headline(tag,'Immer 10 zu 10 Punkte?', 'Beide Teams haben die Chance 1/2. Jede Drehung ist unabhängig.');
-    $('controls').innerHTML=summary(FAIR)+fractions(FAIR,WHEEL);
+    $('controls').innerHTML=fractions(FAIR,WHEEL);
     $('actions').innerHTML=actions();
   } else if (!snapshot(run).done) {
     headline('Serie '+(lab.offset+left+1),'20 Drehungen','Auch dasselbe Feld kann mehrmals getroffen werden.');
@@ -388,22 +460,33 @@ function render() {
   const inPanel=$('panel').contains(focus);
   for(const node of document.querySelectorAll('[data-tab]')) node.setAttribute('aria-pressed',String(node.dataset.tab===tab));
   $('side').setAttribute('aria-pressed',String(side));
+  $('side').disabled=painting;
+  $('ruleCue').textContent=painting ? 'Zum Löschen erneut antippen.' : 'Das Symbol am Zeiger entscheidet, wer punktet.';
   $('motion').setAttribute('aria-pressed',String(quiet));
-  $('theme').setAttribute('aria-pressed',String(document.documentElement.dataset.theme==='light'));
   $('motion').querySelector('span').textContent=machine.dataset.renderer==='still' ? 'Standbilder' : 'Ohne Bewegung';
   $('motion').disabled=machine.dataset.renderer==='still';
   if(tab==='guide' || (tab==='transfer' && !transfer.changing)) predictionPanel();
   else if(tab==='example') examplePanel();
   else if(tab==='series') seriesPanel();
   else rulePanel();
+  // Sind die Symbole bereits auf den Tasten oder in der Rechnung zugeordnet,
+  // ist keine zweite Legende nötig. In der Lupe bleibt nur das Rad.
+  const needsLegend=tab==='example' || (tab==='series' && lab.opened) ||
+    (showBins() && sortProgress<1) || (tab==='guide' && guide.changing && guide.rule===START);
+  $('legend').innerHTML=needsLegend ? summary(currentRule()) : '';
   draw();
   const question=$('question').textContent;
-  const status=question+(/[.?!]$/.test(question) ? ' ' : '. ')+machine.getAttribute('aria-label');
+  let status=question+(/[.?!]$/.test(question) ? ' ' : '. ')+
+    (painting ? $('intro').querySelector('p').textContent : machine.getAttribute('aria-label'));
+  // Auch Vorleseprogramme ohne aria-description erfahren die Regel vor dem Tipp.
+  if (!painting && $('panel').classList.contains('predicting')) {
+    for (const t of teams) status+=' Team '+t+' punktet bei '+teamSymbols(currentRule(),t)+'.';
+  }
   if (running) $('status').textContent='';
   else if ($('status').textContent !== status) $('status').textContent=status;
   if(inPanel) {
-    const next=$('panel').querySelector(`[data-action="${active}"]`) ??
-      $('actions').querySelector('.primary,button') ?? $('controls').querySelector('button');
+    const next=$('panel').querySelector(`[data-action="${active}"]:enabled`) ??
+      $('actions').querySelector('button:enabled') ?? $('controls').querySelector('button');
     next?.focus({preventScroll:true});
   }
 }
@@ -449,6 +532,37 @@ function act(id) {
   const [op,key,value]=id.split('-');
   const work=activity();
   switch(op) {
+    case 'color':
+      painting=true;
+      notice='';
+      render();
+      return ($('controls').querySelector('[aria-pressed=true]') ?? $('controls').querySelector('button')).focus({preventScroll:true});
+    case 'pen': {
+      const keyboard=document.activeElement.matches(':focus-visible');
+      pen=key;
+      notice='';
+      render();
+      if (keyboard) $('fields').firstElementChild.focus();
+      return;
+    }
+    case 'paint': {
+      const field=Number(key);
+      if (!painting || zoom.open || goal()[field]===undefined) return;
+      notice='';
+      if (marks.has(field)) marks.delete(field);
+      else if (!pen) notice='Wähle zuerst den Stift für Team A oder Team B.';
+      else if (team(work.rule,goal()[field])!==pen) notice='Schau noch einmal. Passt das Symbol zum Stift von Team '+pen+'?';
+      else marks.set(field,pen);
+      break;
+    }
+    case 'erase':
+      marks.clear();
+      notice='';
+      break;
+    case 'finishPaint':
+      painting=false;
+      render();
+      return $('panel').querySelector('[data-action="color"]').focus({preventScroll:true});
     case 'tip': work.guess=key; break;
     case 'adjust':
       work.changing=true;
@@ -468,6 +582,12 @@ function act(id) {
       break;
     }
     case 'check':
+      clearPaint();
+      if(tab==='transfer' && work.changing) {
+        if(!changedSplit()) return;
+        work.lastRule=work.rule;
+        work.attempts++;
+      }
       work.checked=true;
       sortProgress=0;
       return start();
@@ -535,8 +655,30 @@ function bindScene() {
   });
   if(machine.dataset.renderer==='still') quiet=true;
 }
-bindScene();
-reset();
+// Das Zahlenrad braucht weder WebGL noch einen Spielstand. Erst beim
+// Wechsel werden das Symbolrad und seine erste Frage aufgebaut.
+function startSymbolWheel() {
+  $('more').hidden=false;
+  document.querySelector('main').hidden=false;
+  bindScene();
+  reset();
+  $('question').tabIndex=-1;
+  $('question').focus({preventScroll:true});
+}
+
+const root=document.documentElement;
+const theme=$('theme');
+theme.setAttribute('aria-pressed',String(root.dataset.theme==='light'));
+theme.addEventListener('click',event=>{
+  event.stopPropagation();
+  root.dataset.theme=root.dataset.theme==='light'?'dark':'light';
+  theme.setAttribute('aria-pressed',String(root.dataset.theme==='light'));
+});
+zoom.addEventListener('close',()=>{
+  $('stage').prepend(machine);
+  draw();
+  $('enlarge').focus({preventScroll:true});
+});
 
 let previousTap;
 function duplicateTap(event,action) {
@@ -547,9 +689,15 @@ function duplicateTap(event,action) {
   return false;
 }
 machine.addEventListener('click',event=>{
-  if (!canSwap()) return;
-  const symbol=scene.pick(event.clientX,event.clientY,goal());
-  if (symbol===null || duplicateTap(event,'symbol-'+symbol)) return;
+  if (zoom.open || event.target.closest('button') || !(painting || canSwap())) return;
+  const field=scene.pick(event.clientX,event.clientY,goal());
+  if (field===null) return;
+  if (painting) {
+    if (!duplicateTap(event,'paint-'+field)) act('paint-'+field);
+    return;
+  }
+  const symbol=goal()[field];
+  if (duplicateTap(event,'symbol-'+symbol)) return;
   if (tab==='guide') act('move-'+symbol);
   else act('set-'+symbol+'-'+team(changeTeam(currentRule(),symbol),symbol));
 });
@@ -563,15 +711,21 @@ document.addEventListener('click',event=>{
   if(button.dataset.tab) return selectTab(button.dataset.tab);
   if(button.dataset.action) return act(button.dataset.action);
   switch(button.id) {
+    case 'enlarge':
+      pause();
+      zoom.prepend(machine);
+      zoom.showModal();
+      return draw();
+    case 'closeZoom': return zoom.close();
+    case 'laplace':
+      pause();
+      experiments.close();
+      $('more').focus({preventScroll:true});
+      return openLaplace();
     case 'more': pause(); return experiments.showModal();
     case 'closeMore': return experiments.close();
     case 'side': experiments.close(); side=!side; break;
     case 'motion': experiments.close(); stop(); quiet=!quiet; break;
-    case 'theme': {
-      const root=document.documentElement;
-      root.dataset.theme=root.dataset.theme==='light'?'dark':'light';
-      break;
-    }
     case 'restart':
       experiments.close();
       return showDialog('Versuch zurücksetzen?', '<p>Alle Regeln, Spielstände und Serien dieser Runde werden gelöscht.</p>'+
@@ -594,11 +748,21 @@ experiments.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
   previousTap=null;
+  if(painting && !document.querySelector('dialog[open]')) {
+    if (e.key==='Escape') return act('finishPaint');
+    if(e.target.closest('#fields') && ['ArrowLeft','ArrowRight'].includes(e.key)) {
+      e.preventDefault();
+      const fields=$('fields').children;
+      const index=Number(e.target.dataset.action.split('-')[1]);
+      return fields[(index+fields.length+(e.key==='ArrowRight' ? 1 : -1))%fields.length].focus();
+    }
+  }
   if(e.key==='Escape' && !dialog.open) pause();
   if(e.key==='Enter' && e.repeat && e.target.closest('button')) e.preventDefault();
 });
 document.querySelector('[data-studio-home]').addEventListener('click',e=>{
-  if(!guide.guess && !transfer.guess && !own.checked && own.rule===START && !example.run && !lab.run) return;
+  if(!scene) return;
+  if(!marks.size && !guide.guess && !transfer.guess && !own.checked && own.rule===START && !example.run && !lab.run) return;
   e.preventDefault();
   showDialog('Zum Studio zurück?', '<p>Beim Verlassen gehen die Regeln und Serien dieser Runde verloren.</p>'+
     pair(btn('dismiss','Hier bleiben'),btn('leave','Zum Studio','primary')));
@@ -606,8 +770,9 @@ document.querySelector('[data-studio-home]').addEventListener('click',e=>{
 reduced.addEventListener('change',()=>{
   stop();
   quiet=reduced.matches || machine.dataset.renderer==='still';
-  render();
+  if(scene) render();
 });
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); });
-window.addEventListener('pagehide',()=>{ stop(); scene.dispose(); });
-window.addEventListener('pageshow',e=>{ if(e.persisted) {bindScene();render();} });
+window.addEventListener('pagehide',()=>{ stop(); scene?.dispose(); });
+window.addEventListener('pageshow',e=>{ if(e.persisted && scene) {bindScene();render();} });
+openLaplace({introSlot:$('more'), onClose:startSymbolWheel});

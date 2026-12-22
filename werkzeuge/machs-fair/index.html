@@ -11,7 +11,7 @@
         <a data-studio-home="icon" hidden></a>
         <h1>Mach’s fair<span>!</span></h1>
       </div>
-      <button id="more" aria-haspopup="dialog" aria-controls="experiments">Weitere Versuche
+      <button id="more" aria-haspopup="dialog" aria-controls="experiments" hidden>Weitere Versuche
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <div class="tools">
@@ -21,10 +21,14 @@
         </button>
       </div>
     </header>
-    <main>
+    <main hidden>
       <section id="stage" aria-label="Versuchsgerät">
         <div id="machine" role="img"></div>
-        <div id="ruleCue" hidden>Nach dem Dreh bekommt das Team am Zeiger <strong>1 Punkt</strong>.</div>
+        <button id="enlarge" class="icon" aria-label="Rad vergrößern" aria-haspopup="dialog" aria-controls="zoom" title="Rad vergrößern">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M10 7v6M7 10h6"/></svg>
+        </button>
+        <div id="ruleCue" hidden></div>
+        <div id="legend"></div>
       </section>
       <section id="panel" aria-labelledby="question">
         <div id="intro"></div>
@@ -33,6 +37,9 @@
       </section>
     </main>
     <div id="status" class="ui-visually-hidden" role="status"></div>
+    <dialog id="zoom" aria-label="Nur Rad">
+      <button id="closeZoom" autofocus>← Zurück</button>
+    </dialog>
     <dialog id="experiments" aria-labelledby="moreTitle">
       <div class="dialogHead">
         <h2 id="moreTitle">Weitere Versuche</h2>
@@ -41,6 +48,7 @@
         </button>
       </div>
       <nav aria-label="Versuch auswählen">
+        <button id="laplace" aria-haspopup="dialog">Laplace-Experiment</button>
         <button data-tab="guide">Start</button>
         <button data-tab="example">20 Drehungen vergleichen</button>
         <button data-tab="transfer">Neues Rad</button>
