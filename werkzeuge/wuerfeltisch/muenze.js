@@ -138,6 +138,11 @@ export function mount(root, options = {}) {
     gesture = { id: event.pointerId, y: event.clientY };
     board.setPointerCapture(event.pointerId);
   };
+  // Nach schnellem Wischen kann Chrome den nächsten Tipp auf „Wiederholen“
+  // als Ende einer Scrollgeste behandeln. Nur den aktiven Tisch abfangen.
+  board.addEventListener('touchstart', event => {
+    if (!run && event.cancelable) event.preventDefault();
+  }, { passive: false, signal: events.signal });
   board.onlostpointercapture = () => { gesture = null; };
   board.onpointerup = event => {
     if (gesture?.id !== event.pointerId) return;
